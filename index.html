@@ -870,6 +870,60 @@ a.sh-card:hover { border-color: var(--brand); transform: none; }
 .sh-btn-primary, .sh-btn-primary:hover { box-shadow: none !important; }
 .sh-logo-mark { box-shadow: none !important; }
 
+.sh-chip.thinking::after { content: ''; display: inline-block; width: 1.2em; text-align: start; animation: shdots 1.2s steps(4, end) infinite; }
+@keyframes shdots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+.sh-player.thinking { border-color: var(--brand); }
+.sh-player.thinking .sh-player-info span::after { content: ' · بيفكر'; color: var(--brand); }
+
+/* ===== التخطيط النهائي: موبايل ولابتوب ===== */
+html, body { overflow-x: hidden; }
+.sh-main { padding-inline: 1rem; }
+.sh-split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1.2rem; align-items: start; }
+.sh-split > * { min-width: 0; }
+.sh-split-book { grid-template-columns: 180px minmax(0, 1fr); }
+.sh-play > *, .sh-lesson-view > * { min-width: 0; }
+
+/* لابتوب: الرقعة بتتظبط على ارتفاع الشاشة عشان تظهر كلها */
+@media (min-width: 901px) {
+  .sh-play { --bs: clamp(380px, calc(100vh - 330px), 680px); grid-template-columns: var(--bs) 340px; justify-content: center; gap: 1.6rem; }
+  .sh-play-board { width: var(--bs); }
+  .sh-play-board .sh-board { max-width: none; width: 100%; }
+  .sh-play .sh-side { max-height: calc(var(--bs) + 130px); }
+  .sh-moves { max-height: 14rem; }
+  .sh-lesson-view { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); }
+}
+@media (max-width: 900px) {
+  .sh-split, .sh-split-book { grid-template-columns: minmax(0, 1fr); }
+  .sh-lesson-view { grid-template-columns: minmax(0, 1fr); }
+}
+/* موبايل: الرقعة بعرض الشاشة، وشرايط اللاعبين مدمجة */
+@media (max-width: 700px) {
+  .sh-main { padding: .5rem .5rem 2.5rem; }
+  .sh-play-board .sh-board { max-width: none; width: 100%; }
+  .sh-play-board .sh-player { padding: .35rem .6rem; }
+  .sh-play-board #boardHost { margin: .35rem 0 !important; }
+  .sh-play-board .sh-avatar { width: 30px; height: 30px; }
+  .sh-clock { font-size: 1rem; padding: .25rem .5rem; }
+  .sh-controls .sh-btn { padding: .5rem .2rem; font-size: .8rem; }
+  .sh-moves { max-height: 8rem; }
+  h1 { font-size: 1.6rem; }
+  .sh-lesson-view h1 { font-size: 1.5rem; }
+}
+@media (max-width: 380px) {
+  .sh-nav a { padding-inline: .45rem; font-size: .8rem; }
+}
+@media (min-width: 901px) {
+  .sh-split .sh-board, .sh-lesson-view .sh-board { max-width: min(100%, calc(100vh - 270px)); margin-inline: auto; }
+}
+#xpBtn { width: auto !important; min-width: 2.4rem; padding-inline: .55rem; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+#xpBtn .ico { flex: none; }
+.sh-top-actions { gap: .4rem; }
+.sh-moves { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.sh-moves::-webkit-scrollbar { width: 6px; }
+.sh-moves::-webkit-scrollbar-thumb { background: var(--line-2); }
+.sh-move-row { direction: rtl; }
+pre, pre code { max-width: 100%; overflow-x: auto; direction: ltr; text-align: left; }
+
 </style>
 </head>
 <body>
@@ -1798,7 +1852,7 @@ function evalText(cp, forWhite = true) {
   return `${side} متقدم بحوالي ${pawns.toFixed(1)} بيدق`;
 }
 
-return { setWeights, getWeights, evaluate, searchBestMove, evalText, WHITE, BLACK, EMPTY, START_FEN, colorOf, typeOf, sqOf, fileOf, rankOf, onBoard, sqName, nameToSq, Chess };
+return { setWeights, getWeights, evaluate, searchBestMove, evalText, WHITE, BLACK, EMPTY, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, START_FEN, colorOf, typeOf, sqOf, fileOf, rankOf, onBoard, sqName, nameToSq, Chess };
 })();
 
 __m["pieces.js"] = (function(){
@@ -2130,6 +2184,7 @@ class Board {
   play(move) {
     const g = this.game;
     const wasCapture = !!move.captured;
+    move.san = g.moveToSan(move);
     g.makeMove(move);
     this.lastMove = { from: move.from, to: move.to };
     this.selected = null;
@@ -3635,7 +3690,7 @@ function bookView(root, id) {
   const done = (store.get('books', {}) || {})[id] || {};
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/library" style="margin-bottom:1rem">${icon('arrowRight')} المكتبة</a>
-    <div class="sh-grid" style="grid-template-columns:180px minmax(0,1fr);align-items:start">
+    <div class="sh-split sh-split-book">
       <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${em(book.icon)}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
@@ -4592,7 +4647,7 @@ function render(root, ctx) {
         ${evalGraph(rows)}
       </div>
 
-      <div class="sh-grid" style="grid-template-columns:minmax(0,1fr) 400px;align-items:start;margin-top:1rem">
+      <div class="sh-split" style="margin-top:1rem">
         <div class="sh-card">
           <b>النقلات</b>
           <div style="max-height:420px;overflow-y:auto;margin-top:.5rem">
@@ -4700,6 +4755,7 @@ function render(root, ctx) {
     tick: null,
     botTimer: null,
     moveRows: [],
+    sans: [],
     coachText: 'أهلاً بيك. أنا هنا أشرح كل نقلة تلعبها. ابدأ لما تحب.',
     started: false,
   };
@@ -4811,14 +4867,15 @@ function render(root, ctx) {
     }, 1000);
   }
 
+  function rebuildRows() {
+    const rows = [];
+    for (let i = 0; i < state.sans.length; i += 2) rows.push({ n: i / 2 + 1, w: state.sans[i], b: state.sans[i + 1] || '' });
+    state.moveRows = rows;
+  }
+
   function updateMoves(move) {
-    const san = move ? state.game.moveToSan(move) : null;
-    if (san) {
-      const isWhite = colorOf(move.piece) === WHITE;
-      if (isWhite) state.moveRows.push({ n: state.moveRows.length + 1, w: san, b: '' });
-      else if (state.moveRows.length) state.moveRows[state.moveRows.length - 1].b = san;
-      else state.moveRows.push({ n: 1, w: '…', b: san });
-    }
+    if (move && move.san) state.sans.push(move.san);
+    rebuildRows();
     root.querySelector('#moveCount').textContent = state.moveRows.length;
     if (!state.moveRows.length) {
       movesEl.innerHTML = '<div class="sh-empty sh-small">لسه مفيش نقلات</div>';
@@ -4827,15 +4884,17 @@ function render(root, ctx) {
     movesEl.innerHTML = state.moveRows.map((r, idx) => `
       <div class="sh-move-row">
         <span class="num">${r.n}.</span>
-        <span class="mv ${idx === state.moveRows.length - 1 ? 'current' : ''}">${r.w}</span>
-        <span class="mv">${r.b || ''}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && !r.b ? 'current' : ''}">${r.w}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && r.b ? 'current' : ''}">${r.b || ''}</span>
       </div>`).join('');
     movesEl.scrollTop = movesEl.scrollHeight;
   }
 
   function updateStatus() {
     const turn = state.game.turn === WHITE ? 'الأبيض' : 'الأسود';
-    turnChip.textContent = state.over ? 'انتهت المباراة' : `دور ${turn}`;
+    turnChip.textContent = state.over ? 'انتهت المباراة' : (state.thinking ? 'البوت بيفكر' : `دور ${turn}`);
+    turnChip.classList.toggle('thinking', !!state.thinking && !state.over);
+    root.querySelector('#topPlayer').classList.toggle('thinking', !!state.thinking && !state.over);
     if (state.over) return;
     const ev = searchBestMove(state.game, { depth: 1, timeMs: 80 });
     const cp = Math.round(ev.score * (state.game.turn === WHITE ? 1 : -1));
@@ -4856,19 +4915,32 @@ function render(root, ctx) {
     }
   }
 
+  function cancelBot() {
+    clearTimeout(state.botTimer);
+    state.botTimer = null;
+    state.thinking = false;
+  }
+
   function scheduleBot() {
     if (state.over) return;
+    cancelBot();
     state.thinking = true;
+    updateStatus();
     coachEl.textContent = `${state.bot.name} بيفكر...`;
-    const delay = 320 + Math.random() * 380;
+    // وقت تفكير طبيعي: من 0.8 لـ 2.5 ثانية، أطول شوية لو الوضع معقد
+    const n = state.game.legalMoves().length;
+    const delay = Math.min(2500, 800 + Math.random() * 900 + Math.max(0, n - 20) * 22);
+    const fenAtStart = state.game.fen();
     state.botTimer = setTimeout(() => {
+      state.botTimer = null;
+      if (state.over || state.game.fen() !== fenAtStart) { state.thinking = false; updateStatus(); return; }
       const res = searchBestMove(state.game, {
         depth: state.bot.depth,
         noise: state.bot.noise,
         timeMs: state.bot.timeMs,
       });
       state.thinking = false;
-      if (!res.move || state.over) return;
+      if (!res.move) { updateStatus(); return; }
       const before = state.game.clone();
       state.board.play(res.move);
       coachEl.textContent = `${state.bot.name}: ${describeMove(before, res.move)}`;
@@ -4878,6 +4950,8 @@ function render(root, ctx) {
   function endGame(reason, result) {
     if (state.over) return;
     state.over = true;
+    cancelBot();
+    updateStatus();
     state.board.setInteractive(false);
     clearInterval(state.tick);
     state.tick = null;
@@ -4933,7 +5007,8 @@ function render(root, ctx) {
 
   function newGame(color) {
     clearInterval(state.tick);
-    clearTimeout(state.botTimer);
+    cancelBot();
+    state.sans = [];
     state.tick = null;
     state.game = new Chess();
     state.over = false;
@@ -4971,20 +5046,23 @@ function render(root, ctx) {
   root.querySelector('#undoBtn').addEventListener('click', () => {
     if (state.over) return;
     const target = state.playerColor === 'w' ? WHITE : BLACK;
+    cancelBot();
     let guard = 0;
     while (state.game.history.length && guard < 4) {
       state.game.undoMove();
+      state.sans.pop();
       guard++;
       if (state.game.turn === target) break;
     }
-    state.moveRows = [];
     state.board.lastMove = null;
+    state.board.hintMove = null;
     state.board.selected = null;
     state.board.moves = [];
     state.board.render();
     updateMoves(null);
     updateStatus();
     coachEl.textContent = 'رجّعنا نقلة. فكر تاني قبل ما تلعب.';
+    if (state.game.turn !== target) scheduleBot();
   });
   root.querySelector('#hintBtn').addEventListener('click', () => {
     if (state.over) return;
@@ -5007,7 +5085,7 @@ function render(root, ctx) {
 
   return () => {
     clearInterval(state.tick);
-    clearTimeout(state.botTimer);
+    cancelBot();
   };
 }
 
@@ -5037,7 +5115,7 @@ function render(root, ctx) {
       <div class="sh-chip brand">${doneCount} / ${PUZZLES.length} محلولة</div>
     </div>
 
-    <div class="sh-grid" style="grid-template-columns:minmax(0,1fr) 380px;align-items:start">
+    <div class="sh-split">
       <div>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
@@ -5086,9 +5164,11 @@ function render(root, ctx) {
   let board = null;
   let game = null;
 
+  let wanted = [];
+  let p = PUZZLES[0];
   function load(i) {
     index = (i + PUZZLES.length) % PUZZLES.length;
-    const p = PUZZLES[index];
+    p = PUZZLES[index];
     game = new Chess(p.fen);
     root.querySelector('#pTheme').textContent = p.theme;
     root.querySelector('#pLevel').textContent = p.level === 1 ? 'سهل' : p.level === 2 ? 'متوسط' : 'صعب';
@@ -5096,7 +5176,7 @@ function render(root, ctx) {
     fb.textContent = 'دورك: نفّذ الحل على الرقعة.';
     fb.style.color = 'var(--muted)';
 
-    const wanted = p.solution.map((san) => { const g = new Chess(p.fen); return g.sanToMove(san); })
+    wanted = p.solution.map((san) => { const g = new Chess(p.fen); return g.sanToMove(san); })
       .filter(Boolean).map((mv) => ({ from: mv.from, to: mv.to, promo: mv.promo || 0 }));
 
     if (!board) {
@@ -5202,7 +5282,7 @@ function render(root, ctx) {
       ومفتوح المصدر — تقدر تقرا كوده وتعدّله.
     </p>
 
-    <div class="sh-grid" style="grid-template-columns:minmax(0,1fr) 400px;align-items:start">
+    <div class="sh-split">
       <div>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">

@@ -142,7 +142,7 @@ export function render(root, ctx) {
         ${evalGraph(rows)}
       </div>
 
-      <div class="sh-grid" style="grid-template-columns:minmax(0,1fr) 400px;align-items:start;margin-top:1rem">
+      <div class="sh-split" style="margin-top:1rem">
         <div class="sh-card">
           <b>النقلات</b>
           <div style="max-height:420px;overflow-y:auto;margin-top:.5rem">

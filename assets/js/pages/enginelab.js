@@ -30,7 +30,7 @@ export function render(root, ctx) {
       ومفتوح المصدر — تقدر تقرا كوده وتعدّله.
     </p>
 
-    <div class="sh-grid" style="grid-template-columns:minmax(0,1fr) 400px;align-items:start">
+    <div class="sh-split">
       <div>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">

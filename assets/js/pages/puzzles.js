@@ -20,7 +20,7 @@ export function render(root, ctx) {
       <div class="sh-chip brand">${doneCount} / ${PUZZLES.length} محلولة</div>
     </div>
 
-    <div class="sh-grid" style="grid-template-columns:minmax(0,1fr) 380px;align-items:start">
+    <div class="sh-split">
       <div>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
@@ -69,9 +69,11 @@ export function render(root, ctx) {
   let board = null;
   let game = null;
 
+  let wanted = [];
+  let p = PUZZLES[0];
   function load(i) {
     index = (i + PUZZLES.length) % PUZZLES.length;
-    const p = PUZZLES[index];
+    p = PUZZLES[index];
     game = new Chess(p.fen);
     root.querySelector('#pTheme').textContent = p.theme;
     root.querySelector('#pLevel').textContent = p.level === 1 ? 'سهل' : p.level === 2 ? 'متوسط' : 'صعب';
@@ -79,7 +81,7 @@ export function render(root, ctx) {
     fb.textContent = 'دورك: نفّذ الحل على الرقعة.';
     fb.style.color = 'var(--muted)';
 
-    const wanted = p.solution.map((san) => { const g = new Chess(p.fen); return g.sanToMove(san); })
+    wanted = p.solution.map((san) => { const g = new Chess(p.fen); return g.sanToMove(san); })
       .filter(Boolean).map((mv) => ({ from: mv.from, to: mv.to, promo: mv.promo || 0 }));
 
     if (!board) {

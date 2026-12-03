@@ -243,6 +243,7 @@ export class Board {
   play(move) {
     const g = this.game;
     const wasCapture = !!move.captured;
+    move.san = g.moveToSan(move);
     g.makeMove(move);
     this.lastMove = { from: move.from, to: move.to };
     this.selected = null;

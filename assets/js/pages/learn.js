@@ -64,7 +64,7 @@ function bookView(root, id) {
   const done = (store.get('books', {}) || {})[id] || {};
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/library" style="margin-bottom:1rem">${icon('arrowRight')} المكتبة</a>
-    <div class="sh-grid" style="grid-template-columns:180px minmax(0,1fr);align-items:start">
+    <div class="sh-split sh-split-book">
       <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${em(book.icon)}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>

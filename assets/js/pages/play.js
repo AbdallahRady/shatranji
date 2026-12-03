@@ -31,6 +31,7 @@ export function render(root, ctx) {
     tick: null,
     botTimer: null,
     moveRows: [],
+    sans: [],
     coachText: 'أهلاً بيك. أنا هنا أشرح كل نقلة تلعبها. ابدأ لما تحب.',
     started: false,
   };
@@ -142,14 +143,15 @@ export function render(root, ctx) {
     }, 1000);
   }
 
+  function rebuildRows() {
+    const rows = [];
+    for (let i = 0; i < state.sans.length; i += 2) rows.push({ n: i / 2 + 1, w: state.sans[i], b: state.sans[i + 1] || '' });
+    state.moveRows = rows;
+  }
+
   function updateMoves(move) {
-    const san = move ? state.game.moveToSan(move) : null;
-    if (san) {
-      const isWhite = colorOf(move.piece) === WHITE;
-      if (isWhite) state.moveRows.push({ n: state.moveRows.length + 1, w: san, b: '' });
-      else if (state.moveRows.length) state.moveRows[state.moveRows.length - 1].b = san;
-      else state.moveRows.push({ n: 1, w: '…', b: san });
-    }
+    if (move && move.san) state.sans.push(move.san);
+    rebuildRows();
     root.querySelector('#moveCount').textContent = state.moveRows.length;
     if (!state.moveRows.length) {
       movesEl.innerHTML = '<div class="sh-empty sh-small">لسه مفيش نقلات</div>';
@@ -158,15 +160,17 @@ export function render(root, ctx) {
     movesEl.innerHTML = state.moveRows.map((r, idx) => `
       <div class="sh-move-row">
         <span class="num">${r.n}.</span>
-        <span class="mv ${idx === state.moveRows.length - 1 ? 'current' : ''}">${r.w}</span>
-        <span class="mv">${r.b || ''}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && !r.b ? 'current' : ''}">${r.w}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && r.b ? 'current' : ''}">${r.b || ''}</span>
       </div>`).join('');
     movesEl.scrollTop = movesEl.scrollHeight;
   }
 
   function updateStatus() {
     const turn = state.game.turn === WHITE ? 'الأبيض' : 'الأسود';
-    turnChip.textContent = state.over ? 'انتهت المباراة' : `دور ${turn}`;
+    turnChip.textContent = state.over ? 'انتهت المباراة' : (state.thinking ? 'البوت بيفكر' : `دور ${turn}`);
+    turnChip.classList.toggle('thinking', !!state.thinking && !state.over);
+    root.querySelector('#topPlayer').classList.toggle('thinking', !!state.thinking && !state.over);
     if (state.over) return;
     const ev = searchBestMove(state.game, { depth: 1, timeMs: 80 });
     const cp = Math.round(ev.score * (state.game.turn === WHITE ? 1 : -1));
@@ -187,19 +191,32 @@ export function render(root, ctx) {
     }
   }
 
+  function cancelBot() {
+    clearTimeout(state.botTimer);
+    state.botTimer = null;
+    state.thinking = false;
+  }
+
   function scheduleBot() {
     if (state.over) return;
+    cancelBot();
     state.thinking = true;
+    updateStatus();
     coachEl.textContent = `${state.bot.name} بيفكر...`;
-    const delay = 320 + Math.random() * 380;
+    // وقت تفكير طبيعي: من 0.8 لـ 2.5 ثانية، أطول شوية لو الوضع معقد
+    const n = state.game.legalMoves().length;
+    const delay = Math.min(2500, 800 + Math.random() * 900 + Math.max(0, n - 20) * 22);
+    const fenAtStart = state.game.fen();
     state.botTimer = setTimeout(() => {
+      state.botTimer = null;
+      if (state.over || state.game.fen() !== fenAtStart) { state.thinking = false; updateStatus(); return; }
       const res = searchBestMove(state.game, {
         depth: state.bot.depth,
         noise: state.bot.noise,
         timeMs: state.bot.timeMs,
       });
       state.thinking = false;
-      if (!res.move || state.over) return;
+      if (!res.move) { updateStatus(); return; }
       const before = state.game.clone();
       state.board.play(res.move);
       coachEl.textContent = `${state.bot.name}: ${describeMove(before, res.move)}`;
@@ -209,6 +226,8 @@ export function render(root, ctx) {
   function endGame(reason, result) {
     if (state.over) return;
     state.over = true;
+    cancelBot();
+    updateStatus();
     state.board.setInteractive(false);
     clearInterval(state.tick);
     state.tick = null;
@@ -264,7 +283,8 @@ export function render(root, ctx) {
 
   function newGame(color) {
     clearInterval(state.tick);
-    clearTimeout(state.botTimer);
+    cancelBot();
+    state.sans = [];
     state.tick = null;
     state.game = new Chess();
     state.over = false;
@@ -302,20 +322,23 @@ export function render(root, ctx) {
   root.querySelector('#undoBtn').addEventListener('click', () => {
     if (state.over) return;
     const target = state.playerColor === 'w' ? WHITE : BLACK;
+    cancelBot();
     let guard = 0;
     while (state.game.history.length && guard < 4) {
       state.game.undoMove();
+      state.sans.pop();
       guard++;
       if (state.game.turn === target) break;
     }
-    state.moveRows = [];
     state.board.lastMove = null;
+    state.board.hintMove = null;
     state.board.selected = null;
     state.board.moves = [];
     state.board.render();
     updateMoves(null);
     updateStatus();
     coachEl.textContent = 'رجّعنا نقلة. فكر تاني قبل ما تلعب.';
+    if (state.game.turn !== target) scheduleBot();
   });
   root.querySelector('#hintBtn').addEventListener('click', () => {
     if (state.over) return;
@@ -338,6 +361,6 @@ export function render(root, ctx) {
 
   return () => {
     clearInterval(state.tick);
-    clearTimeout(state.botTimer);
+    cancelBot();
   };
 }

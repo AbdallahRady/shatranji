@@ -13,7 +13,19 @@ for f in files: visit(f)
 order = [f for f in order if f != 'app.js'] + ['app.js']
 def exports_of(s):
     n = re.findall(r'export\s+(?:async\s+)?function\s+(\w+)', s)
-    n += re.findall(r'export\s+(?:const|let|var)\s+(\w+)', s)
+    for line in re.findall(r'^export\s+(?:const|let|var)\s+(.+)$', s, re.M):
+        depth = 0; start = True; cur = ''
+        for ch in line:
+            if ch in '([{': depth += 1
+            elif ch in ')]}': depth -= 1
+            if ch == ',' and depth == 0:
+                cur = ''; start = True; continue
+            cur += ch
+            m = re.match(r'\s*(\w+)\s*=', cur)
+            if start and m and depth == 0:
+                n.append(m.group(1)); start = False
+            elif start and re.match(r'\s*(\w+)\s*$', cur) is None and not m and False:
+                pass
     n += re.findall(r'export\s+class\s+(\w+)', s)
     for grp in re.findall(r'export\s*\{([^}]*)\}', s):
         for part in grp.split(','):
