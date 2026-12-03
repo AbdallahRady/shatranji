@@ -1,0 +1,12 @@
+{
+  "name": "shatranji",
+  "version": "1.0.0",
+  "description": "منصة عربية لتعلّم الشطرنج: بورد تفاعلي، بوتات، دروس، تحليل، ومكتبة كتب مشروحة",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node tests/engine.test.mjs"
+  },
+  "keywords": ["chess", "arabic", "learning", "chess-engine", "education"],
+  "license": "MIT"
+}

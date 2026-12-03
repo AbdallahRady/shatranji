@@ -1,0 +1,131 @@
+/* التطبيق: التوجيه، الشريط العلوي، والإعدادات */
+import { store } from './store.js';
+import { sounds } from './sounds.js';
+import { toast } from './ui.js';
+import { icon } from './icons.js';
+import { Chess } from './engine.js';
+import { Board } from './board.js';
+
+import * as home from './pages/home.js';
+import * as play from './pages/play.js';
+import * as lessons from './pages/lessons.js';
+import * as puzzles from './pages/puzzles.js';
+import * as analyze from './pages/analyze.js';
+import * as learn from './pages/learn.js';
+import * as coaches from './pages/coaches.js';
+import * as engineLab from './pages/enginelab.js';
+import * as progress from './pages/progress.js';
+
+const ROUTES = [
+  { path: '/', title: 'الرئيسية', page: home },
+  { path: '/play', title: 'العب', page: play },
+  { path: '/lessons', title: 'الدروس', page: lessons },
+  { path: '/puzzles', title: 'التمارين', page: puzzles },
+  { path: '/analyze', title: 'التحليل', page: analyze },
+  { path: '/openings', title: 'الافتتاحيات', page: learn.openingsPage },
+  { path: '/library', title: 'المكتبة', page: learn.libraryPage },
+  { path: '/coaches', title: 'المدربون', page: coaches },
+  { path: '/engine', title: 'المحرك', page: engineLab },
+  { path: '/progress', title: 'تقدّمي', page: progress },
+];
+
+const app = document.getElementById('app');
+let cleanup = null;
+
+function buildNav() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = ROUTES.map((r) => `<a href="#${r.path}" data-path="${r.path}">${r.title}</a>`).join('');
+}
+
+function setActive(path) {
+  document.querySelectorAll('#nav a').forEach((a) => {
+    a.classList.toggle('active', a.dataset.path === path);
+  });
+}
+
+function parseHash() {
+  const raw = location.hash.replace(/^#/, '') || '/';
+  const [path, query] = raw.split('?');
+  const params = new URLSearchParams(query || '');
+  return { path, params };
+}
+
+function route() {
+  const { path, params } = parseHash();
+  const match = ROUTES.find((r) => r.path === path) ||
+    (path.startsWith('/lesson/') ? { page: lessons, path: '/lessons' } : null) ||
+    (path.startsWith('/book/') ? { page: learn.libraryPage, path: '/library' } : null) ||
+    (path.startsWith('/opening/') ? { page: learn.openingsPage, path: '/openings' } : null) ||
+    { page: home, path: '/' };
+
+  if (typeof cleanup === 'function') { try { cleanup(); } catch (e) {} }
+  cleanup = null;
+  app.innerHTML = '';
+  setActive(match.path);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  try {
+    cleanup = match.page.render(app, { path, params, navigate });
+  } catch (err) {
+    console.error(err);
+    app.innerHTML = `<div class="sh-card"><h2>حصل خطأ في الصفحة</h2><p class="sh-muted">${String(err.message || err)}</p></div>`;
+  }
+}
+
+export function navigate(to) {
+  if (location.hash === '#' + to) route();
+  else location.hash = to;
+}
+
+function applyTheme() {
+  const theme = store.get('settings.theme', 'dark');
+  document.documentElement.dataset.theme = theme;
+  document.getElementById('themeBtn').innerHTML = theme === 'dark' ? icon('moon') : icon('sun');
+}
+
+function applySound() {
+  const on = store.get('settings.sound', true);
+  sounds.setEnabled(on);
+  document.getElementById('soundBtn').innerHTML = on ? icon('sound') : icon('mute');
+}
+
+function updateXp() {
+  const xp = store.get('xp', 0) || 0;
+  const btn = document.getElementById('xpBtn');
+  btn.innerHTML = `${icon('medal')}<span>${xp}</span>`;
+  btn.title = `نقاطك: ${xp}`;
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const next = store.get('settings.theme', 'dark') === 'dark' ? 'light' : 'dark';
+  store.set('settings.theme', next);
+  applyTheme();
+});
+
+document.getElementById('soundBtn').addEventListener('click', () => {
+  const next = !store.get('settings.sound', true);
+  store.set('settings.sound', next);
+  applySound();
+  if (next) sounds.click();
+});
+
+document.getElementById('xpBtn').addEventListener('click', () => {
+  const xp = store.get('xp', 0) || 0;
+  const lessonsDone = Object.keys(store.get('lessons', {}) || {}).length;
+  const puzzlesDone = Object.keys(store.get('puzzles', {}) || {}).length;
+  toast(`نقاطك ${xp} · دروس ${lessonsDone} · تمارين ${puzzlesDone}`, 'info', 3200);
+});
+
+window.addEventListener('hashchange', route);
+window.addEventListener('sh:xp', updateXp);
+
+buildNav();
+applyTheme();
+applySound();
+updateXp();
+route();
+
+/* أدوات مشتركة للصفحات */
+export function makeBoard(container, opts = {}) {
+  return new Board(container, opts);
+}
+export function newGame(fen) { return new Chess(fen); }
