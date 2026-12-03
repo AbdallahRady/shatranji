@@ -19,57 +19,42 @@ export function render(root, ctx) {
   const donePuzzles = Object.keys(store.get('puzzles', {}) || {}).length;
   const xp = store.get('xp', 0) || 0;
 
+  const nextLesson = LESSONS.find((l) => !(store.get('lessons', {}) || {})[l.id]) || LESSONS[0];
+  const pct = Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100));
+  const idx = [
+    ['#/play', 'العب', `${BOTS.length} بوتات من ${BOTS[0].elo} إلى ${BOTS[BOTS.length - 1].elo}`],
+    ['#/lessons', 'الدروس', `${LESSONS.length} درس على الرقعة`],
+    ['#/puzzles', 'التمارين', `${PUZZLES.length} مسألة`],
+    ['#/openings', 'الافتتاحيات', 'ثماني افتتاحيات بخطط'],
+    ['#/analyze', 'التحليل', 'الصق PGN وشوف الغلطات'],
+    ['#/library', 'المكتبة', `${BOOKS.length} كتب، الترخيص مكتوب على كل كتاب`],
+    ['#/engine', 'المحرك', 'التقييم والبحث بالتفصيل'],
+  ];
   root.innerHTML = `
-  <section class="tb-hero">
-    <div class="tb-glow"></div>
-    <div>
-      <h1>اجلس على<br>الطاولة،<br><span>وابدأ.</span></h1>
-      <p class="tb-sub">منهج عربي كامل: رقعة تفاعلية، بوتات، تحليل مبارياتك، ومكتبة كلاسيكية مشروحة.</p>
+  <div class="tb-home">
+    <section class="tb-main">
+      <div class="tb-stage">
+        <span class="tb-tag">مباراة الأوبرا، مورفي ١٨٥٨</span>
+        <div id="heroBoard"></div>
+      </div>
+    </section>
+    <aside class="tb-side">
+      <h1 class="tb-h1">شطرنجي</h1>
+      <p class="tb-sub">تعلّم الشطرنج بالعربي: العب، حل، حلّل.</p>
       <div class="tb-actions">
-        <a class="sh-btn sh-btn-primary" href="#/play">العب ضد بوت</a>
-        <a class="sh-btn" href="#/lessons">شوف الدروس</a>
-        <a class="sh-btn" href="#/library">المكتبة</a>
+        <a class="sh-btn sh-btn-primary" href="#/play">مباراة جديدة</a>
+        <a class="sh-btn" href="#/puzzles">تمرين</a>
       </div>
-    </div>
-    <div class="tb-stage">
-      <span class="tb-tag">مباراة الأوبرا · مورفي ١٨٥٨</span>
-      <div id="heroBoard"></div>
-      <div class="tb-cap">بتتلعب لوحدها</div>
-    </div>
-  </section>
-  <div class="tb-marquee"><span>${LESSONS.length} درسًا تفاعليًا</span><b>${PUZZLES.length} تمرينًا</b><span>${BOTS.length} بوتات</span><b>${BOOKS.length} كتب مشروحة</b><span>${COACHES.length} مدربين</span></div>
-
-  <div class="sh-section-title" style="margin-top:2.2rem"><h2>اللي هتلاقيه جوه</h2></div>
-  <div class="tb-row">
-    <a class="tb-c" href="#/play"><div class="tb-num">01</div><h3>بوتات بمزاج</h3><p>ستة خصوم من المبتدئ للأستاذ، كل واحد بيضغط على نقطة ضعف مختلفة فيك.</p></a>
-    <a class="tb-c" href="#/lessons"><div class="tb-num">02</div><h3>دروس على الرقعة</h3><p>شرح قصير وتمرين حقيقي. مش هتقرأ بس، هتلعب.</p></a>
-    <a class="tb-c" href="#/analyze"><div class="tb-num">03</div><h3>تحليل مبارياتك</h3><p>الصق PGN من chess.com وشوف كل غلطة وسببها بالعربي.</p></a>
-    <a class="tb-c" href="#/library"><div class="tb-num">04</div><h3>كتب على الطاولة</h3><p>Capablanca وLasker مشروحين، والمصدر والترخيص مكتوبين.</p></a>
-    <a class="tb-c" href="#/puzzles"><div class="tb-num">05</div><h3>تمارين محسوبة</h3><p>${PUZZLES.length} مسألة متحقق منها بالمحرك.</p></a>
-    <a class="tb-c" href="#/engine"><div class="tb-num">06</div><h3>غرفة المحرك</h3><p>غيّر أرقام التقييم وشوف البوت بيفكر إزاي.</p></a>
-  </div>
-
-  <div class="sh-section-title" style="margin-top:2.2rem"><h2>مسار ٤ أسابيع</h2></div>
-  <div class="tb-path">
-    <div><small>الأسبوع ١</small><h3>الأساسيات</h3><p>الرقعة، حركة القطع، الأكل، الكش.</p></div>
-    <div><small>الأسبوع ٢</small><h3>النهايات</h3><p>كش مات بالوزير والرخ، الترقية.</p></div>
-    <div><small>الأسبوع ٣</small><h3>التكتيك</h3><p>الشوكة، التثبيت، الكش المكشوف.</p></div>
-    <div><small>الأسبوع ٤</small><h3>الخطط</h3><p>الافتتاحيات وهيكل البيادق.</p></div>
-  </div>
-
-  <div class="sh-section-title" style="margin-top:2.2rem"><h2>تقدّمك</h2></div>
-  <div class="sh-card">
-    <div class="sh-between">
-      <div>
-        <h3 style="margin:0">${xp} نقطة</h3>
-        <p class="sh-small sh-muted" style="margin:.2rem 0 0">${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين</p>
+      <div class="tb-next">
+        <small>الدرس الجاي</small>
+        <a href="#/lesson/${nextLesson.id}">${nextLesson.title}</a>
+        <div class="sh-bar"><span style="width:${pct}%"></span></div>
+        <small>${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين · ${xp} نقطة</small>
       </div>
-      <div class="sh-row">
-        <a class="sh-btn sh-btn-sm" href="#/lessons">كمّل الدروس</a>
-        <a class="sh-btn sh-btn-sm" href="#/puzzles">حل تمرين</a>
-      </div>
-    </div>
-    <div class="sh-bar" style="margin-top:.8rem"><span style="width:${Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100))}%"></span></div>
+      <nav class="tb-index">
+        ${idx.map((r) => `<a href="${r[0]}"><b>${r[1]}</b><span>${r[2]}</span></a>`).join('')}
+      </nav>
+    </aside>
   </div>
   `;
 

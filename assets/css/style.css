@@ -826,3 +826,30 @@ a.sh-card:hover { border-color: var(--brand); transform: none; }
 .sh-book-cover { color: var(--brand); display: grid; place-items: center; }
 .sh-book-cover .ico { width: 3rem; height: 3rem; }
 .big .ico { width: 2.4rem; height: 2.4rem; color: var(--brand); }
+
+/* ===== الرئيسية: كثافة موقع شطرنج حقيقي ===== */
+.tb-glow { display: none !important; }
+.tb-home { display: grid; grid-template-columns: minmax(0, 560px) minmax(300px, 1fr); gap: 2rem; align-items: start; padding: 1.4rem 0 2rem; }
+.tb-stage { padding: 0; border: 0; background: none; position: relative; }
+.tb-stage .sh-board { max-width: none; }
+.tb-h1 { font-size: 1.9rem; margin: 0; letter-spacing: 0; }
+.tb-sub { margin: .3rem 0 0; max-width: none; font-size: .95rem; }
+.tb-actions { margin-top: 1rem; }
+.tb-next { margin-top: 1.4rem; padding: .9rem 0; border-block: 1px solid var(--line); display: grid; gap: .45rem; }
+.tb-next small { color: var(--muted); font-size: .78rem; }
+.tb-next a { font-weight: 700; font-size: 1.05rem; }
+.tb-index { margin-top: .6rem; }
+.tb-index a { display: flex; justify-content: space-between; gap: 1rem; padding: .62rem 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none !important; font-size: .92rem; }
+.tb-index a b { font-weight: 700; min-width: 5.5rem; }
+.tb-index a span { color: var(--muted); font-size: .84rem; text-align: end; }
+.tb-index a:hover b { color: var(--brand); }
+@media (max-width: 900px) { .tb-home { grid-template-columns: minmax(0,1fr); gap: 1.2rem; padding-top: .8rem; } }
+@media (max-width: 760px) {
+  .sh-topbar-inner { flex-wrap: wrap !important; row-gap: .2rem; }
+  .sh-nav { display: flex !important; order: 3; flex: 0 0 100%; width: 100%; margin: 0 -.2rem; border-top: 1px solid var(--line); padding-top: .2rem; }
+  .sh-nav a { flex: 0 0 auto; }
+  .sh-top-actions { margin-inline-start: auto; }
+}
+.tb-tag { position: static !important; display: block; width: fit-content; margin-bottom: .5rem; }
+.sh-btn-primary, .sh-btn-primary:hover { box-shadow: none !important; }
+.sh-logo-mark { box-shadow: none !important; }
