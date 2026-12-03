@@ -43,3 +43,14 @@ export function icon(name, cls = '') {
   const svg = ICONS[name] || ICONS.star;
   return cls ? svg.replace('class="ico"', `class="ico ${cls}"`) : svg;
 }
+
+const EMOJI_MAP = {
+  '🗺': 'target', '♟': 'play', '♞': 'puzzle', '♝': 'target', '♛': 'crown', '⚔': 'bolt', '🚨': 'bolt',
+  '👑': 'crown', '⭐': 'star', '🍴': 'bolt', '🏰': 'crown', '🚀': 'bolt', '⚡': 'bolt', '🎯': 'target',
+  '🐣': 'sprout', '🔥': 'flame', '🤖': 'bot', '💻': 'bot', '📕': 'book', '📗': 'book', '📘': 'book',
+  '🎩': 'cap', '📖': 'book',
+};
+export function em(ch) {
+  const key = String(ch || '').replace(/\uFE0F/g, '');
+  return icon(EMOJI_MAP[key] || 'star');
+}

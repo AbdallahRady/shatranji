@@ -20,94 +20,56 @@ export function render(root, ctx) {
   const xp = store.get('xp', 0) || 0;
 
   root.innerHTML = `
-  <section class="sh-hero">
+  <section class="tb-hero">
+    <div class="tb-glow"></div>
     <div>
-      <span class="sh-chip brand">منصة عربية بالكامل · مجانية</span>
-      <h1>اتعلّم الشطرنج<br/>من أول حركة لحد أول فوز</h1>
-      <p class="lead">
-        بورد سلس زي اللي متعوّد عليه، بوتات بمستويات مختلفة، دروس تفاعلية، تمارين محسوبة،
-        تحليل لمبارياتك، ومكتبة كتب شطرنج مشروحة بالعربي — كل ده في مكان واحد.
-      </p>
-      <div class="sh-hero-actions">
-        <a class="sh-btn sh-btn-primary" href="#/play">${icon('play')} العب دلوقتي</a>
-        <a class="sh-btn sh-btn-ghost" href="#/lessons">${icon('cap')} ابدأ من الدرس الأول</a>
-        <a class="sh-btn sh-btn-ghost" href="#/library">${icon('book')} المكتبة</a>
-      </div>
-      <div class="sh-stats">
-        <div class="sh-stat"><b>${LESSONS.length}</b><span>درس تفاعلي</span></div>
-        <div class="sh-stat"><b>${PUZZLES.length}</b><span>تمرين محسوب</span></div>
-        <div class="sh-stat"><b>${BOOKS.length}</b><span>كتاب مشروح</span></div>
-        <div class="sh-stat"><b>${BOTS.length}</b><span>بوت</span></div>
-        <div class="sh-stat"><b>${COACHES.length}</b><span>مدرب</span></div>
+      <h1>اجلس على<br>الطاولة،<br><span>وابدأ.</span></h1>
+      <p class="tb-sub">منهج عربي كامل: رقعة تفاعلية، بوتات، تحليل مبارياتك، ومكتبة كلاسيكية مشروحة.</p>
+      <div class="tb-actions">
+        <a class="sh-btn sh-btn-primary" href="#/play">العب ضد بوت</a>
+        <a class="sh-btn" href="#/lessons">شوف الدروس</a>
+        <a class="sh-btn" href="#/library">المكتبة</a>
       </div>
     </div>
-    <div class="sh-hero-board">
+    <div class="tb-stage">
+      <span class="tb-tag">مباراة الأوبرا · مورفي ١٨٥٨</span>
       <div id="heroBoard"></div>
-      <div class="sh-small sh-muted" style="text-align:center;margin-top:.5rem">
-        مباراة الأوبرا — مورفي ١٨٥٨ · بتتلعب لوحدها
-      </div>
+      <div class="tb-cap">بتتلعب لوحدها</div>
     </div>
   </section>
+  <div class="tb-marquee"><span>${LESSONS.length} درسًا تفاعليًا</span><b>${PUZZLES.length} تمرينًا</b><span>${BOTS.length} بوتات</span><b>${BOOKS.length} كتب مشروحة</b><span>${COACHES.length} مدربين</span></div>
 
-  <div class="sh-section-title"><h2>ابدأ من هنا</h2></div>
-  <div class="sh-grid sh-grid-3">
-    <a class="sh-card" href="#/play" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('play')}</div>
-      <h3>العب ضد بوت</h3>
-      <p class="sh-muted sh-small">6 بوتات من مستوى المبتدئ لحد الأستاذ. كل بوت بيعلّمك حاجة مختلفة.</p>
-    </a>
-    <a class="sh-card" href="#/lessons" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('cap')}</div>
-      <h3>الدروس التفاعلية</h3>
-      <p class="sh-muted sh-small">كل درس شرح قصير + تمرين على رقعة حقيقية. مش هتقرأ بس، هتلعب.</p>
-    </a>
-    <a class="sh-card" href="#/analyze" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('chart')}</div>
-      <h3>حلّل مبارياتك</h3>
-      <p class="sh-muted sh-small">الصق PGN من chess.com أو ارفع مباراتك من الموقع، وشوف كل غلطة وسببها.</p>
-    </a>
-    <a class="sh-card" href="#/library" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('book')}</div>
-      <h3>المكتبة</h3>
-      <p class="sh-muted sh-small">كتب شطرنج كلاسيكية من الملك العام، مشروحة بالعربي على يد مدربين.</p>
-    </a>
-    <a class="sh-card" href="#/puzzles" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('puzzle')}</div>
-      <h3>التمارين</h3>
-      <p class="sh-muted sh-small">${PUZZLES.length} مسألة متحقق منها بالمحرك. كل مسألة بتبني نمط في دماغك.</p>
-    </a>
-    <a class="sh-card" href="#/engine" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('bot')}</div>
-      <h3>غرفة المحرك</h3>
-      <p class="sh-muted sh-small">شوف الكود اللي بيخلي البوت يفكر، وغيّر أرقام التقييم وشوفه بيتغير.</p>
-    </a>
+  <div class="sh-section-title" style="margin-top:2.2rem"><h2>اللي هتلاقيه جوه</h2></div>
+  <div class="tb-row">
+    <a class="tb-c" href="#/play"><div class="tb-num">01</div><h3>بوتات بمزاج</h3><p>ستة خصوم من المبتدئ للأستاذ، كل واحد بيضغط على نقطة ضعف مختلفة فيك.</p></a>
+    <a class="tb-c" href="#/lessons"><div class="tb-num">02</div><h3>دروس على الرقعة</h3><p>شرح قصير وتمرين حقيقي. مش هتقرأ بس، هتلعب.</p></a>
+    <a class="tb-c" href="#/analyze"><div class="tb-num">03</div><h3>تحليل مبارياتك</h3><p>الصق PGN من chess.com وشوف كل غلطة وسببها بالعربي.</p></a>
+    <a class="tb-c" href="#/library"><div class="tb-num">04</div><h3>كتب على الطاولة</h3><p>Capablanca وLasker مشروحين، والمصدر والترخيص مكتوبين.</p></a>
+    <a class="tb-c" href="#/puzzles"><div class="tb-num">05</div><h3>تمارين محسوبة</h3><p>${PUZZLES.length} مسألة متحقق منها بالمحرك.</p></a>
+    <a class="tb-c" href="#/engine"><div class="tb-num">06</div><h3>غرفة المحرك</h3><p>غيّر أرقام التقييم وشوف البوت بيفكر إزاي.</p></a>
   </div>
 
-  <div class="sh-section-title"><h2>مسار التعلّم المقترح</h2><span class="sh-chip">4 أسابيع</span></div>
-  <div class="sh-grid sh-grid-4">
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 1</span><h3 style="margin-top:.5rem">الأساسيات</h3><p class="sh-small sh-muted">الرقعة، حركة كل قطعة، الأكل، الكش. دروس 1 لـ 8.</p></div>
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 2</span><h3 style="margin-top:.5rem">النهايات</h3><p class="sh-small sh-muted">كش مات بالوزير والرخ، الترقية، ونهايات البيادق.</p></div>
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 3</span><h3 style="margin-top:.5rem">التكتيك</h3><p class="sh-small sh-muted">الشوكة، التثبيت، الكش المكشوف، وتمارين محسوبة.</p></div>
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 4</span><h3 style="margin-top:.5rem">الخطط</h3><p class="sh-small sh-muted">الافتتاحيات، هيكل البيادق، وتحليل مبارياتك.</p></div>
+  <div class="sh-section-title" style="margin-top:2.2rem"><h2>مسار ٤ أسابيع</h2></div>
+  <div class="tb-path">
+    <div><small>الأسبوع ١</small><h3>الأساسيات</h3><p>الرقعة، حركة القطع، الأكل، الكش.</p></div>
+    <div><small>الأسبوع ٢</small><h3>النهايات</h3><p>كش مات بالوزير والرخ، الترقية.</p></div>
+    <div><small>الأسبوع ٣</small><h3>التكتيك</h3><p>الشوكة، التثبيت، الكش المكشوف.</p></div>
+    <div><small>الأسبوع ٤</small><h3>الخطط</h3><p>الافتتاحيات وهيكل البيادق.</p></div>
   </div>
 
-  <div class="sh-section-title"><h2>تقدّمك</h2></div>
+  <div class="sh-section-title" style="margin-top:2.2rem"><h2>تقدّمك</h2></div>
   <div class="sh-card">
     <div class="sh-between">
       <div>
         <h3 style="margin:0">${xp} نقطة</h3>
-        <p class="sh-small sh-muted" style="margin:.2rem 0 0">
-          ${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين
-        </p>
+        <p class="sh-small sh-muted" style="margin:.2rem 0 0">${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين</p>
       </div>
       <div class="sh-row">
-        <a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/lessons">كمّل الدروس</a>
-        <a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/puzzles">حل تمرين</a>
+        <a class="sh-btn sh-btn-sm" href="#/lessons">كمّل الدروس</a>
+        <a class="sh-btn sh-btn-sm" href="#/puzzles">حل تمرين</a>
       </div>
     </div>
-    <div class="sh-bar" style="margin-top:.8rem">
-      <span style="width:${Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100))}%"></span>
-    </div>
+    <div class="sh-bar" style="margin-top:.8rem"><span style="width:${Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100))}%"></span></div>
   </div>
   `;
 

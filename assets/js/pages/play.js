@@ -1,7 +1,7 @@
 /* صفحة اللعب: بورد + بوت + ساعة + قائمة نقلات + مدرب */
 import { Board } from '../board.js';
 import { Chess, START_FEN, WHITE, BLACK, searchBestMove, typeOf, colorOf } from '../engine.js';
-import { icon } from '../icons.js';
+import { icon, em } from '../icons.js';
 import { BOTS } from '../../../data/bots.js';
 import { describeMove, summarize } from '../coach.js';
 import { store } from '../store.js';
@@ -55,7 +55,7 @@ export function render(root, ctx) {
         </div>
         <label class="sh-small sh-muted">اختار البوت</label>
         <select class="sh-input" id="botSel" style="margin:.25rem 0 .7rem">
-          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.emoji} ${b.name} — ${b.elo}</option>`).join('')}
+          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} — ${b.elo}</option>`).join('')}
         </select>
         <div class="sh-row" style="gap:.4rem">
           <button class="sh-btn sh-btn-primary" id="newBtn" style="flex:1">مباراة جديدة</button>
@@ -104,7 +104,7 @@ export function render(root, ctx) {
 
   function playerLabel(color, isBot) {
     if (isBot) {
-      return `<div class="sh-avatar">${state.bot.emoji}</div>
+      return `<div class="sh-avatar">${em(state.bot.emoji)}</div>
         <div class="sh-player-info"><b>${state.bot.name}</b><span>${state.bot.tag} · ${state.bot.elo} إيلو</span></div>
         <div class="sh-clock" data-clock="${color}">10:00</div>`;
     }

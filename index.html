@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>شطرنجي — تعلّم الشطرنج بالعربي</title>
   <meta name="description" content="منصة عربية لتعلّم الشطرنج: العب ضد بوتات بمستويات مختلفة، دروس تفاعلية، تمارين، تحليل مبارياتك، مكتبة كتب مشروحة بالعربي، ومدربون بيشرحوا كل خطوة." />
-  <meta name="theme-color" content="#0d1117" />
+  <meta name="theme-color" content="#14110f" />
   <meta property="og:title" content="شطرنجي — تعلّم الشطرنج بالعربي" />
   <meta property="og:description" content="بورد زي chess.com، بوتات تعليمية، تحليل مباريات، وكتب شطرنج مشروحة بالعربي." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237fa650'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23fff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@700;900&display=swap" rel="stylesheet" />
   <style>
 /* ===== شطرنجي — التصميم ===== */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
 
 :root {
   /* لوحة ألوان داكنة هادية — رمادي دافي مش أزرق */
@@ -749,6 +749,99 @@ a.sh-card:hover { border-color: var(--brand); transform: translateY(-2px); }
   object-fit: contain;
   pointer-events: none;
 }
+
+
+/* ============================================================
+   الاتجاه ٣ — الطاولة: نادي شطرنج بالليل. أسود دافي، عنبري، نبيتي، حواف حادة
+   ============================================================ */
+:root {
+  --bg: #14110f; --bg-2: #181412; --card: #181412; --card-2: #201a16;
+  --line: #3a322c; --line-2: #4a4038;
+  --text: #ece4d9; --muted: #a09488;
+  --brand: #e9a03c; --brand-2: #f0b45a; --brand-soft: rgba(233,160,60,.12);
+  --wine: #7a2e3a; --gold: #e9a03c; --danger: #d4574f; --good: #7fb069; --info: #c9a46a;
+  --radius: 0px; --radius-sm: 0px; --shadow: none;
+  --sq-light: #efe6d6; --sq-dark: #7d5f45;
+  --f-display: 'Cairo','Tajawal',sans-serif;
+}
+[data-theme='light'] {
+  --bg: #f1e9dc; --bg-2: #f7f1e6; --card: #f7f1e6; --card-2: #ebe1d0;
+  --line: #cfc2ad; --line-2: #b8a98f; --text: #261d15; --muted: #6e6153;
+  --brand: #a8601a; --brand-2: #8a4d12; --brand-soft: rgba(168,96,26,.1);
+  --wine: #7a2e3a; --shadow: none;
+}
+html, body { font-family: 'Tajawal','Cairo','Segoe UI',Tahoma,sans-serif; background: var(--bg); }
+h1, h2, h3, .sh-logo, .sh-stat b { font-family: var(--f-display); font-weight: 900; }
+h1 { letter-spacing: -1px; line-height: 1.05; }
+h2 { font-size: 1.7rem; }
+* { border-radius: 0 !important; }
+.sq .dot, .sq .ring { border-radius: 50% !important; }
+.sh-ring, .sh-ring * { border-radius: 50% !important; }
+.sh-bar, .sh-bar span { border-radius: 0 !important; }
+
+.sh-topbar { background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--line); }
+.sh-logo { color: var(--brand); letter-spacing: .02em; font-size: 1.35rem; }
+.sh-logo small { color: var(--muted); font-family: 'Tajawal'; font-weight: 500; letter-spacing: 0; }
+.sh-logo-mark { background: transparent; border: 1px solid var(--brand); }
+.sh-nav a { color: var(--muted); font-weight: 500; letter-spacing: .02em; padding: .4rem .6rem; background: none; }
+.sh-nav a:hover { color: var(--brand); background: none; }
+.sh-nav a.active { color: var(--brand); background: none; box-shadow: inset 0 -2px 0 var(--brand); }
+.sh-icon-btn { background: transparent; border: 1px solid var(--line-2); }
+.sh-icon-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+.sh-btn { border: 1px solid var(--line-2); background: transparent; font-weight: 700; letter-spacing: .01em; }
+.sh-btn:hover { border-color: var(--brand); color: var(--brand); background: transparent; }
+.sh-btn-primary { background: var(--brand); border-color: var(--brand); color: #1a1208 !important; font-weight: 800; }
+.sh-btn-primary:hover { background: var(--brand-2); border-color: var(--brand-2); color: #1a1208 !important; }
+[data-theme='light'] .sh-btn-primary { color: #fff !important; }
+.sh-card { background: var(--card); border: 1px solid var(--line); box-shadow: none; position: relative; }
+a.sh-card:hover { border-color: var(--brand); transform: none; }
+.sh-chip { background: transparent; border: 1px solid var(--line-2); letter-spacing: .06em; }
+.sh-chip.brand { color: var(--brand); border-color: var(--brand); background: transparent; }
+.sh-card-ico { background: transparent; border: 1px solid var(--line-2); color: var(--brand); }
+.sh-player, .sh-avatar { background: var(--card); border-color: var(--line); }
+.sh-avatar { color: var(--brand); }
+.sh-board { box-shadow: 0 30px 60px -34px #000, 0 0 0 1px #000; border-radius: 0 !important; }
+.sh-board-wrap { border-radius: 0 !important; }
+.sh-footer { border-top: 1px solid var(--line); }
+.sh-section-title h2::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--brand); margin-inline-end: .6rem; vertical-align: middle; }
+
+/* ===== الرئيسية: تخطيط غير متماثل ===== */
+.tb-hero { position: relative; display: grid; grid-template-columns: .95fr 1.05fr; gap: 2.5rem; align-items: center; padding: 2.2rem 0 1.4rem; }
+.tb-glow { position: absolute; inset-inline-start: 50%; top: -160px; width: min(900px, 100%); height: 900px; transform: translateX(50%); background: radial-gradient(circle, rgba(233,160,60,.15), rgba(233,160,60,.04) 42%, transparent 62%); pointer-events: none; }
+[data-theme='light'] .tb-glow { display: none; }
+.tb-hero > * { position: relative; }
+.tb-hero h1 { font-size: clamp(2.6rem, 5.4vw, 4.3rem); }
+.tb-hero h1 span { color: var(--brand); }
+.tb-sub { color: var(--muted); max-width: 34ch; font-size: 1.05rem; margin-top: 1rem; }
+.tb-actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.tb-stage { position: relative; padding: 1.1rem; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%); }
+.tb-tag { position: absolute; inset-inline-start: 0; top: 0; z-index: 2; background: var(--wine); color: #f4e9e2; font-family: var(--f-display); font-weight: 900; font-size: .7rem; letter-spacing: .16em; padding: .35rem .75rem; }
+.tb-cap { text-align: center; color: var(--muted); font-size: .8rem; margin-top: .7rem; }
+.tb-stage .sh-board { max-width: none; }
+.tb-marquee { border-block: 1px solid var(--line); margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding: .9rem 0; font-family: var(--f-display); font-weight: 900; letter-spacing: .06em; color: var(--muted); }
+.tb-marquee b { color: var(--brand); }
+.tb-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+.tb-c { display: block; border: 1px solid var(--line); padding: 1.3rem; background: var(--card); color: inherit; text-decoration: none !important; position: relative; }
+.tb-c:hover { border-color: var(--brand); }
+.tb-c::after { content: ''; position: absolute; inset-inline-end: 1.2rem; top: 1.2rem; width: 6px; height: 6px; background: var(--brand); border-radius: 50% !important; }
+.tb-num { font-family: var(--f-display); font-weight: 900; font-size: 3rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--line-2); }
+.tb-c h3 { margin: .5rem 0 .3rem; font-size: 1.15rem; }
+.tb-c p { margin: 0; color: var(--muted); font-size: .9rem; }
+.tb-path { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 1px solid var(--line-2); }
+.tb-path div { padding: 1rem 1rem 1.2rem; border-inline-start: 1px solid var(--line); }
+.tb-path div:first-child { border-inline-start: 0; }
+.tb-path small { color: var(--brand); letter-spacing: .18em; font-weight: 700; }
+.tb-path h3 { margin: .3rem 0 .2rem; }
+.tb-path p { color: var(--muted); font-size: .88rem; margin: 0; }
+@media (max-width: 900px) { .tb-hero { grid-template-columns: minmax(0,1fr); gap: 1.4rem; } .tb-stage { order: -1; } .tb-row { grid-template-columns: minmax(0,1fr); } .tb-path { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 620px) { .tb-path { grid-template-columns: minmax(0,1fr); } .tb-path div { border-inline-start: 0; border-top: 1px solid var(--line); } }
+
+.tb-hero > .tb-glow { position: absolute; }
+.sh-avatar .ico, .sh-book-cover .ico, .sh-lesson-card .ico, .sh-card .ico.big { width: 1.4rem; height: 1.4rem; }
+.sh-book-cover { color: var(--brand); display: grid; place-items: center; }
+.sh-book-cover .ico { width: 3rem; height: 3rem; }
+.big .ico { width: 2.4rem; height: 2.4rem; color: var(--brand); }
 
 </style>
 </head>
@@ -2500,7 +2593,18 @@ function icon(name, cls = '') {
   return cls ? svg.replace('class="ico"', `class="ico ${cls}"`) : svg;
 }
 
-return { icon, ICONS };
+const EMOJI_MAP = {
+  '🗺': 'target', '♟': 'play', '♞': 'puzzle', '♝': 'target', '♛': 'crown', '⚔': 'bolt', '🚨': 'bolt',
+  '👑': 'crown', '⭐': 'star', '🍴': 'bolt', '🏰': 'crown', '🚀': 'bolt', '⚡': 'bolt', '🎯': 'target',
+  '🐣': 'sprout', '🔥': 'flame', '🤖': 'bot', '💻': 'bot', '📕': 'book', '📗': 'book', '📘': 'book',
+  '🎩': 'cap', '📖': 'book',
+};
+function em(ch) {
+  const key = String(ch || '').replace(/\uFE0F/g, '');
+  return icon(EMOJI_MAP[key] || 'star');
+}
+
+return { icon, em, ICONS };
 })();
 
 __m["page-lessons.js"] = (function(){
@@ -2512,7 +2616,7 @@ const { COACHES } = __m["data-coaches.js"];
 const { store } = __m["store.js"];
 const { toast } = __m["ui.js"];
 const { sounds } = __m["sounds.js"];
-const { icon } = __m["icons.js"];
+const { icon, em } = __m["icons.js"];
 
 function coachOf(id) { return COACHES.find((c) => c.id === id) || COACHES[0]; }
 
@@ -2538,7 +2642,7 @@ function renderList(root) {
       ${LESSONS.map((l, i) => `
         <a class="sh-lesson ${done[l.id] ? 'done' : ''}" href="#/lesson/${l.id}">
           <div class="top">
-            <span class="ico">${l.icon}</span>
+            <span class="ico">${em(l.icon)}</span>
             <h3>${i + 1}. ${l.title}</h3>
           </div>
           <div class="meta"><span>${l.level}</span><span>${l.minutes} دقايق</span><span>${coachOf(l.coach).name}</span></div>
@@ -2567,14 +2671,14 @@ function renderLesson(root, id, ctx) {
           <span class="sh-chip">${lesson.minutes} دقايق</span>
           <span class="sh-chip">درس ${idx + 1} من ${LESSONS.length}</span>
         </div>
-        <h1>${lesson.icon} ${lesson.title}</h1>
+        <h1>${em(lesson.icon)} ${lesson.title}</h1>
         <div class="sh-prose">
           ${lesson.intro.map((p) => `<p>${p}</p>`).join('')}
           <h3>النقاط المهمة</h3>
           <ul>${lesson.points.map((p) => `<li>${p}</li>`).join('')}</ul>
         </div>
         <div class="sh-coach" style="margin-top:1rem">
-          <div class="sh-avatar">${coach.emoji}</div>
+          <div class="sh-avatar">${em(coach.emoji)}</div>
           <div><b class="sh-small">${coach.name}</b><p>${lesson.task ? lesson.task.prompt : 'اقرأ الشرح، وبعدين جرّب التمرين.'}</p></div>
         </div>
       </div>
@@ -3447,7 +3551,7 @@ const { COACHES } = __m["data-coaches.js"];
 const { store } = __m["store.js"];
 const { toast } = __m["ui.js"];
 const { sounds } = __m["sounds.js"];
-const { icon } = __m["icons.js"];
+const { icon, em } = __m["icons.js"];
 
 const coach = (id) => COACHES.find((c) => c.id === id) || COACHES[0];
 
@@ -3472,14 +3576,14 @@ function libraryList(root) {
         const c = coach(b.coach);
         const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
         return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
-          <div class="sh-book-cover">${b.icon}</div>
+          <div class="sh-book-cover">${em(b.icon)}</div>
           <div class="sh-book-info">
             <h3>${b.title}</h3>
             <div class="author">${b.author} · ${b.year}</div>
             <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
               <span class="sh-chip">${b.level}</span>
               <span class="sh-chip">${b.chapters.length} فصل</span>
-              <span class="sh-chip brand">${c.emoji} ${c.name}</span>
+              <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
             </div>
             <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
             <div class="sh-bar" style="margin-top:.5rem"><span style="width:${(doneCount / b.chapters.length) * 100}%"></span></div>
@@ -3505,13 +3609,13 @@ function bookView(root, id) {
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/library" style="margin-bottom:1rem">${icon('arrowRight')} المكتبة</a>
     <div class="sh-grid" style="grid-template-columns:180px minmax(0,1fr);align-items:start">
-      <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${book.icon}</div>
+      <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${em(book.icon)}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
         <p class="sh-muted" style="margin:0 0 .5rem">${book.titleEn} · ${book.author} · ${book.year}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
-          <div class="sh-avatar">${c.emoji}</div>
+          <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name} — بيشرح الكتاب ده</b><p>${c.quote}</p></div>
         </div>
         <p class="sh-small sh-muted" style="margin-top:.7rem">
@@ -3555,7 +3659,7 @@ function chapterView(root, bookId, chapterId) {
         <h1>${ch.title}</h1>
         <p class="sh-muted sh-small" style="margin-top:-.3rem">${ch.titleEn}</p>
         <div class="sh-coach" style="margin:.8rem 0">
-          <div class="sh-avatar">${c.emoji}</div>
+          <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>
         </div>
         <div class="sh-prose">
@@ -4052,94 +4156,56 @@ function render(root, ctx) {
   const xp = store.get('xp', 0) || 0;
 
   root.innerHTML = `
-  <section class="sh-hero">
+  <section class="tb-hero">
+    <div class="tb-glow"></div>
     <div>
-      <span class="sh-chip brand">منصة عربية بالكامل · مجانية</span>
-      <h1>اتعلّم الشطرنج<br/>من أول حركة لحد أول فوز</h1>
-      <p class="lead">
-        بورد سلس زي اللي متعوّد عليه، بوتات بمستويات مختلفة، دروس تفاعلية، تمارين محسوبة،
-        تحليل لمبارياتك، ومكتبة كتب شطرنج مشروحة بالعربي — كل ده في مكان واحد.
-      </p>
-      <div class="sh-hero-actions">
-        <a class="sh-btn sh-btn-primary" href="#/play">${icon('play')} العب دلوقتي</a>
-        <a class="sh-btn sh-btn-ghost" href="#/lessons">${icon('cap')} ابدأ من الدرس الأول</a>
-        <a class="sh-btn sh-btn-ghost" href="#/library">${icon('book')} المكتبة</a>
-      </div>
-      <div class="sh-stats">
-        <div class="sh-stat"><b>${LESSONS.length}</b><span>درس تفاعلي</span></div>
-        <div class="sh-stat"><b>${PUZZLES.length}</b><span>تمرين محسوب</span></div>
-        <div class="sh-stat"><b>${BOOKS.length}</b><span>كتاب مشروح</span></div>
-        <div class="sh-stat"><b>${BOTS.length}</b><span>بوت</span></div>
-        <div class="sh-stat"><b>${COACHES.length}</b><span>مدرب</span></div>
+      <h1>اجلس على<br>الطاولة،<br><span>وابدأ.</span></h1>
+      <p class="tb-sub">منهج عربي كامل: رقعة تفاعلية، بوتات، تحليل مبارياتك، ومكتبة كلاسيكية مشروحة.</p>
+      <div class="tb-actions">
+        <a class="sh-btn sh-btn-primary" href="#/play">العب ضد بوت</a>
+        <a class="sh-btn" href="#/lessons">شوف الدروس</a>
+        <a class="sh-btn" href="#/library">المكتبة</a>
       </div>
     </div>
-    <div class="sh-hero-board">
+    <div class="tb-stage">
+      <span class="tb-tag">مباراة الأوبرا · مورفي ١٨٥٨</span>
       <div id="heroBoard"></div>
-      <div class="sh-small sh-muted" style="text-align:center;margin-top:.5rem">
-        مباراة الأوبرا — مورفي ١٨٥٨ · بتتلعب لوحدها
-      </div>
+      <div class="tb-cap">بتتلعب لوحدها</div>
     </div>
   </section>
+  <div class="tb-marquee"><span>${LESSONS.length} درسًا تفاعليًا</span><b>${PUZZLES.length} تمرينًا</b><span>${BOTS.length} بوتات</span><b>${BOOKS.length} كتب مشروحة</b><span>${COACHES.length} مدربين</span></div>
 
-  <div class="sh-section-title"><h2>ابدأ من هنا</h2></div>
-  <div class="sh-grid sh-grid-3">
-    <a class="sh-card" href="#/play" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('play')}</div>
-      <h3>العب ضد بوت</h3>
-      <p class="sh-muted sh-small">6 بوتات من مستوى المبتدئ لحد الأستاذ. كل بوت بيعلّمك حاجة مختلفة.</p>
-    </a>
-    <a class="sh-card" href="#/lessons" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('cap')}</div>
-      <h3>الدروس التفاعلية</h3>
-      <p class="sh-muted sh-small">كل درس شرح قصير + تمرين على رقعة حقيقية. مش هتقرأ بس، هتلعب.</p>
-    </a>
-    <a class="sh-card" href="#/analyze" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('chart')}</div>
-      <h3>حلّل مبارياتك</h3>
-      <p class="sh-muted sh-small">الصق PGN من chess.com أو ارفع مباراتك من الموقع، وشوف كل غلطة وسببها.</p>
-    </a>
-    <a class="sh-card" href="#/library" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('book')}</div>
-      <h3>المكتبة</h3>
-      <p class="sh-muted sh-small">كتب شطرنج كلاسيكية من الملك العام، مشروحة بالعربي على يد مدربين.</p>
-    </a>
-    <a class="sh-card" href="#/puzzles" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('puzzle')}</div>
-      <h3>التمارين</h3>
-      <p class="sh-muted sh-small">${PUZZLES.length} مسألة متحقق منها بالمحرك. كل مسألة بتبني نمط في دماغك.</p>
-    </a>
-    <a class="sh-card" href="#/engine" style="text-decoration:none;color:inherit">
-      <div class="sh-card-ico">${icon('bot')}</div>
-      <h3>غرفة المحرك</h3>
-      <p class="sh-muted sh-small">شوف الكود اللي بيخلي البوت يفكر، وغيّر أرقام التقييم وشوفه بيتغير.</p>
-    </a>
+  <div class="sh-section-title" style="margin-top:2.2rem"><h2>اللي هتلاقيه جوه</h2></div>
+  <div class="tb-row">
+    <a class="tb-c" href="#/play"><div class="tb-num">01</div><h3>بوتات بمزاج</h3><p>ستة خصوم من المبتدئ للأستاذ، كل واحد بيضغط على نقطة ضعف مختلفة فيك.</p></a>
+    <a class="tb-c" href="#/lessons"><div class="tb-num">02</div><h3>دروس على الرقعة</h3><p>شرح قصير وتمرين حقيقي. مش هتقرأ بس، هتلعب.</p></a>
+    <a class="tb-c" href="#/analyze"><div class="tb-num">03</div><h3>تحليل مبارياتك</h3><p>الصق PGN من chess.com وشوف كل غلطة وسببها بالعربي.</p></a>
+    <a class="tb-c" href="#/library"><div class="tb-num">04</div><h3>كتب على الطاولة</h3><p>Capablanca وLasker مشروحين، والمصدر والترخيص مكتوبين.</p></a>
+    <a class="tb-c" href="#/puzzles"><div class="tb-num">05</div><h3>تمارين محسوبة</h3><p>${PUZZLES.length} مسألة متحقق منها بالمحرك.</p></a>
+    <a class="tb-c" href="#/engine"><div class="tb-num">06</div><h3>غرفة المحرك</h3><p>غيّر أرقام التقييم وشوف البوت بيفكر إزاي.</p></a>
   </div>
 
-  <div class="sh-section-title"><h2>مسار التعلّم المقترح</h2><span class="sh-chip">4 أسابيع</span></div>
-  <div class="sh-grid sh-grid-4">
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 1</span><h3 style="margin-top:.5rem">الأساسيات</h3><p class="sh-small sh-muted">الرقعة، حركة كل قطعة، الأكل، الكش. دروس 1 لـ 8.</p></div>
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 2</span><h3 style="margin-top:.5rem">النهايات</h3><p class="sh-small sh-muted">كش مات بالوزير والرخ، الترقية، ونهايات البيادق.</p></div>
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 3</span><h3 style="margin-top:.5rem">التكتيك</h3><p class="sh-small sh-muted">الشوكة، التثبيت، الكش المكشوف، وتمارين محسوبة.</p></div>
-    <div class="sh-card"><span class="sh-chip brand">الأسبوع 4</span><h3 style="margin-top:.5rem">الخطط</h3><p class="sh-small sh-muted">الافتتاحيات، هيكل البيادق، وتحليل مبارياتك.</p></div>
+  <div class="sh-section-title" style="margin-top:2.2rem"><h2>مسار ٤ أسابيع</h2></div>
+  <div class="tb-path">
+    <div><small>الأسبوع ١</small><h3>الأساسيات</h3><p>الرقعة، حركة القطع، الأكل، الكش.</p></div>
+    <div><small>الأسبوع ٢</small><h3>النهايات</h3><p>كش مات بالوزير والرخ، الترقية.</p></div>
+    <div><small>الأسبوع ٣</small><h3>التكتيك</h3><p>الشوكة، التثبيت، الكش المكشوف.</p></div>
+    <div><small>الأسبوع ٤</small><h3>الخطط</h3><p>الافتتاحيات وهيكل البيادق.</p></div>
   </div>
 
-  <div class="sh-section-title"><h2>تقدّمك</h2></div>
+  <div class="sh-section-title" style="margin-top:2.2rem"><h2>تقدّمك</h2></div>
   <div class="sh-card">
     <div class="sh-between">
       <div>
         <h3 style="margin:0">${xp} نقطة</h3>
-        <p class="sh-small sh-muted" style="margin:.2rem 0 0">
-          ${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين
-        </p>
+        <p class="sh-small sh-muted" style="margin:.2rem 0 0">${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين</p>
       </div>
       <div class="sh-row">
-        <a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/lessons">كمّل الدروس</a>
-        <a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/puzzles">حل تمرين</a>
+        <a class="sh-btn sh-btn-sm" href="#/lessons">كمّل الدروس</a>
+        <a class="sh-btn sh-btn-sm" href="#/puzzles">حل تمرين</a>
       </div>
     </div>
-    <div class="sh-bar" style="margin-top:.8rem">
-      <span style="width:${Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100))}%"></span>
-    </div>
+    <div class="sh-bar" style="margin-top:.8rem"><span style="width:${Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100))}%"></span></div>
   </div>
   `;
 
@@ -4592,7 +4658,7 @@ __m["page-play.js"] = (function(){
 /* صفحة اللعب: بورد + بوت + ساعة + قائمة نقلات + مدرب */
 const { Board } = __m["board.js"];
 const { Chess, START_FEN, WHITE, BLACK, searchBestMove, typeOf, colorOf } = __m["engine.js"];
-const { icon } = __m["icons.js"];
+const { icon, em } = __m["icons.js"];
 const { BOTS } = __m["data-bots.js"];
 const { describeMove, summarize } = __m["coach.js"];
 const { store } = __m["store.js"];
@@ -4646,7 +4712,7 @@ function render(root, ctx) {
         </div>
         <label class="sh-small sh-muted">اختار البوت</label>
         <select class="sh-input" id="botSel" style="margin:.25rem 0 .7rem">
-          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.emoji} ${b.name} — ${b.elo}</option>`).join('')}
+          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} — ${b.elo}</option>`).join('')}
         </select>
         <div class="sh-row" style="gap:.4rem">
           <button class="sh-btn sh-btn-primary" id="newBtn" style="flex:1">مباراة جديدة</button>
@@ -4695,7 +4761,7 @@ function render(root, ctx) {
 
   function playerLabel(color, isBot) {
     if (isBot) {
-      return `<div class="sh-avatar">${state.bot.emoji}</div>
+      return `<div class="sh-avatar">${em(state.bot.emoji)}</div>
         <div class="sh-player-info"><b>${state.bot.name}</b><span>${state.bot.tag} · ${state.bot.elo} إيلو</span></div>
         <div class="sh-clock" data-clock="${color}">10:00</div>`;
     }
@@ -5237,6 +5303,7 @@ return { render };
 
 __m["page-coaches.js"] = (function(){
 /* المدربون: شخصيات + الكتب اللي بيشرحوها */
+const { icon, em } = __m["icons.js"];
 const { COACHES } = __m["data-coaches.js"];
 const { BOOKS } = __m["data-library.js"];
 
@@ -5248,14 +5315,14 @@ function render(root, ctx) {
       ${COACHES.map((c) => {
         const books = BOOKS.filter((b) => c.books.includes(b.id));
         return `<div class="sh-coach-card">
-          <div class="big">${c.emoji}</div>
+          <div class="big">${em(c.emoji)}</div>
           <h3 style="margin:.3rem 0 0">${c.name}</h3>
           <div class="sh-chip brand" style="margin-top:.3rem">${c.title}</div>
           <p class="sh-small sh-muted" style="margin:.6rem 0 0">${c.bio}</p>
           <blockquote>${c.quote}</blockquote>
           <div class="sh-small sh-muted">المستوى: ${c.level}</div>
           <div class="sh-row" style="margin-top:.6rem;justify-content:center">
-            ${books.map((b) => `<a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/book/${b.id}">${b.icon} ${b.title}</a>`).join('')}
+            ${books.map((b) => `<a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/book/${b.id}">${em(b.icon)} ${b.title}</a>`).join('')}
           </div>
         </div>`;
       }).join('')}
@@ -5301,8 +5368,8 @@ const ROUTES = [
   { path: '/lessons', title: 'الدروس', page: lessons },
   { path: '/puzzles', title: 'التمارين', page: puzzles },
   { path: '/analyze', title: 'التحليل', page: analyze },
-  { path: '/openings', title: 'الافتتاحيات', page: learn.openingsPage },
-  { path: '/library', title: 'المكتبة', page: learn.libraryPage },
+  { path: '/openings', title: 'الافتتاحيات', page: { render: learn.openingsPage } },
+  { path: '/library', title: 'المكتبة', page: { render: learn.libraryPage } },
   { path: '/coaches', title: 'المدربون', page: coaches },
   { path: '/engine', title: 'المحرك', page: engineLab },
   { path: '/progress', title: 'تقدّمي', page: progress },
@@ -5333,8 +5400,8 @@ function route() {
   const { path, params } = parseHash();
   const match = ROUTES.find((r) => r.path === path) ||
     (path.startsWith('/lesson/') ? { page: lessons, path: '/lessons' } : null) ||
-    (path.startsWith('/book/') ? { page: learn.libraryPage, path: '/library' } : null) ||
-    (path.startsWith('/opening/') ? { page: learn.openingsPage, path: '/openings' } : null) ||
+    (path.startsWith('/book/') ? { page: { render: learn.libraryPage }, path: '/library' } : null) ||
+    (path.startsWith('/opening/') ? { page: { render: learn.openingsPage }, path: '/openings' } : null) ||
     { page: home, path: '/' };
 
   if (typeof cleanup === 'function') { try { cleanup(); } catch (e) {} }

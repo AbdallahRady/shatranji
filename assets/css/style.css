@@ -1,5 +1,4 @@
 /* ===== شطرنجي — التصميم ===== */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
 
 :root {
   /* لوحة ألوان داكنة هادية — رمادي دافي مش أزرق */
@@ -734,3 +733,96 @@ a.sh-card:hover { border-color: var(--brand); transform: translateY(-2px); }
   object-fit: contain;
   pointer-events: none;
 }
+
+
+/* ============================================================
+   الاتجاه ٣ — الطاولة: نادي شطرنج بالليل. أسود دافي، عنبري، نبيتي، حواف حادة
+   ============================================================ */
+:root {
+  --bg: #14110f; --bg-2: #181412; --card: #181412; --card-2: #201a16;
+  --line: #3a322c; --line-2: #4a4038;
+  --text: #ece4d9; --muted: #a09488;
+  --brand: #e9a03c; --brand-2: #f0b45a; --brand-soft: rgba(233,160,60,.12);
+  --wine: #7a2e3a; --gold: #e9a03c; --danger: #d4574f; --good: #7fb069; --info: #c9a46a;
+  --radius: 0px; --radius-sm: 0px; --shadow: none;
+  --sq-light: #efe6d6; --sq-dark: #7d5f45;
+  --f-display: 'Cairo','Tajawal',sans-serif;
+}
+[data-theme='light'] {
+  --bg: #f1e9dc; --bg-2: #f7f1e6; --card: #f7f1e6; --card-2: #ebe1d0;
+  --line: #cfc2ad; --line-2: #b8a98f; --text: #261d15; --muted: #6e6153;
+  --brand: #a8601a; --brand-2: #8a4d12; --brand-soft: rgba(168,96,26,.1);
+  --wine: #7a2e3a; --shadow: none;
+}
+html, body { font-family: 'Tajawal','Cairo','Segoe UI',Tahoma,sans-serif; background: var(--bg); }
+h1, h2, h3, .sh-logo, .sh-stat b { font-family: var(--f-display); font-weight: 900; }
+h1 { letter-spacing: -1px; line-height: 1.05; }
+h2 { font-size: 1.7rem; }
+* { border-radius: 0 !important; }
+.sq .dot, .sq .ring { border-radius: 50% !important; }
+.sh-ring, .sh-ring * { border-radius: 50% !important; }
+.sh-bar, .sh-bar span { border-radius: 0 !important; }
+
+.sh-topbar { background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--line); }
+.sh-logo { color: var(--brand); letter-spacing: .02em; font-size: 1.35rem; }
+.sh-logo small { color: var(--muted); font-family: 'Tajawal'; font-weight: 500; letter-spacing: 0; }
+.sh-logo-mark { background: transparent; border: 1px solid var(--brand); }
+.sh-nav a { color: var(--muted); font-weight: 500; letter-spacing: .02em; padding: .4rem .6rem; background: none; }
+.sh-nav a:hover { color: var(--brand); background: none; }
+.sh-nav a.active { color: var(--brand); background: none; box-shadow: inset 0 -2px 0 var(--brand); }
+.sh-icon-btn { background: transparent; border: 1px solid var(--line-2); }
+.sh-icon-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+.sh-btn { border: 1px solid var(--line-2); background: transparent; font-weight: 700; letter-spacing: .01em; }
+.sh-btn:hover { border-color: var(--brand); color: var(--brand); background: transparent; }
+.sh-btn-primary { background: var(--brand); border-color: var(--brand); color: #1a1208 !important; font-weight: 800; }
+.sh-btn-primary:hover { background: var(--brand-2); border-color: var(--brand-2); color: #1a1208 !important; }
+[data-theme='light'] .sh-btn-primary { color: #fff !important; }
+.sh-card { background: var(--card); border: 1px solid var(--line); box-shadow: none; position: relative; }
+a.sh-card:hover { border-color: var(--brand); transform: none; }
+.sh-chip { background: transparent; border: 1px solid var(--line-2); letter-spacing: .06em; }
+.sh-chip.brand { color: var(--brand); border-color: var(--brand); background: transparent; }
+.sh-card-ico { background: transparent; border: 1px solid var(--line-2); color: var(--brand); }
+.sh-player, .sh-avatar { background: var(--card); border-color: var(--line); }
+.sh-avatar { color: var(--brand); }
+.sh-board { box-shadow: 0 30px 60px -34px #000, 0 0 0 1px #000; border-radius: 0 !important; }
+.sh-board-wrap { border-radius: 0 !important; }
+.sh-footer { border-top: 1px solid var(--line); }
+.sh-section-title h2::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--brand); margin-inline-end: .6rem; vertical-align: middle; }
+
+/* ===== الرئيسية: تخطيط غير متماثل ===== */
+.tb-hero { position: relative; display: grid; grid-template-columns: .95fr 1.05fr; gap: 2.5rem; align-items: center; padding: 2.2rem 0 1.4rem; }
+.tb-glow { position: absolute; inset-inline-start: 50%; top: -160px; width: min(900px, 100%); height: 900px; transform: translateX(50%); background: radial-gradient(circle, rgba(233,160,60,.15), rgba(233,160,60,.04) 42%, transparent 62%); pointer-events: none; }
+[data-theme='light'] .tb-glow { display: none; }
+.tb-hero > * { position: relative; }
+.tb-hero h1 { font-size: clamp(2.6rem, 5.4vw, 4.3rem); }
+.tb-hero h1 span { color: var(--brand); }
+.tb-sub { color: var(--muted); max-width: 34ch; font-size: 1.05rem; margin-top: 1rem; }
+.tb-actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.tb-stage { position: relative; padding: 1.1rem; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%); }
+.tb-tag { position: absolute; inset-inline-start: 0; top: 0; z-index: 2; background: var(--wine); color: #f4e9e2; font-family: var(--f-display); font-weight: 900; font-size: .7rem; letter-spacing: .16em; padding: .35rem .75rem; }
+.tb-cap { text-align: center; color: var(--muted); font-size: .8rem; margin-top: .7rem; }
+.tb-stage .sh-board { max-width: none; }
+.tb-marquee { border-block: 1px solid var(--line); margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; padding: .9rem 0; font-family: var(--f-display); font-weight: 900; letter-spacing: .06em; color: var(--muted); }
+.tb-marquee b { color: var(--brand); }
+.tb-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+.tb-c { display: block; border: 1px solid var(--line); padding: 1.3rem; background: var(--card); color: inherit; text-decoration: none !important; position: relative; }
+.tb-c:hover { border-color: var(--brand); }
+.tb-c::after { content: ''; position: absolute; inset-inline-end: 1.2rem; top: 1.2rem; width: 6px; height: 6px; background: var(--brand); border-radius: 50% !important; }
+.tb-num { font-family: var(--f-display); font-weight: 900; font-size: 3rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--line-2); }
+.tb-c h3 { margin: .5rem 0 .3rem; font-size: 1.15rem; }
+.tb-c p { margin: 0; color: var(--muted); font-size: .9rem; }
+.tb-path { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 1px solid var(--line-2); }
+.tb-path div { padding: 1rem 1rem 1.2rem; border-inline-start: 1px solid var(--line); }
+.tb-path div:first-child { border-inline-start: 0; }
+.tb-path small { color: var(--brand); letter-spacing: .18em; font-weight: 700; }
+.tb-path h3 { margin: .3rem 0 .2rem; }
+.tb-path p { color: var(--muted); font-size: .88rem; margin: 0; }
+@media (max-width: 900px) { .tb-hero { grid-template-columns: minmax(0,1fr); gap: 1.4rem; } .tb-stage { order: -1; } .tb-row { grid-template-columns: minmax(0,1fr); } .tb-path { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 620px) { .tb-path { grid-template-columns: minmax(0,1fr); } .tb-path div { border-inline-start: 0; border-top: 1px solid var(--line); } }
+
+.tb-hero > .tb-glow { position: absolute; }
+.sh-avatar .ico, .sh-book-cover .ico, .sh-lesson-card .ico, .sh-card .ico.big { width: 1.4rem; height: 1.4rem; }
+.sh-book-cover { color: var(--brand); display: grid; place-items: center; }
+.sh-book-cover .ico { width: 3rem; height: 3rem; }
+.big .ico { width: 2.4rem; height: 2.4rem; color: var(--brand); }

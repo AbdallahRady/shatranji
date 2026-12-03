@@ -7,7 +7,7 @@ import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
 import { toast } from '../ui.js';
 import { sounds } from '../sounds.js';
-import { icon } from '../icons.js';
+import { icon, em } from '../icons.js';
 
 const coach = (id) => COACHES.find((c) => c.id === id) || COACHES[0];
 
@@ -32,14 +32,14 @@ function libraryList(root) {
         const c = coach(b.coach);
         const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
         return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
-          <div class="sh-book-cover">${b.icon}</div>
+          <div class="sh-book-cover">${em(b.icon)}</div>
           <div class="sh-book-info">
             <h3>${b.title}</h3>
             <div class="author">${b.author} · ${b.year}</div>
             <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
               <span class="sh-chip">${b.level}</span>
               <span class="sh-chip">${b.chapters.length} فصل</span>
-              <span class="sh-chip brand">${c.emoji} ${c.name}</span>
+              <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
             </div>
             <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
             <div class="sh-bar" style="margin-top:.5rem"><span style="width:${(doneCount / b.chapters.length) * 100}%"></span></div>
@@ -65,13 +65,13 @@ function bookView(root, id) {
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/library" style="margin-bottom:1rem">${icon('arrowRight')} المكتبة</a>
     <div class="sh-grid" style="grid-template-columns:180px minmax(0,1fr);align-items:start">
-      <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${book.icon}</div>
+      <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${em(book.icon)}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
         <p class="sh-muted" style="margin:0 0 .5rem">${book.titleEn} · ${book.author} · ${book.year}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
-          <div class="sh-avatar">${c.emoji}</div>
+          <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name} — بيشرح الكتاب ده</b><p>${c.quote}</p></div>
         </div>
         <p class="sh-small sh-muted" style="margin-top:.7rem">
@@ -115,7 +115,7 @@ function chapterView(root, bookId, chapterId) {
         <h1>${ch.title}</h1>
         <p class="sh-muted sh-small" style="margin-top:-.3rem">${ch.titleEn}</p>
         <div class="sh-coach" style="margin:.8rem 0">
-          <div class="sh-avatar">${c.emoji}</div>
+          <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>
         </div>
         <div class="sh-prose">

@@ -6,7 +6,7 @@ import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
 import { toast } from '../ui.js';
 import { sounds } from '../sounds.js';
-import { icon } from '../icons.js';
+import { icon, em } from '../icons.js';
 
 function coachOf(id) { return COACHES.find((c) => c.id === id) || COACHES[0]; }
 
@@ -32,7 +32,7 @@ function renderList(root) {
       ${LESSONS.map((l, i) => `
         <a class="sh-lesson ${done[l.id] ? 'done' : ''}" href="#/lesson/${l.id}">
           <div class="top">
-            <span class="ico">${l.icon}</span>
+            <span class="ico">${em(l.icon)}</span>
             <h3>${i + 1}. ${l.title}</h3>
           </div>
           <div class="meta"><span>${l.level}</span><span>${l.minutes} دقايق</span><span>${coachOf(l.coach).name}</span></div>
@@ -61,14 +61,14 @@ function renderLesson(root, id, ctx) {
           <span class="sh-chip">${lesson.minutes} دقايق</span>
           <span class="sh-chip">درس ${idx + 1} من ${LESSONS.length}</span>
         </div>
-        <h1>${lesson.icon} ${lesson.title}</h1>
+        <h1>${em(lesson.icon)} ${lesson.title}</h1>
         <div class="sh-prose">
           ${lesson.intro.map((p) => `<p>${p}</p>`).join('')}
           <h3>النقاط المهمة</h3>
           <ul>${lesson.points.map((p) => `<li>${p}</li>`).join('')}</ul>
         </div>
         <div class="sh-coach" style="margin-top:1rem">
-          <div class="sh-avatar">${coach.emoji}</div>
+          <div class="sh-avatar">${em(coach.emoji)}</div>
           <div><b class="sh-small">${coach.name}</b><p>${lesson.task ? lesson.task.prompt : 'اقرأ الشرح، وبعدين جرّب التمرين.'}</p></div>
         </div>
       </div>

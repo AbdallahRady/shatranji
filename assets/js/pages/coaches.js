@@ -1,4 +1,5 @@
 /* المدربون: شخصيات + الكتب اللي بيشرحوها */
+import { icon, em } from '../icons.js';
 import { COACHES } from '../../../data/coaches.js';
 import { BOOKS } from '../../../data/library.js';
 
@@ -10,14 +11,14 @@ export function render(root, ctx) {
       ${COACHES.map((c) => {
         const books = BOOKS.filter((b) => c.books.includes(b.id));
         return `<div class="sh-coach-card">
-          <div class="big">${c.emoji}</div>
+          <div class="big">${em(c.emoji)}</div>
           <h3 style="margin:.3rem 0 0">${c.name}</h3>
           <div class="sh-chip brand" style="margin-top:.3rem">${c.title}</div>
           <p class="sh-small sh-muted" style="margin:.6rem 0 0">${c.bio}</p>
           <blockquote>${c.quote}</blockquote>
           <div class="sh-small sh-muted">المستوى: ${c.level}</div>
           <div class="sh-row" style="margin-top:.6rem;justify-content:center">
-            ${books.map((b) => `<a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/book/${b.id}">${b.icon} ${b.title}</a>`).join('')}
+            ${books.map((b) => `<a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/book/${b.id}">${em(b.icon)} ${b.title}</a>`).join('')}
           </div>
         </div>`;
       }).join('')}

@@ -22,8 +22,8 @@ const ROUTES = [
   { path: '/lessons', title: 'الدروس', page: lessons },
   { path: '/puzzles', title: 'التمارين', page: puzzles },
   { path: '/analyze', title: 'التحليل', page: analyze },
-  { path: '/openings', title: 'الافتتاحيات', page: learn.openingsPage },
-  { path: '/library', title: 'المكتبة', page: learn.libraryPage },
+  { path: '/openings', title: 'الافتتاحيات', page: { render: learn.openingsPage } },
+  { path: '/library', title: 'المكتبة', page: { render: learn.libraryPage } },
   { path: '/coaches', title: 'المدربون', page: coaches },
   { path: '/engine', title: 'المحرك', page: engineLab },
   { path: '/progress', title: 'تقدّمي', page: progress },
@@ -54,8 +54,8 @@ function route() {
   const { path, params } = parseHash();
   const match = ROUTES.find((r) => r.path === path) ||
     (path.startsWith('/lesson/') ? { page: lessons, path: '/lessons' } : null) ||
-    (path.startsWith('/book/') ? { page: learn.libraryPage, path: '/library' } : null) ||
-    (path.startsWith('/opening/') ? { page: learn.openingsPage, path: '/openings' } : null) ||
+    (path.startsWith('/book/') ? { page: { render: learn.libraryPage }, path: '/library' } : null) ||
+    (path.startsWith('/opening/') ? { page: { render: learn.openingsPage }, path: '/openings' } : null) ||
     { page: home, path: '/' };
 
   if (typeof cleanup === 'function') { try { cleanup(); } catch (e) {} }
