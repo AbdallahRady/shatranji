@@ -2,7 +2,7 @@
 export const COACHES = [
   {
     id: 'selim',
-    name: 'أستاذ سليم',
+    name: 'مدرب الأساسيات',
     emoji: '🎩',
     title: 'مدرب الأساسيات والبنية',
     style: 'هادئ، بيبني من الأرض',
@@ -13,7 +13,7 @@ export const COACHES = [
   },
   {
     id: 'nour-coach',
-    name: 'كابتن نور',
+    name: 'مدرب التكتيك',
     emoji: '⚡',
     title: 'مدربة التكتيك والمسائل',
     style: 'سريعة، بتدربك على الوقت',
@@ -24,7 +24,7 @@ export const COACHES = [
   },
   {
     id: 'hassan-coach',
-    name: 'المعلم حسن',
+    name: 'مدرب الافتتاحيات',
     emoji: '📖',
     title: 'مدرب الافتتاحيات',
     style: 'منظم، بيشرح الأفكار مش الحفظ',
@@ -35,7 +35,7 @@ export const COACHES = [
   },
   {
     id: 'ziad-coach',
-    name: 'زياد',
+    name: 'مدرب البرمجة',
     emoji: '💻',
     title: 'مدرب البرمجة والمحرك',
     style: 'عملي، بيفكك الكود سطر سطر',

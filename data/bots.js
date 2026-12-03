@@ -2,7 +2,7 @@
 export const BOTS = [
   {
     id: 'salem',
-    name: 'سالم المبتدئ',
+    name: 'بوت مبتدئ',
     emoji: '🐣',
     elo: 450,
     depth: 1,
@@ -14,7 +14,7 @@ export const BOTS = [
   },
   {
     id: 'nour',
-    name: 'نور التكتيكية',
+    name: 'بوت التكتيك',
     emoji: '⚡',
     elo: 800,
     depth: 2,
@@ -26,7 +26,7 @@ export const BOTS = [
   },
   {
     id: 'hassan',
-    name: 'حسن المتوازن',
+    name: 'بوت متوازن',
     emoji: '🎯',
     elo: 1100,
     depth: 2,
@@ -38,7 +38,7 @@ export const BOTS = [
   },
   {
     id: 'layla',
-    name: 'ليلى الهجومية',
+    name: 'بوت هجومي',
     emoji: '🔥',
     elo: 1400,
     depth: 3,
@@ -50,7 +50,7 @@ export const BOTS = [
   },
   {
     id: 'ziad',
-    name: 'زياد المبرمج',
+    name: 'بوت المحرك',
     emoji: '🤖',
     elo: 1700,
     depth: 3,
@@ -62,7 +62,7 @@ export const BOTS = [
   },
   {
     id: 'ostaz',
-    name: 'الأستاذ',
+    name: 'بوت خبير',
     emoji: '👑',
     elo: 2000,
     depth: 4,

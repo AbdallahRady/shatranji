@@ -244,7 +244,7 @@ function openingView(root, id) {
         <ul>${o.plans.map((p) => `<li>${p}</li>`).join('')}</ul>
         <div class="sh-coach">
           <div class="sh-avatar">${icon('book')}</div>
-          <div><b class="sh-small">المعلم حسن</b><p>${o.trap}</p></div>
+          <div><b class="sh-small">مدرب الافتتاحيات</b><p>${o.trap}</p></div>
         </div>
       </div>
       <div>

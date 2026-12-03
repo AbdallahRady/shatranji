@@ -82,7 +82,7 @@ export function render(root, ctx) {
       <div class="sh-coach">
         <div class="sh-avatar">${icon('crown')}</div>
         <div>
-          <b class="sh-small">أستاذ سليم</b>
+          <b class="sh-small">مدرب الأساسيات</b>
           <p id="coachText">${state.coachText}</p>
         </div>
       </div>

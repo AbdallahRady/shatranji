@@ -973,7 +973,7 @@ __m["data-coaches.js"] = (function(){
 const COACHES = [
   {
     id: 'selim',
-    name: 'أستاذ سليم',
+    name: 'مدرب الأساسيات',
     emoji: '🎩',
     title: 'مدرب الأساسيات والبنية',
     style: 'هادئ، بيبني من الأرض',
@@ -984,7 +984,7 @@ const COACHES = [
   },
   {
     id: 'nour-coach',
-    name: 'كابتن نور',
+    name: 'مدرب التكتيك',
     emoji: '⚡',
     title: 'مدربة التكتيك والمسائل',
     style: 'سريعة، بتدربك على الوقت',
@@ -995,7 +995,7 @@ const COACHES = [
   },
   {
     id: 'hassan-coach',
-    name: 'المعلم حسن',
+    name: 'مدرب الافتتاحيات',
     emoji: '📖',
     title: 'مدرب الافتتاحيات',
     style: 'منظم، بيشرح الأفكار مش الحفظ',
@@ -1006,7 +1006,7 @@ const COACHES = [
   },
   {
     id: 'ziad-coach',
-    name: 'زياد',
+    name: 'مدرب البرمجة',
     emoji: '💻',
     title: 'مدرب البرمجة والمحرك',
     style: 'عملي، بيفكك الكود سطر سطر',
@@ -3788,7 +3788,7 @@ function openingView(root, id) {
         <ul>${o.plans.map((p) => `<li>${p}</li>`).join('')}</ul>
         <div class="sh-coach">
           <div class="sh-avatar">${icon('book')}</div>
-          <div><b class="sh-small">المعلم حسن</b><p>${o.trap}</p></div>
+          <div><b class="sh-small">مدرب الافتتاحيات</b><p>${o.trap}</p></div>
         </div>
       </div>
       <div>
@@ -3889,7 +3889,7 @@ __m["data-bots.js"] = (function(){
 const BOTS = [
   {
     id: 'salem',
-    name: 'سالم المبتدئ',
+    name: 'بوت مبتدئ',
     emoji: '🐣',
     elo: 450,
     depth: 1,
@@ -3901,7 +3901,7 @@ const BOTS = [
   },
   {
     id: 'nour',
-    name: 'نور التكتيكية',
+    name: 'بوت التكتيك',
     emoji: '⚡',
     elo: 800,
     depth: 2,
@@ -3913,7 +3913,7 @@ const BOTS = [
   },
   {
     id: 'hassan',
-    name: 'حسن المتوازن',
+    name: 'بوت متوازن',
     emoji: '🎯',
     elo: 1100,
     depth: 2,
@@ -3925,7 +3925,7 @@ const BOTS = [
   },
   {
     id: 'layla',
-    name: 'ليلى الهجومية',
+    name: 'بوت هجومي',
     emoji: '🔥',
     elo: 1400,
     depth: 3,
@@ -3937,7 +3937,7 @@ const BOTS = [
   },
   {
     id: 'ziad',
-    name: 'زياد المبرمج',
+    name: 'بوت المحرك',
     emoji: '🤖',
     elo: 1700,
     depth: 3,
@@ -3949,7 +3949,7 @@ const BOTS = [
   },
   {
     id: 'ostaz',
-    name: 'الأستاذ',
+    name: 'بوت خبير',
     emoji: '👑',
     elo: 2000,
     depth: 4,
@@ -4739,7 +4739,7 @@ function render(root, ctx) {
       <div class="sh-coach">
         <div class="sh-avatar">${icon('crown')}</div>
         <div>
-          <b class="sh-small">أستاذ سليم</b>
+          <b class="sh-small">مدرب الأساسيات</b>
           <p id="coachText">${state.coachText}</p>
         </div>
       </div>
@@ -5332,9 +5332,9 @@ function render(root, ctx) {
       <b>إزاي المدربين بيشتغلوا؟</b>
       <ul class="sh-small sh-muted" style="margin:.4rem 0 0">
         <li>كل مدرب بيشرح فصول الكتاب بأسلوبه، مع تمرين على كل فصل.</li>
-        <li>في صفحة اللعب، أستاذ سليم بيعلّق على كل نقلة تلعبها.</li>
-        <li>في التمارين، كابتن نور هي اللي بتدربك على الأنماط التكتيكية.</li>
-        <li>زياد بيشرح الكود اللي بيشغل الموقع في صفحة المحرك.</li>
+        <li>في صفحة اللعب، مدرب الأساسيات بيعلّق على كل نقلة تلعبها.</li>
+        <li>في التمارين، مدرب التكتيك هو اللي بيدربك على الأنماط التكتيكية.</li>
+        <li>مدرب البرمجة بيشرح الكود اللي بيشغل الموقع في صفحة المحرك.</li>
       </ul>
     </div>`;
   return null;
