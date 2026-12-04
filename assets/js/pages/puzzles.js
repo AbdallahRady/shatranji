@@ -5,6 +5,7 @@ import { setStats, roundInfo, fmtTime } from '../training.js';
 import { PUZZLES } from '../../../data/puzzles.js';
 import { store } from '../store.js';
 import { toast, arabicNumber } from '../ui.js';
+import { dailyPuzzle, dailyIndex, markDailySolved, isDailySolvedToday, dailyState, ar } from '../daily.js';
 import { icon } from '../icons.js';
 
 export function render(root, ctx) {
@@ -27,6 +28,18 @@ export function render(root, ctx) {
 
     <div class="sh-split">
       <div>
+        <div class="sh-card sh-daily" style="padding:.7rem .8rem;margin-bottom:.8rem">
+          <div class="sh-between" style="gap:.6rem;flex-wrap:wrap">
+            <div>
+              <b class="sh-small">تمرين النهاردة</b>
+              <div class="sh-small sh-muted" id="dailyLine"></div>
+            </div>
+            <div class="sh-row" style="gap:.35rem">
+              <span class="sh-chip" id="dailyStreak">سلسلة ${ar(dailyState().streak || 0)} يوم</span>
+              <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة'}</button>
+            </div>
+          </div>
+        </div>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
             <div class="sh-row">
@@ -98,6 +111,10 @@ export function render(root, ctx) {
       success: p.type === 'mate2' ? 'السلسلة كاملة صح.' : 'تمام، ده الحل.',
       done: p.title,
       onSolved: () => {
+        if (p.id === dailyPuzzle().id) {
+          markDailySolved();
+          paintDaily();
+        }
         if (store.markDone('puzzles', p.id)) {
           window.dispatchEvent(new Event('sh:xp'));
           toast('+10 نقاط', 'good', 1500);
@@ -110,6 +127,16 @@ export function render(root, ctx) {
   }
 
   let autoNext = null;
+
+  function paintDaily() {
+    const d = dailyPuzzle();
+    const line = root.querySelector('#dailyLine');
+    if (line) line.textContent = `${d.title} · ${d.theme}${isDailySolvedToday() ? ' · خلصته النهاردة' : ''}`;
+    const st = root.querySelector('#dailyStreak');
+    if (st) st.textContent = `سلسلة ${ar(dailyState().streak || 0)} يوم`;
+    const btn = root.querySelector('#dailyBtn');
+    if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة';
+  }
 
   function go(i) {
     if (!root.querySelector('#pTheme')) return;   // الصفحة اتغيّرت
@@ -158,6 +185,10 @@ export function render(root, ctx) {
     });
   });
 
-  go(0);
+  root.querySelector('#dailyBtn').addEventListener('click', () => go(dailyIndex()));
+  const wantP = ctx && ctx.params && ctx.params.get('p');
+  const wantIdx = wantP ? PUZZLES.findIndex((x) => x.id === wantP) : -1;
+  go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
+  paintDaily();
   return null;
 }

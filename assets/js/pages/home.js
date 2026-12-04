@@ -8,6 +8,8 @@ import { BOOKS } from '../../../data/library.js';
 import { BOTS } from '../../../data/bots.js';
 import { COACHES } from '../../../data/coaches.js';
 import { icon } from '../icons.js';
+import { COURSES } from '../../../data/courses.js';
+import { dailyPuzzle, dailyState, isDailySolvedToday, ar } from '../daily.js';
 
 const DEMO = ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3', 'Qxf3', 'dxe5',
   'Bc4', 'Nf6', 'Qb3', 'Qe7', 'Nc3', 'c6', 'Bg5', 'b5', 'Nxb5', 'cxb5',
@@ -22,6 +24,7 @@ export function render(root, ctx) {
   const nextLesson = LESSONS.find((l) => !(store.get('lessons', {}) || {})[l.id]) || LESSONS[0];
   const pct = Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100));
   const idx = [
+    ['#/courses', 'الكورسات', `${COURSES.length} مسارات من الصفر للمتقدم`],
     ['#/play', 'العب', `${BOTS.length} بوتات من ${BOTS[0].elo} إلى ${BOTS[BOTS.length - 1].elo}`],
     ['#/lessons', 'الدروس', `${LESSONS.length} درس على الرقعة`],
     ['#/puzzles', 'التمارين', `${PUZZLES.length} مسألة`],
@@ -30,6 +33,9 @@ export function render(root, ctx) {
     ['#/library', 'المكتبة', `${BOOKS.length} كتب مشروحة بالعربي`],
     ['#/engine', 'المحرك', 'التقييم والبحث بالتفصيل'],
   ];
+  const daily = dailyPuzzle();
+  const dstate = dailyState();
+  const dailyDone = isDailySolvedToday();
   root.innerHTML = `
   <div class="tb-home">
     <section class="tb-main">
@@ -44,6 +50,17 @@ export function render(root, ctx) {
       <div class="tb-actions">
         <a class="sh-btn sh-btn-primary" href="#/play">مباراة جديدة</a>
         <a class="sh-btn" href="#/puzzles">تمرين</a>
+      </div>
+      <div class="tb-daily">
+        <div class="tb-daily-txt">
+          <small>تمرين النهاردة</small>
+          <a href="#/puzzles?d=today">${daily.title}</a>
+          <span class="sh-small sh-muted">${daily.theme} · ${daily.level === 1 ? 'سهل' : daily.level === 2 ? 'متوسط' : 'صعب'}</span>
+        </div>
+        <div class="tb-daily-row">
+          <span class="sh-chip ${dailyDone ? 'brand' : ''}">${dailyDone ? 'حلّيته النهاردة' : 'لسه محلّتوش'}</span>
+          <span class="sh-chip">سلسلة ${ar(dstate.streak || 0)} يوم</span>
+        </div>
       </div>
       <div class="tb-next">
         <small>الدرس الجاي</small>

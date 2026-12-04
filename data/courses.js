@@ -1,0 +1,127 @@
+/* كورسات: مسار كامل مرتّب من الصفر للمتقدم. كل وحدة دروس + تمارين + كويز */
+export const COURSES = [
+  {
+    id: 'start',
+    title: 'من الصفر للعب',
+    level: 'مبتدئ',
+    tag: 'ابدأ هنا',
+    blurb: 'لو عمرك ما حرّكت قطعة، المسار ده بيوصلك تلعب مباراة كاملة من غير ما حد يساعدك.',
+    minutes: 55,
+    units: [
+      {
+        title: 'الرقعة والقطع',
+        note: 'تعرف اسم كل مربع وحركة كل قطعة.',
+        items: [
+          { t: 'lesson', id: 'board' },
+          { t: 'lesson', id: 'pawn' },
+          { t: 'lesson', id: 'knight' },
+          { t: 'lesson', id: 'bishop' },
+          { t: 'lesson', id: 'queen' },
+          { t: 'quiz', id: 'q1' },
+        ],
+      },
+      {
+        title: 'قواعد المباراة',
+        note: 'الأكل، الكش، المات، التبييت، والترقية.',
+        items: [
+          { t: 'lesson', id: 'capture' },
+          { t: 'lesson', id: 'check' },
+          { t: 'lesson', id: 'mate' },
+          { t: 'lesson', id: 'castle' },
+          { t: 'lesson', id: 'promotion' },
+          { t: 'quiz', id: 'q2' },
+        ],
+      },
+      {
+        title: 'أول تكتيكات',
+        note: 'تكسب قطع من غير ما تخسر حاجة.',
+        items: [
+          { t: 'lesson', id: 'fork' },
+          { t: 'puzzle', id: 'p1' },
+          { t: 'puzzle', id: 'p2' },
+          { t: 'puzzle', id: 'p6' },
+          { t: 'puzzle', id: 'p7' },
+          { t: 'quiz', id: 'q3' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'plan',
+    title: 'خطط ومتوسط',
+    level: 'متوسط',
+    tag: 'الخطوة الجاية',
+    blurb: 'بتعرف تحرك القطع، بس مش عارف تلعب إيه بعد النقلة العاشرة. المسار ده بيعلّمك الخطة.',
+    minutes: 70,
+    units: [
+      {
+        title: 'الافتتاحية بمنطق',
+        note: 'مبادئ بتحفظها مرة وتستخدمها كل مباراة.',
+        items: [
+          { t: 'lesson', id: 'opening' },
+          { t: 'puzzle', id: 'p11' },
+          { t: 'book', id: 'fundamentals' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+      {
+        title: 'حساب التكتيك',
+        note: 'تشوف الشوكة والقرص قبل ما ييجوا عليك.',
+        items: [
+          { t: 'puzzle', id: 'p8' },
+          { t: 'puzzle', id: 'p9' },
+          { t: 'puzzle', id: 'p10' },
+          { t: 'puzzle', id: 'p12' },
+          { t: 'quiz', id: 'q5' },
+        ],
+      },
+      {
+        title: 'راجع مبارياتك',
+        note: 'المراجعة هي أسرع طريقة تتقدم.',
+        items: [
+          { t: 'book', id: 'strategy' },
+          { t: 'link', href: '#/analyze', title: 'حلّل مباراة لعبتها', note: 'الصق PGN وشوف الغلطات' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'adv',
+    title: 'المستوى المتقدم',
+    level: 'متقدم',
+    tag: 'لما تحس إنك واقف',
+    blurb: 'كش مات في نقلتين، نهايات، وقرارات تحت ضغط. الحاجات اللي بتفرق في التقييم.',
+    minutes: 85,
+    units: [
+      {
+        title: 'كش مات في نقلتين',
+        note: 'حساب خطوتين قدام بالظبط.',
+        items: [
+          { t: 'puzzle', id: 'p13' },
+          { t: 'puzzle', id: 'p14' },
+          { t: 'puzzle', id: 'p15' },
+          { t: 'puzzle', id: 'p16' },
+          { t: 'quiz', id: 'q6' },
+        ],
+      },
+      {
+        title: 'النهايات',
+        note: 'الملك بيبقى قطعة قوية. ازاي تستخدمه.',
+        items: [
+          { t: 'book', id: 'mate3' },
+          { t: 'link', href: '#/engine', title: 'جرّب نهاية على المحرك', note: 'اختار وضع واختبر نفسك' },
+        ],
+      },
+      {
+        title: 'قرارات تحت ضغط',
+        note: 'تلعب مباراة كاملة وتخرج منها بدرس.',
+        items: [
+          { t: 'book', id: 'code' },
+          { t: 'link', href: '#/coaches', title: 'العب مع مدرب', note: 'بوتات بتشرح نقلاتها' },
+        ],
+      },
+    ],
+  },
+];
+
+export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];

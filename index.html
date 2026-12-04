@@ -1104,6 +1104,59 @@ body::before {
   .drill .tr-board { max-width: min(100%, calc(100vh - 340px)); margin-inline: auto; }
 }
 
+/* تمرين النهاردة */
+.tb-daily { border: 1px solid var(--gold); background: var(--card); padding: .6rem .75rem; display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin: .9rem 0; flex-wrap: wrap; }
+.tb-daily-txt { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.tb-daily-txt small { color: var(--gold); font-size: .7rem; letter-spacing: .3px; }
+.tb-daily-txt a { font-weight: 700; color: var(--text); font-size: .95rem; }
+.tb-daily-row { display: flex; gap: .3rem; flex-wrap: wrap; }
+.sh-daily { border-color: var(--gold) !important; }
+
+/* ===== الكورسات ===== */
+.cr-list { align-items: start; }
+.cr-card { display: flex; flex-direction: column; gap: .45rem; }
+.cr-card h3 { margin: .1rem 0 0; font-size: 1.05rem; }
+.cr-head { display: flex; gap: .3rem; flex-wrap: wrap; }
+.cr-next { border-top: 1px dashed var(--line); padding-top: .45rem; }
+.cr-unit { border: 1px solid var(--line); background: var(--card); margin-bottom: .8rem; }
+.cr-unit-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .55rem .7rem .2rem; }
+.cr-unit > p { padding: 0 .7rem; }
+.cr-items { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.cr-item { display: grid; grid-template-columns: 4.2rem 1fr auto; align-items: center; gap: .5rem; padding: .5rem .7rem; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.cr-item:last-child { border-bottom: 0; }
+.cr-item:hover { background: var(--card-2); }
+.cr-item.done .cr-title { color: var(--muted); }
+.cr-item.done .cr-mark { color: var(--gold); }
+.cr-item.here { background: rgba(226, 178, 60, .07); box-shadow: inset 3px 0 0 var(--gold); }
+.cr-item.here .cr-mark { color: var(--gold); font-size: .72rem; font-weight: 700; }
+.cr-kind { font-size: .68rem; color: var(--muted); border: 1px solid var(--line-2); padding: .1rem .3rem; text-align: center; }
+.cr-title { font-size: .9rem; }
+.cr-note { grid-column: 2; }
+.cr-mark { font-size: .9rem; }
+
+/* ===== الكويز ===== */
+.qz-wrap { max-width: 720px; margin: 0 auto; }
+.qz-top { margin-bottom: .4rem; }
+.qz-h { margin: .2rem 0 .6rem; }
+.qz-bar { margin-bottom: 1rem; }
+.qz-card { padding: .9rem; }
+.qz-q { font-size: 1.02rem; font-weight: 700; line-height: 1.7; margin-bottom: .8rem; }
+.qz-opts { display: flex; flex-direction: column; gap: .45rem; }
+.qz-opt { text-align: right; background: var(--card-2); border: 1px solid var(--line-2); color: var(--text); padding: .6rem .7rem; font: inherit; font-size: .92rem; cursor: pointer; }
+.qz-opt:hover { border-color: var(--gold); }
+.qz-opt.locked { cursor: default; }
+.qz-opt.right { border-color: #3f8f5f; background: rgba(63, 143, 95, .16); }
+.qz-opt.bad { border-color: #a8463f; background: rgba(168, 70, 63, .16); }
+.qz-fb { display: none; margin-top: .8rem; padding: .7rem; border-right: 3px solid var(--line-2); background: var(--bg-2); font-size: .88rem; line-height: 1.75; }
+.qz-fb.show { display: block; }
+.qz-fb.ok { border-right-color: #3f8f5f; }
+.qz-fb.no { border-right-color: #a8463f; }
+.qz-result { text-align: center; padding: 1.1rem; }
+.qz-score { font-size: 2rem; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
+.qz-wronglist { text-align: right; margin-top: .8rem; border-top: 1px solid var(--line); }
+.qz-wrongrow { display: flex; flex-direction: column; gap: .15rem; padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
+.qz-wrongrow span { color: var(--gold); }
+
 </style>
 </head>
 <body>
@@ -1278,6 +1331,544 @@ const COACHES = [
 ];
 
 return { COACHES };
+})();
+
+__m["data-quizzes.js"] = (function(){
+/* كويزات قصيرة: كل سؤال له إجابة واحدة صح وشرح بعد الرد */
+const QUIZZES = [
+  {
+    id: 'q1',
+    title: 'أساسيات الرقعة والقطع',
+    level: 'مبتدئ',
+    intro: 'خمس أسئلة سريعة على الرقعة والقطع. لو غلطت، الشرح هيوضحلك.',
+    questions: [
+      {
+        q: 'مين بيبدأ المباراة؟',
+        options: ['الأبيض', 'الأسود', 'اللي بيكسب قرعة', 'اللي عنده الوزير'],
+        a: 0,
+        why: 'الأبيض بيبدأ دايمًا، وبعدين الأدوار بتتبادل نقل ورا نقل.',
+      },
+      {
+        q: 'الحصان الأبيض على يمين الملك بيقف على أنهي مربع في البداية؟',
+        options: ['f1', 'g1', 'h1', 'e1'],
+        a: 1,
+        why: 'الصف الأول من اليمين: الرخ a1، الحصان b1، الفيل c1، الوزير d1، الملك e1، الفيل f1، الحصان g1، الرخ h1.',
+      },
+      {
+        q: 'البيدق في أول حركة ليه يقدر يمشي كام خطوة؟',
+        options: ['خطوة واحدة بس', 'خطوة أو خطوتين', 'خطوتين دايمًا', 'تلات خطوات'],
+        a: 1,
+        why: 'من مكانه الأصلي بس: خطوة أو خطوتين. بعد كده خطوة واحدة في كل دور.',
+      },
+      {
+        q: 'الفيل بيتحرك إزاي؟',
+        options: ['على الأقطار بس', 'على الصفوف والأعمدة', 'على شكل حرف L', 'خطوة في أي اتجاه'],
+        a: 0,
+        why: 'الفيل بيفضل على نفس اللون طول المباراة، عشان كده الفيلين بيكملوا بعض.',
+      },
+      {
+        q: 'أنهي قطعة تقدر تقفز فوق القطع التانية؟',
+        options: ['الرخ', 'الوزير', 'الحصان', 'الملك'],
+        a: 2,
+        why: 'الحصان هو الوحيد اللي بيقفز. عشان كده بيقدر يدخل وسط الزحمة.',
+      },
+    ],
+  },
+  {
+    id: 'q2',
+    title: 'الكش والمات والقواعد',
+    level: 'مبتدئ',
+    intro: 'القواعد اللي لو مش عارفها بتخسر من غير ما تفهم ليه.',
+    questions: [
+      {
+        q: 'الكش معناه إيه؟',
+        options: ['الملك في خطر', 'الملك خلص', 'قطعة اتاكلت', 'الدور بيعدي'],
+        a: 0,
+        why: 'الكش = قطعة الخصم بتهدد ملكك. لازم ترد عليه في نفس الدور.',
+      },
+      {
+        q: 'إزاي تخلص من الكش؟',
+        options: [
+          'حرّك الملك، أو كول القطعة، أو سد الطريق',
+          'التبييت',
+          'تدفع بيدق',
+          'تعلن التعادل',
+        ],
+        a: 0,
+        why: 'تلات حلول بس: تحريك الملك، أكل القطعة المهاجمة، أو حط قطعة في الطريق. لو مفيش ولا واحد، ده كش مات.',
+      },
+      {
+        q: 'التبييت القصير للأبيض بيحط الملك والرخ فين؟',
+        options: ['الملك g1 والرخ f1', 'الملك c1 والرخ d1', 'الملك f1 والرخ g1', 'الملك h1 والرخ g1'],
+        a: 0,
+        why: 'O-O: الملك بيقفز مربعين لـ g1، والرخ بينط من h1 لـ f1. التبييت الطويل: الملك c1 والرخ d1.',
+      },
+      {
+        q: 'البيدق اللي بيوصل لآخر صف بيعمل إيه؟',
+        options: ['بيترقى لقطعة', 'بيخرج من الرقعة', 'بيبقى ملك', 'بيتحول لبيدق تاني'],
+        a: 0,
+        why: 'بيترقى لوزير أو رخ أو فيل أو حصان. الوزير هو الاختيار المعتاد، ومش مسموح يبقى ملك.',
+      },
+      {
+        q: 'إمتى الملكين مسموح يقفوا جنب بعض؟',
+        options: ['عمرهم ما يقفوا جنب بعض', 'لما يبقى فيه مربع فاضي بينهم بس', 'في النهاية بس', 'لما يكون فيه كش'],
+        a: 0,
+        why: 'الملكين ما يلاقوش بعض أبدًا. لازم يبقى فيه مربع واحد على الأقل بينهم.',
+      },
+    ],
+  },
+  {
+    id: 'q3',
+    title: 'أول تكتيكات',
+    level: 'مبتدئ',
+    intro: 'التكتيك هو إنك تكسب قطعة بحركة واحدة. دي أهم أربع أفكار.',
+    questions: [
+      {
+        q: 'الشوكة معناها إيه؟',
+        options: ['قطعة واحدة بتهدد قطعتين', 'قطعتين بتهددوا قطعة', 'بيدق بيترقى', 'ملك محبوس'],
+        a: 0,
+        why: 'الشوكة: قطعة واحدة بتهدد حاجتين في نفس الوقت. الخصم يقدر ينقذ واحدة بس، فبتاخد التانية.',
+      },
+      {
+        q: 'الحصان بيهدد على شكل إيه؟',
+        options: ['حرف L', 'خط مستقيم', 'قطر', 'مربع'],
+        a: 0,
+        why: 'مربعين في اتجاه ومربع في اتجاه تاني: شكل حرف L. عشان كده الحصان بيهدد مربعات مفيش قطعة تانية بتوصلها.',
+      },
+      {
+        q: 'قطعة الخصم واقفة في النص من غير حماية. تعمل إيه؟',
+        options: ['تاكلها', 'تحمي ملكك', 'تدفع بيدق', 'تحرك الرخ'],
+        a: 0,
+        why: 'القطعة المعلّقة هي أسهل مكسب في الشطرنج. بس اتأكد الأول إن مفيش تكتيك مخفي ورا الأكل.',
+      },
+      {
+        q: 'اتشوكت وحصانك ورخك مهددين. تنقذ أنهي واحدة؟',
+        options: ['الرخ', 'الحصان', 'اللي أقرب', 'متسيبهم'],
+        a: 0,
+        why: 'القاعدة: أنقذ الأغلى. الرخ قيمته 5 والحصان 3، فبتنقذ الرخ وتخسر الحصان.',
+      },
+    ],
+  },
+  {
+    id: 'q4',
+    title: 'الافتتاحية والخطة',
+    level: 'متوسط',
+    intro: 'أول عشر نقلات بتحدد شكل المباراة كلها.',
+    questions: [
+      {
+        q: 'أهم هدف في الافتتاحية؟',
+        options: [
+          'السيطرة على المركز وتطوير القطع',
+          'أكل أكبر عدد من القطع',
+          'تطلع الوزير بدري',
+          'تحرك البيادق على الأجناب',
+        ],
+        a: 0,
+        why: 'المركز (e4, d4, e5, d5) هو اللي بيدي قطعك مساحة. طوّر قطعك وبيّت قبل ما تفكر في الهجوم.',
+      },
+      {
+        q: 'ليه مش كويس تحرك نفس القطعة مرتين في الافتتاحية؟',
+        options: [
+          'بتضيع وقت والخصم بيطوّر',
+          'القطعة بتتعب',
+          'بتكشف ملكك',
+          'مفيش مشكلة أصلًا',
+        ],
+        a: 0,
+        why: 'كل نقلة لازم تجيب حاجة جديدة. لو القطعة اتهددت واضطرت تتحرك تاني، يبقى النقلة الأولى كانت مضيعة.',
+      },
+      {
+        q: 'الرخ بيشتغل أحسن فين؟',
+        options: ['الأعمدة المفتوحة', 'ورا البيادق', 'في الركن', 'جنب الملك'],
+        a: 0,
+        why: 'الرخ محتاج طريق فاضي. الأعمدة اللي مفيهاش بيادق هي أحسن مكان ليه.',
+      },
+      {
+        q: 'فين أضعف مكان للحصان؟',
+        options: ['على الحرف a أو h', 'في المركز', 'على الصف الرابع', 'جنب الملك'],
+        a: 0,
+        why: 'الحصان على الحرف عنده نص مربعاته بس (4 بدل 8). حافظ على الحصنة بعيد عن الحواف.',
+      },
+      {
+        q: 'إمتى تبيّت؟',
+        options: ['في أول ١٠ نقلات لو تقدر', 'بعد ما الوزير يخرج', 'في النهاية', 'مش لازم تبيّت'],
+        a: 0,
+        why: 'التبييت بيحمي الملك وبيطلّع الرخ في نفس النقلة. ما تسيبهوش لآخر لحظة.',
+      },
+    ],
+  },
+  {
+    id: 'q5',
+    title: 'الحساب والتكتيك المتوسط',
+    level: 'متوسط',
+    intro: 'الفرق بين لاعب متوسط وقوي غالبًا في الحساب مش في المعرفة.',
+    questions: [
+      {
+        q: 'قبل ما تلعب تكتيك، لازم تحسب إيه؟',
+        options: [
+          'كل ردود الخصم الممكنة',
+          'نقلتك بس',
+          'عدد قطعك',
+          'تقييم المحرك',
+        ],
+        a: 0,
+        why: 'التكتيك اللي بيشتغل مع رد واحد بس هو مش تكتيك. احسب ردود الخصم كلها، وأقواها الأول.',
+      },
+      {
+        q: 'القرص (pin) معناه إيه؟',
+        options: [
+          'قطعة مش بتقدر تتحرك عشان بتكشف قطعة أغلى',
+          'قطعتين بيهددوا قطعة',
+          'قطعة محبوسة في الركن',
+          'بيدق بيمنع بيدق',
+        ],
+        a: 0,
+        why: 'لو القطعة اتحركت هتكشف حاجة أغلى ورا منها (الملك أو الوزير)، فهي مقروصة ومش بتقدر تتحرك.',
+      },
+      {
+        q: 'الكش المكشوف بيحصل إمتى؟',
+        options: [
+          'لما تحرك قطعة فتكشف كش من قطعة تانية',
+          'لما الملك يمشي',
+          'لما تاكل القطعة المهاجمة',
+          'لما تبيّت',
+        ],
+        a: 0,
+        why: 'القطعة اللي بتتحرك مش هي اللي بتعمل الكش، هي بس بتفتح الطريق. ده بيخلي الخصم ما يقدرش يرد عادي.',
+      },
+      {
+        q: 'عندك تكتيك بيكسب بيدق، وواحد بيكسب رخ بس فيه مخاطرة. تختار إيه؟',
+        options: [
+          'الرخ لو حسبت المخاطرة وطلعت آمنة',
+          'البيدق عشان أضمن',
+          'الاتنين',
+          'ولا واحد',
+        ],
+        a: 0,
+        why: 'المادة هي المادة. لو حسبت كل الردود والمخاطرة مش موجودة، خد الرخ. لو مش متأكد، خد المضمون.',
+      },
+    ],
+  },
+  {
+    id: 'q6',
+    title: 'متقدم: النهايات والقرارات',
+    level: 'متقدم',
+    intro: 'النهاية هي الجزء اللي بيكسب فيه اللاعبين الحقيقيين المباريات.',
+    questions: [
+      {
+        q: 'الملك في النهاية بتبقى قيمته إيه؟',
+        options: ['قطعة هجومية قوية', 'قطعة للدفاع بس', 'قطعة ميتة', 'زي البيدق'],
+        a: 0,
+        why: 'في النهاية مفيش قطع كتير، فالملك بيطلع وسط الرقعة ويساعد البيادق. ملك نايم في الركن = خسارة.',
+      },
+      {
+        q: 'الأوبوزيشن (الملكين قدام بعض بمربع فاضي) بيفيد مين؟',
+        options: [
+          'اللي الدور عليه في الخصم، هو اللي بيتحكم',
+          'اللي عنده بيادق أكتر',
+          'الأبيض دايمًا',
+          'مفيش فايدة',
+        ],
+        a: 0,
+        why: 'اللي بيقف في وش الخصم وبيخليه يتنازل عن المربع هو اللي بيكسب المساحة. عشان كده الأوبوزيشن بتحسم نهايات البيادق.',
+      },
+      {
+        q: 'بيدق على الصف السابع وملك الخصم قدامه على مربع الترقية. النتيجة؟',
+        options: ['تعادل غالبًا', 'فوز للبيدق', 'فوز للملك', 'خسارة للبيدق'],
+        a: 0,
+        why: 'البيدق على الصف السابع مع ملك الخصم قدامه = تعادل، إلا لو ملكك بيحمي الترقية. المربع اللي قدام البيدق هو المفتاح.',
+      },
+      {
+        q: 'إمتى التضحية تبقى نقلة صح؟',
+        options: [
+          'لما تجيب مات أو مكسب واضح بعدها',
+          'لما تكون خايف',
+          'لما تكون متأخر في المادة',
+          'لما الوزير يبقى في خطر',
+        ],
+        a: 0,
+        why: 'التضحية محسوبة مش شجاعة. لازم تشوف الخط اللي بعدها وتلاقي فيه مات أو مكسب مؤكد.',
+      },
+      {
+        q: 'أحسن عادة بعد كل مباراة؟',
+        options: [
+          'تراجع الغلطات وتكتب درس واحد تتعلمه',
+          'تلعب مباراة تانية فورًا',
+          'تغيّر افتتاحيتك',
+          'تشوف فيديوهات كتير',
+        ],
+        a: 0,
+        why: 'مراجعة مباراة واحدة بتركيز أحسن من عشر مباريات من غير مراجعة. درس واحد مكتوب بيفضل معاك.',
+      },
+    ],
+  },
+];
+
+const quizById = (id) => QUIZZES.find((q) => q.id === id) || QUIZZES[0];
+
+return { QUIZZES, quizById };
+})();
+
+__m["ui.js"] = (function(){
+/* أدوات واجهة صغيرة مشتركة */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function el(tag, attrs = {}, html) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'dataset') Object.assign(node.dataset, v);
+    else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v !== null && v !== undefined) node.setAttribute(k, v);
+  }
+  if (html !== undefined) node.innerHTML = html;
+  return node;
+}
+
+function toast(message, kind = 'info', ms = 2600) {
+  let host = document.querySelector('.sh-toasts');
+  if (!host) {
+    host = el('div', { class: 'sh-toasts' });
+    document.body.appendChild(host);
+  }
+  const node = el('div', { class: `sh-toast sh-toast-${kind}` }, message);
+  host.appendChild(node);
+  setTimeout(() => { node.classList.add('out'); setTimeout(() => node.remove(), 350); }, ms);
+}
+
+function modal(innerHTML, opts = {}) {
+  const overlay = el('div', { class: 'sh-modal' });
+  overlay.innerHTML = `<div class="sh-modal-box">${opts.close === false ? '' : '<button class="sh-modal-x" type="button" aria-label="إغلاق">×</button>'}${innerHTML}</div>`;
+  document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  const x = overlay.querySelector('.sh-modal-x');
+  if (x) x.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  return { el: overlay, close };
+}
+
+function bar(value, max, cls = '') {
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  return `<div class="sh-bar ${cls}"><span style="width:${pct}%"></span></div>`;
+}
+
+function ring(pct, size = 64) {
+  const r = size / 2 - 6;
+  const c = 2 * Math.PI * r;
+  return `<svg class="sh-ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="track"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="fill"
+      stroke-dasharray="${c}" stroke-dashoffset="${c - (c * pct) / 100}"/>
+  </svg>`;
+}
+
+function arabicNumber(n) { return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]); }
+
+return { el, toast, modal, bar, ring, arabicNumber };
+})();
+
+__m["sounds.js"] = (function(){
+/* أصوات مولّدة بالكامل بـ WebAudio — مفيش أي ملف صوتي خارجي ولا نسخ من أي موقع.
+   كل صوت بيتكوّن من نغمة + ضربة ضوضاء مفلترة، عشان يبان خشبي مش إلكتروني. */
+let ctx = null;
+let enabled = true;
+
+function audio() {
+  if (typeof window === 'undefined') return null;
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+  }
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  return ctx;
+}
+
+function tone(freq, dur, type = 'sine', gain = 0.12, when = 0) {
+  const ac = audio();
+  if (!ac || !enabled) return;
+  const t0 = ac.currentTime + when;
+  const osc = ac.createOscillator();
+  const g = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gain, t0 + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(ac.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+
+/* ضربة ضوضاء قصيرة: بتدي إحساس الخشب لما قطعة بتتحرك على الرقعة */
+function knock(dur = 0.05, gain = 0.09, freq = 900, when = 0, q = 1.2) {
+  const ac = audio();
+  if (!ac || !enabled) return;
+  const t0 = ac.currentTime + when;
+  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const decay = Math.pow(1 - i / len, 2.4);
+    data[i] = (Math.random() * 2 - 1) * decay;
+  }
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const bp = ac.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = freq;
+  bp.Q.value = q;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp).connect(g).connect(ac.destination);
+  src.start(t0);
+}
+
+/* وتر قصير: أكتر من نغمة مع بعض */
+function chord(freqs, dur = 0.3, type = 'sine', gain = 0.07, when = 0) {
+  freqs.forEach((f) => tone(f, dur, type, gain, when));
+}
+
+const sounds = {
+  setEnabled(v) { enabled = v; },
+  isEnabled() { return enabled; },
+
+  /* نقلات */
+  move() { knock(0.045, 0.1, 1100); tone(210, 0.05, 'triangle', 0.05, 0.005); },
+  capture() { knock(0.075, 0.14, 520); tone(120, 0.1, 'square', 0.06, 0.01); },
+  castle() { knock(0.04, 0.1, 1000); knock(0.05, 0.1, 800, 0.11); },
+  promote() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'triangle', 0.06, i * 0.055)); },
+
+  /* كش وكش مات */
+  check() { tone(880, 0.075, 'triangle', 0.09); tone(1180, 0.1, 'triangle', 0.07, 0.075); },
+  mate() {
+    knock(0.12, 0.16, 380);
+    tone(196, 0.5, 'sawtooth', 0.07);
+    [392, 330, 262].forEach((f, i) => tone(f, 0.22, 'sine', 0.08, 0.06 + i * 0.13));
+  },
+
+  /* نتيجة */
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.1, i * 0.11)); },
+  lose() { [440, 370, 294].forEach((f, i) => tone(f, 0.26, 'sine', 0.09, i * 0.13)); },
+
+  /* تدريب */
+  success() { tone(784, 0.09, 'sine', 0.09); tone(1047, 0.12, 'sine', 0.08, 0.08); },
+  streak() { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.12, 'triangle', 0.07, i * 0.06)); },
+  error() { tone(170, 0.11, 'sawtooth', 0.06); },
+  click() { tone(420, 0.04, 'sine', 0.05); },
+  tick() { tone(1400, 0.02, 'square', 0.025); },
+  finish() { chord([523, 659, 784], 0.45, 'triangle', 0.06); tone(1047, 0.4, 'sine', 0.08, 0.1); },
+};
+
+return { sounds };
+})();
+
+__m["page-quiz.js"] = (function(){
+/* الكويز: سؤال ورا سؤال، رد فوري وشرح، وشاشة نتيجة في الآخر */
+const { quizById } = __m["data-quizzes.js"];
+const { store } = __m["store.js"];
+const { toast, arabicNumber } = __m["ui.js"];
+const { sounds } = __m["sounds.js"];
+
+function render(root, ctx) {
+  const id = ((ctx.path || '').match(/^\/quiz\/([\w-]+)$/) || [])[1] || 'q1';
+  const quiz = quizById(id);
+  let i = 0;
+  let score = 0;
+  const wrong = [];
+  let answered = false;
+
+  root.innerHTML = `
+    <div class="qz-wrap">
+      <div class="sh-between qz-top">
+        <a class="sh-small sh-muted" href="#/courses">→ الكورسات</a>
+        <div class="qz-count sh-small sh-muted" id="qzCount"></div>
+      </div>
+      <h1 class="qz-h">${quiz.title}</h1>
+      <div class="sh-bar qz-bar"><span id="qzProg" style="width:0%"></span></div>
+      <div id="qzBody"></div>
+    </div>
+  `;
+
+  const body = root.querySelector('#qzBody');
+  const count = root.querySelector('#qzCount');
+  const prog = root.querySelector('#qzProg');
+
+  function paintQuestion() {
+    answered = false;
+    const q = quiz.questions[i];
+    count.textContent = `سؤال ${arabicNumber(i + 1)} من ${arabicNumber(quiz.questions.length)}`;
+    prog.style.width = `${(i / quiz.questions.length) * 100}%`;
+    body.innerHTML = `
+      <div class="sh-card qz-card">
+        <div class="qz-q">${q.q}</div>
+        <div class="qz-opts">
+          ${q.options.map((o, oi) => `<button class="qz-opt" data-o="${oi}">${o}</button>`).join('')}
+        </div>
+        <div class="qz-fb" id="qzFb"></div>
+      </div>
+    `;
+    body.querySelectorAll('.qz-opt').forEach((btn) => {
+      btn.addEventListener('click', () => pick(Number(btn.dataset.o)));
+    });
+  }
+
+  function pick(oi) {
+    if (answered) return;
+    answered = true;
+    const q = quiz.questions[i];
+    const ok = oi === q.a;
+    if (ok) { score++; sounds.success && sounds.success(); } else { wrong.push(i); sounds.error && sounds.error(); }
+    body.querySelectorAll('.qz-opt').forEach((btn) => {
+      const n = Number(btn.dataset.o);
+      btn.classList.add('locked');
+      if (n === q.a) btn.classList.add('right');
+      if (n === oi && !ok) btn.classList.add('bad');
+    });
+    const fb = body.querySelector('#qzFb');
+    fb.className = `qz-fb show ${ok ? 'ok' : 'no'}`;
+    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b> — ${q.why}
+      <div style="margin-top:.6rem"><button class="sh-btn sh-btn-sm sh-btn-primary" id="qzNext">
+        ${i === quiz.questions.length - 1 ? 'النتيجة' : 'السؤال اللي بعده'}
+      </button></div>`;
+    fb.querySelector('#qzNext').addEventListener('click', next);
+  }
+
+  function next() {
+    if (i < quiz.questions.length - 1) { i++; paintQuestion(); return; }
+    finish();
+  }
+
+  function finish() {
+    prog.style.width = '100%';
+    const total = quiz.questions.length;
+    const first = store.markDone('quizzes', quiz.id);
+    count.textContent = 'خلصت';
+    body.innerHTML = `
+      <div class="sh-card qz-result">
+        <div class="qz-score">${arabicNumber(score)} / ${arabicNumber(total)}</div>
+        <p class="sh-muted">${score === total ? 'كامل. الأسئلة دي بقت تحت السيطرة.' : score >= total - 1 ? 'قريب جدًا. راجع السؤال اللي فات.' : 'محتاج مراجعة سريعة قبل ما تكمل.'}</p>
+        ${wrong.length ? `<div class="qz-wronglist">${wrong.map((wi) => `<div class="qz-wrongrow"><b>${quiz.questions[wi].q}</b><span>${quiz.questions[wi].options[quiz.questions[wi].a]}</span></div>`).join('')}</div>` : ''}
+        <div class="sh-row" style="gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
+          <button class="sh-btn sh-btn-sm sh-btn-primary" id="qzAgain">أعد الكويز</button>
+          <a class="sh-btn sh-btn-sm" href="#/courses">الكورسات</a>
+        </div>
+      </div>
+    `;
+    body.querySelector('#qzAgain').addEventListener('click', () => {
+      i = 0; score = 0; wrong.length = 0;
+      paintQuestion();
+    });
+    if (first) toast('+١٠ نقاط', 'success');
+  }
+
+  paintQuestion();
+  return null;
+}
+
+return { render };
 })();
 
 __m["engine.js"] = (function(){
@@ -2069,103 +2660,6 @@ const PIECE_GLYPH = { 1: '♟', 2: '♞', 3: '♝', 4: '♜', 5: '♛', 6: '♚'
 return { pieceURI, pieceSVG, PIECE_URI, PIECE_GLYPH };
 })();
 
-__m["sounds.js"] = (function(){
-/* أصوات مولّدة بالكامل بـ WebAudio — مفيش أي ملف صوتي خارجي ولا نسخ من أي موقع.
-   كل صوت بيتكوّن من نغمة + ضربة ضوضاء مفلترة، عشان يبان خشبي مش إلكتروني. */
-let ctx = null;
-let enabled = true;
-
-function audio() {
-  if (typeof window === 'undefined') return null;
-  if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    ctx = new AC();
-  }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  return ctx;
-}
-
-function tone(freq, dur, type = 'sine', gain = 0.12, when = 0) {
-  const ac = audio();
-  if (!ac || !enabled) return;
-  const t0 = ac.currentTime + when;
-  const osc = ac.createOscillator();
-  const g = ac.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t0);
-  g.gain.setValueAtTime(0, t0);
-  g.gain.linearRampToValueAtTime(gain, t0 + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(g).connect(ac.destination);
-  osc.start(t0);
-  osc.stop(t0 + dur + 0.02);
-}
-
-/* ضربة ضوضاء قصيرة: بتدي إحساس الخشب لما قطعة بتتحرك على الرقعة */
-function knock(dur = 0.05, gain = 0.09, freq = 900, when = 0, q = 1.2) {
-  const ac = audio();
-  if (!ac || !enabled) return;
-  const t0 = ac.currentTime + when;
-  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
-  const buf = ac.createBuffer(1, len, ac.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) {
-    const decay = Math.pow(1 - i / len, 2.4);
-    data[i] = (Math.random() * 2 - 1) * decay;
-  }
-  const src = ac.createBufferSource();
-  src.buffer = buf;
-  const bp = ac.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = freq;
-  bp.Q.value = q;
-  const g = ac.createGain();
-  g.gain.setValueAtTime(gain, t0);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(bp).connect(g).connect(ac.destination);
-  src.start(t0);
-}
-
-/* وتر قصير: أكتر من نغمة مع بعض */
-function chord(freqs, dur = 0.3, type = 'sine', gain = 0.07, when = 0) {
-  freqs.forEach((f) => tone(f, dur, type, gain, when));
-}
-
-const sounds = {
-  setEnabled(v) { enabled = v; },
-  isEnabled() { return enabled; },
-
-  /* نقلات */
-  move() { knock(0.045, 0.1, 1100); tone(210, 0.05, 'triangle', 0.05, 0.005); },
-  capture() { knock(0.075, 0.14, 520); tone(120, 0.1, 'square', 0.06, 0.01); },
-  castle() { knock(0.04, 0.1, 1000); knock(0.05, 0.1, 800, 0.11); },
-  promote() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'triangle', 0.06, i * 0.055)); },
-
-  /* كش وكش مات */
-  check() { tone(880, 0.075, 'triangle', 0.09); tone(1180, 0.1, 'triangle', 0.07, 0.075); },
-  mate() {
-    knock(0.12, 0.16, 380);
-    tone(196, 0.5, 'sawtooth', 0.07);
-    [392, 330, 262].forEach((f, i) => tone(f, 0.22, 'sine', 0.08, 0.06 + i * 0.13));
-  },
-
-  /* نتيجة */
-  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.1, i * 0.11)); },
-  lose() { [440, 370, 294].forEach((f, i) => tone(f, 0.26, 'sine', 0.09, i * 0.13)); },
-
-  /* تدريب */
-  success() { tone(784, 0.09, 'sine', 0.09); tone(1047, 0.12, 'sine', 0.08, 0.08); },
-  streak() { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.12, 'triangle', 0.07, i * 0.06)); },
-  error() { tone(170, 0.11, 'sawtooth', 0.06); },
-  click() { tone(420, 0.04, 'sine', 0.05); },
-  tick() { tone(1400, 0.02, 'square', 0.025); },
-  finish() { chord([523, 659, 784], 0.45, 'triangle', 0.06); tone(1047, 0.4, 'sine', 0.08, 0.1); },
-};
-
-return { sounds };
-})();
-
 __m["board.js"] = (function(){
 /* رقعة تفاعلية: سحب وإفلات، ضغط للتحريك، تمييز الحركات، ترقية، أصوات */
 const { Chess, WHITE, BLACK, KING, QUEEN, ROOK, BISHOP, KNIGHT, colorOf, typeOf, fileOf, rankOf, sqOf, sqName } = __m["engine.js"];
@@ -2821,65 +3315,6 @@ const LESSONS = [
 ];
 
 return { LESSONS };
-})();
-
-__m["ui.js"] = (function(){
-/* أدوات واجهة صغيرة مشتركة */
-const $ = (sel, root = document) => root.querySelector(sel);
-const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-
-function el(tag, attrs = {}, html) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') node.className = v;
-    else if (k === 'dataset') Object.assign(node.dataset, v);
-    else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
-    else if (v !== null && v !== undefined) node.setAttribute(k, v);
-  }
-  if (html !== undefined) node.innerHTML = html;
-  return node;
-}
-
-function toast(message, kind = 'info', ms = 2600) {
-  let host = document.querySelector('.sh-toasts');
-  if (!host) {
-    host = el('div', { class: 'sh-toasts' });
-    document.body.appendChild(host);
-  }
-  const node = el('div', { class: `sh-toast sh-toast-${kind}` }, message);
-  host.appendChild(node);
-  setTimeout(() => { node.classList.add('out'); setTimeout(() => node.remove(), 350); }, ms);
-}
-
-function modal(innerHTML, opts = {}) {
-  const overlay = el('div', { class: 'sh-modal' });
-  overlay.innerHTML = `<div class="sh-modal-box">${opts.close === false ? '' : '<button class="sh-modal-x" type="button" aria-label="إغلاق">×</button>'}${innerHTML}</div>`;
-  document.body.appendChild(overlay);
-  const close = () => overlay.remove();
-  const x = overlay.querySelector('.sh-modal-x');
-  if (x) x.addEventListener('click', close);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-  return { el: overlay, close };
-}
-
-function bar(value, max, cls = '') {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
-  return `<div class="sh-bar ${cls}"><span style="width:${pct}%"></span></div>`;
-}
-
-function ring(pct, size = 64) {
-  const r = size / 2 - 6;
-  const c = 2 * Math.PI * r;
-  return `<svg class="sh-ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="track"/>
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="fill"
-      stroke-dasharray="${c}" stroke-dashoffset="${c - (c * pct) / 100}"/>
-  </svg>`;
-}
-
-function arabicNumber(n) { return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]); }
-
-return { el, toast, modal, bar, ring, arabicNumber };
 })();
 
 __m["icons.js"] = (function(){
@@ -4072,6 +4507,79 @@ function renderLesson(root, id, ctx) {
 }
 
 return { stepsHTML, mountTries, quizHTML, mountQuiz, render };
+})();
+
+__m["data-puzzles.js"] = (function(){
+/* تمارين ومسائل: كل مسألة ليها حل واحد بنتحقق منه بالمحرك */
+const PUZZLES = [
+  { id: 'p1', title: 'الحاجز الأخير', theme: 'كش مات', level: 1, fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', solution: ['Ra8#'], hint: 'ملك الخصم محبوس ورا بيادقه. الرخ عايز الصف الأخير.', type: 'mate1' },
+  { id: 'p2', title: 'الوزير والملك', theme: 'كش مات', level: 1, fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', solution: ['Qd8#'], hint: 'ملكك بيغطي مربعات الهروب. الوزير يخلص على الصف الثامن.', type: 'mate1' },
+  { id: 'p3', title: 'رخ على الحرف', theme: 'كش مات', level: 1, fen: '7k/5K2/8/8/8/8/8/R7 w - - 0 1', solution: ['Rh1#'], hint: 'ملكك على f7 سد كل مربعات الهروب. الرخ يخلص على عمود h.', type: 'mate1' },
+  { id: 'p4', title: 'سلم الرخين', theme: 'كش مات', level: 2, fen: '7k/R7/8/8/8/8/8/1R4K1 w - - 0 1', solution: ['Rb8#'], hint: 'الرخ الأول بيغطي الصف السابع. التاني يطلع للثامن.', type: 'mate1' },
+  { id: 'p5', title: 'الحصان الخانق', theme: 'كش مات', level: 2, fen: '6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1', solution: ['Nf7#'], hint: 'ملك الخصم محبوس بقطعه. الحصان هو اللي بيوصل.', type: 'mate1' },
+  { id: 'p6', title: 'شوكة الحصان', theme: 'شوكة', level: 1, fen: 'r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1', solution: ['Nc7+'], hint: 'مربع واحد بيوصل للملك والرخ.', type: 'win' },
+  { id: 'p7', title: 'أكل مجاني', theme: 'مادة', level: 1, fen: '4k3/8/8/8/8/8/4r3/4K3 w - - 0 1', solution: ['Kxe2'], hint: 'الرخ مش محمي.', type: 'win' },
+  { id: 'p8', title: 'كش مكشوف', theme: 'تكتيك', level: 2, fen: '6k1/5ppp/8/8/8/8/8/1R4K1 w - - 0 1', solution: ['Rb8#'], hint: 'الصف الثامن فاضي.', type: 'mate1' },
+  { id: 'p9', title: 'ترقية قاتلة', theme: 'بيدق', level: 1, fen: '8/P6k/8/8/8/8/8/4K3 w - - 0 1', solution: ['a8=Q'], hint: 'آخر صف يعني قطعة جديدة.', type: 'win' },
+  { id: 'p10', title: 'التجاوز', theme: 'قواعد', level: 2, fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', solution: ['exd6'], hint: 'البيدق الأسود عدى جنبك. تقدر تاكله كأنه خطوة واحدة.', type: 'win' },
+  { id: 'p11', title: 'التبييت في الوقت الصح', theme: 'افتتاحية', level: 1, fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', solution: ['O-O'], hint: 'الملك في النص هدف. الأمان أولوية.', type: 'win' },
+  { id: 'p12', title: 'كش مات بالرخ', theme: 'كش مات', level: 2, fen: '7k/8/6K1/8/8/8/8/R7 w - - 0 1', solution: ['Ra8#'], hint: 'الصف الثامن. ملكك على g1 بيحمي الرخ.', type: 'mate1' },
+  { id: 'p13', title: 'تضحية الوزير', theme: 'كش مات في نقلتين', level: 2, fen: '8/2p5/1Q6/8/8/1K6/3r4/1k6 w - - 0 1', solution: ['Qg1+', 'Rd1', 'Qxd1#'], hint: 'ابدأ بكش على الصف الأول. الخصم عنده رد واحد بس: يسد الطريق.', explain: { 'Qg1+': 'كش على الصف الأول. الرخ هو القطعة الوحيدة اللي تقدر تسد.', 'Rd1': 'سد الطريق بالرخ، بس الوزير واقف على نفس الصف.', 'Qxd1#': 'الوزير أكل الساد وغطى كل مربعات الهروب. مات.' }, type: 'mate2' },
+  { id: 'p14', title: 'سلم الرخين', theme: 'كش مات في نقلتين', level: 2, fen: '8/8/8/8/R6R/3K4/8/1k6 w - - 0 1', solution: ['Rhb4+', 'Kc1', 'Ra1#'], hint: 'رخ بيطرد الملك ورا، ورخ تاني بيقفل عليه. ملكك بيحمي الرخ الأول.', explain: { 'Rhb4+': 'كش بالرخ على عمود b. الملك لازم يبعد خطوة.', 'Kc1': 'الملك هرب ناحية الحرف.', 'Ra1#': 'الرخ التاني قفل الصف الأول. الملك مالوش مربع.' }, type: 'mate2' },
+  { id: 'p15', title: 'الرخ الثاني', theme: 'كش مات في نقلتين', level: 3, fen: '4k3/8/3R1K2/8/5R2/8/8/8 w - - 0 1', solution: ['Re4+', 'Kf8', 'Rd8#'], hint: 'كش بالرخ اللي على f4. الملك هيلجأ للصف الثامن، وهناك الرخ التاني بيخلص.', explain: { 'Re4+': 'كش على عمود e. ملكك على f6 سد مربعات الهروب.', 'Kf8': 'الملك لجأ لـ f8، والمربعات التانية كلها مغطاة.', 'Rd8#': 'الرخ طلع للصف الثامن. مات.' }, type: 'mate2' },
+  { id: 'p16', title: 'طرد الملك', theme: 'كش مات في نقلتين', level: 3, fen: '8/8/1R2R3/8/8/2K5/8/k7 w - - 0 1', solution: ['Ra6+', 'Kb1', 'Re1#'], hint: 'الملك في الركن. طرده بالرخ الأول، وبعدين اقفل عليه بالرخ التاني.', explain: { 'Ra6+': 'كش على عمود a. الملك ما عندهوش غير b1.', 'Kb1': 'الملك اتحرك للمربع الوحيد المتاح.', 'Re1#': 'الرخ التاني قفل الصف الأول. مات.' }, type: 'mate2' },
+];
+
+return { PUZZLES };
+})();
+
+__m["daily.js"] = (function(){
+/* تمرين النهاردة: مسألة واحدة بتتغيّر كل يوم، بنفس الترتيب لكل الناس، من غير سيرفر */
+const { PUZZLES } = __m["data-puzzles.js"];
+const { store } = __m["store.js"];
+
+function dayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function dailyIndex(d = new Date()) {
+  const days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return ((days * 7 + 3) % PUZZLES.length + PUZZLES.length) % PUZZLES.length;
+}
+
+function dailyPuzzle(d = new Date()) {
+  return PUZZLES[dailyIndex(d)];
+}
+
+function dailyState() {
+  return store.get('daily', {}) || {};
+}
+
+function isDailySolvedToday() {
+  return dailyState().last === dayKey();
+}
+
+function markDailySolved() {
+  const k = dayKey();
+  const s = dailyState();
+  if (s.last === k) return s;
+  const yesterday = dayKey(new Date(Date.now() - 86400000));
+  const streak = s.last === yesterday ? (s.streak || 0) + 1 : 1;
+  const next = {
+    last: k,
+    streak,
+    best: Math.max(s.best || 0, streak),
+    total: (s.total || 0) + 1,
+  };
+  store.set('daily', next);
+  return next;
+}
+
+function ar(n) {
+  return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+}
+
+return { dayKey, dailyIndex, dailyPuzzle, dailyState, isDailySolvedToday, markDailySolved, ar };
 })();
 
 __m["drill.js"] = (function(){
@@ -6074,28 +6582,272 @@ function arabicSan(san, pieceType) {
 return { pieceName, sideName, describeMove, summarize, planFor, classify, arabicSan };
 })();
 
-__m["data-puzzles.js"] = (function(){
-/* تمارين ومسائل: كل مسألة ليها حل واحد بنتحقق منه بالمحرك */
-const PUZZLES = [
-  { id: 'p1', title: 'الحاجز الأخير', theme: 'كش مات', level: 1, fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', solution: ['Ra8#'], hint: 'ملك الخصم محبوس ورا بيادقه. الرخ عايز الصف الأخير.', type: 'mate1' },
-  { id: 'p2', title: 'الوزير والملك', theme: 'كش مات', level: 1, fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', solution: ['Qd8#'], hint: 'ملكك بيغطي مربعات الهروب. الوزير يخلص على الصف الثامن.', type: 'mate1' },
-  { id: 'p3', title: 'رخ على الحرف', theme: 'كش مات', level: 1, fen: '7k/5K2/8/8/8/8/8/R7 w - - 0 1', solution: ['Rh1#'], hint: 'ملكك على f7 سد كل مربعات الهروب. الرخ يخلص على عمود h.', type: 'mate1' },
-  { id: 'p4', title: 'سلم الرخين', theme: 'كش مات', level: 2, fen: '7k/R7/8/8/8/8/8/1R4K1 w - - 0 1', solution: ['Rb8#'], hint: 'الرخ الأول بيغطي الصف السابع. التاني يطلع للثامن.', type: 'mate1' },
-  { id: 'p5', title: 'الحصان الخانق', theme: 'كش مات', level: 2, fen: '6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1', solution: ['Nf7#'], hint: 'ملك الخصم محبوس بقطعه. الحصان هو اللي بيوصل.', type: 'mate1' },
-  { id: 'p6', title: 'شوكة الحصان', theme: 'شوكة', level: 1, fen: 'r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1', solution: ['Nc7+'], hint: 'مربع واحد بيوصل للملك والرخ.', type: 'win' },
-  { id: 'p7', title: 'أكل مجاني', theme: 'مادة', level: 1, fen: '4k3/8/8/8/8/8/4r3/4K3 w - - 0 1', solution: ['Kxe2'], hint: 'الرخ مش محمي.', type: 'win' },
-  { id: 'p8', title: 'كش مكشوف', theme: 'تكتيك', level: 2, fen: '6k1/5ppp/8/8/8/8/8/1R4K1 w - - 0 1', solution: ['Rb8#'], hint: 'الصف الثامن فاضي.', type: 'mate1' },
-  { id: 'p9', title: 'ترقية قاتلة', theme: 'بيدق', level: 1, fen: '8/P6k/8/8/8/8/8/4K3 w - - 0 1', solution: ['a8=Q'], hint: 'آخر صف يعني قطعة جديدة.', type: 'win' },
-  { id: 'p10', title: 'التجاوز', theme: 'قواعد', level: 2, fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', solution: ['exd6'], hint: 'البيدق الأسود عدى جنبك. تقدر تاكله كأنه خطوة واحدة.', type: 'win' },
-  { id: 'p11', title: 'التبييت في الوقت الصح', theme: 'افتتاحية', level: 1, fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', solution: ['O-O'], hint: 'الملك في النص هدف. الأمان أولوية.', type: 'win' },
-  { id: 'p12', title: 'كش مات بالرخ', theme: 'كش مات', level: 2, fen: '7k/8/6K1/8/8/8/8/R7 w - - 0 1', solution: ['Ra8#'], hint: 'الصف الثامن. ملكك على g1 بيحمي الرخ.', type: 'mate1' },
-  { id: 'p13', title: 'تضحية الوزير', theme: 'كش مات في نقلتين', level: 2, fen: '8/2p5/1Q6/8/8/1K6/3r4/1k6 w - - 0 1', solution: ['Qg1+', 'Rd1', 'Qxd1#'], hint: 'ابدأ بكش على الصف الأول. الخصم عنده رد واحد بس: يسد الطريق.', explain: { 'Qg1+': 'كش على الصف الأول. الرخ هو القطعة الوحيدة اللي تقدر تسد.', 'Rd1': 'سد الطريق بالرخ، بس الوزير واقف على نفس الصف.', 'Qxd1#': 'الوزير أكل الساد وغطى كل مربعات الهروب. مات.' }, type: 'mate2' },
-  { id: 'p14', title: 'سلم الرخين', theme: 'كش مات في نقلتين', level: 2, fen: '8/8/8/8/R6R/3K4/8/1k6 w - - 0 1', solution: ['Rhb4+', 'Kc1', 'Ra1#'], hint: 'رخ بيطرد الملك ورا، ورخ تاني بيقفل عليه. ملكك بيحمي الرخ الأول.', explain: { 'Rhb4+': 'كش بالرخ على عمود b. الملك لازم يبعد خطوة.', 'Kc1': 'الملك هرب ناحية الحرف.', 'Ra1#': 'الرخ التاني قفل الصف الأول. الملك مالوش مربع.' }, type: 'mate2' },
-  { id: 'p15', title: 'الرخ الثاني', theme: 'كش مات في نقلتين', level: 3, fen: '4k3/8/3R1K2/8/5R2/8/8/8 w - - 0 1', solution: ['Re4+', 'Kf8', 'Rd8#'], hint: 'كش بالرخ اللي على f4. الملك هيلجأ للصف الثامن، وهناك الرخ التاني بيخلص.', explain: { 'Re4+': 'كش على عمود e. ملكك على f6 سد مربعات الهروب.', 'Kf8': 'الملك لجأ لـ f8، والمربعات التانية كلها مغطاة.', 'Rd8#': 'الرخ طلع للصف الثامن. مات.' }, type: 'mate2' },
-  { id: 'p16', title: 'طرد الملك', theme: 'كش مات في نقلتين', level: 3, fen: '8/8/1R2R3/8/8/2K5/8/k7 w - - 0 1', solution: ['Ra6+', 'Kb1', 'Re1#'], hint: 'الملك في الركن. طرده بالرخ الأول، وبعدين اقفل عليه بالرخ التاني.', explain: { 'Ra6+': 'كش على عمود a. الملك ما عندهوش غير b1.', 'Kb1': 'الملك اتحرك للمربع الوحيد المتاح.', 'Re1#': 'الرخ التاني قفل الصف الأول. مات.' }, type: 'mate2' },
+__m["data-courses.js"] = (function(){
+/* كورسات: مسار كامل مرتّب من الصفر للمتقدم. كل وحدة دروس + تمارين + كويز */
+const COURSES = [
+  {
+    id: 'start',
+    title: 'من الصفر للعب',
+    level: 'مبتدئ',
+    tag: 'ابدأ هنا',
+    blurb: 'لو عمرك ما حرّكت قطعة، المسار ده بيوصلك تلعب مباراة كاملة من غير ما حد يساعدك.',
+    minutes: 55,
+    units: [
+      {
+        title: 'الرقعة والقطع',
+        note: 'تعرف اسم كل مربع وحركة كل قطعة.',
+        items: [
+          { t: 'lesson', id: 'board' },
+          { t: 'lesson', id: 'pawn' },
+          { t: 'lesson', id: 'knight' },
+          { t: 'lesson', id: 'bishop' },
+          { t: 'lesson', id: 'queen' },
+          { t: 'quiz', id: 'q1' },
+        ],
+      },
+      {
+        title: 'قواعد المباراة',
+        note: 'الأكل، الكش، المات، التبييت، والترقية.',
+        items: [
+          { t: 'lesson', id: 'capture' },
+          { t: 'lesson', id: 'check' },
+          { t: 'lesson', id: 'mate' },
+          { t: 'lesson', id: 'castle' },
+          { t: 'lesson', id: 'promotion' },
+          { t: 'quiz', id: 'q2' },
+        ],
+      },
+      {
+        title: 'أول تكتيكات',
+        note: 'تكسب قطع من غير ما تخسر حاجة.',
+        items: [
+          { t: 'lesson', id: 'fork' },
+          { t: 'puzzle', id: 'p1' },
+          { t: 'puzzle', id: 'p2' },
+          { t: 'puzzle', id: 'p6' },
+          { t: 'puzzle', id: 'p7' },
+          { t: 'quiz', id: 'q3' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'plan',
+    title: 'خطط ومتوسط',
+    level: 'متوسط',
+    tag: 'الخطوة الجاية',
+    blurb: 'بتعرف تحرك القطع، بس مش عارف تلعب إيه بعد النقلة العاشرة. المسار ده بيعلّمك الخطة.',
+    minutes: 70,
+    units: [
+      {
+        title: 'الافتتاحية بمنطق',
+        note: 'مبادئ بتحفظها مرة وتستخدمها كل مباراة.',
+        items: [
+          { t: 'lesson', id: 'opening' },
+          { t: 'puzzle', id: 'p11' },
+          { t: 'book', id: 'fundamentals' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+      {
+        title: 'حساب التكتيك',
+        note: 'تشوف الشوكة والقرص قبل ما ييجوا عليك.',
+        items: [
+          { t: 'puzzle', id: 'p8' },
+          { t: 'puzzle', id: 'p9' },
+          { t: 'puzzle', id: 'p10' },
+          { t: 'puzzle', id: 'p12' },
+          { t: 'quiz', id: 'q5' },
+        ],
+      },
+      {
+        title: 'راجع مبارياتك',
+        note: 'المراجعة هي أسرع طريقة تتقدم.',
+        items: [
+          { t: 'book', id: 'strategy' },
+          { t: 'link', href: '#/analyze', title: 'حلّل مباراة لعبتها', note: 'الصق PGN وشوف الغلطات' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'adv',
+    title: 'المستوى المتقدم',
+    level: 'متقدم',
+    tag: 'لما تحس إنك واقف',
+    blurb: 'كش مات في نقلتين، نهايات، وقرارات تحت ضغط. الحاجات اللي بتفرق في التقييم.',
+    minutes: 85,
+    units: [
+      {
+        title: 'كش مات في نقلتين',
+        note: 'حساب خطوتين قدام بالظبط.',
+        items: [
+          { t: 'puzzle', id: 'p13' },
+          { t: 'puzzle', id: 'p14' },
+          { t: 'puzzle', id: 'p15' },
+          { t: 'puzzle', id: 'p16' },
+          { t: 'quiz', id: 'q6' },
+        ],
+      },
+      {
+        title: 'النهايات',
+        note: 'الملك بيبقى قطعة قوية. ازاي تستخدمه.',
+        items: [
+          { t: 'book', id: 'mate3' },
+          { t: 'link', href: '#/engine', title: 'جرّب نهاية على المحرك', note: 'اختار وضع واختبر نفسك' },
+        ],
+      },
+      {
+        title: 'قرارات تحت ضغط',
+        note: 'تلعب مباراة كاملة وتخرج منها بدرس.',
+        items: [
+          { t: 'book', id: 'code' },
+          { t: 'link', href: '#/coaches', title: 'العب مع مدرب', note: 'بوتات بتشرح نقلاتها' },
+        ],
+      },
+    ],
+  },
 ];
 
-return { PUZZLES };
+const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
+
+return { COURSES, courseById };
+})();
+
+__m["page-courses.js"] = (function(){
+/* الكورسات: مسارات مرتّبة (دروس + تمارين + كويزات) */
+const { COURSES, courseById } = __m["data-courses.js"];
+const { LESSONS } = __m["data-lessons.js"];
+const { PUZZLES } = __m["data-puzzles.js"];
+const { QUIZZES } = __m["data-quizzes.js"];
+const { BOOKS } = __m["data-library.js"];
+const { store } = __m["store.js"];
+const { arabicNumber } = __m["ui.js"];
+
+const lessonTitle = (id) => (LESSONS.find((l) => l.id === id) || {}).title || id;
+const puzzleTitle = (id) => (PUZZLES.find((p) => p.id === id) || {}).title || id;
+const quizTitle = (id) => (QUIZZES.find((q) => q.id === id) || {}).title || id;
+const bookOf = (id) => BOOKS.find((b) => b.id === id) || null;
+
+function itemTitle(it) {
+  if (it.t === 'lesson') return lessonTitle(it.id);
+  if (it.t === 'puzzle') return puzzleTitle(it.id);
+  if (it.t === 'quiz') return quizTitle(it.id);
+  if (it.t === 'book') return bookOf(it.id) ? bookOf(it.id).title : it.id;
+  return it.title || '';
+}
+
+function itemHref(it) {
+  if (it.t === 'lesson') return `#/lesson/${it.id}`;
+  if (it.t === 'puzzle') return `#/puzzles?p=${it.id}`;
+  if (it.t === 'quiz') return `#/quiz/${it.id}`;
+  if (it.t === 'book') return `#/book/${it.id}`;
+  return it.href || '#/';
+}
+
+function itemDone(it) {
+  if (it.t === 'lesson') return store.isDone('lessons', it.id);
+  if (it.t === 'puzzle') return store.isDone('puzzles', it.id);
+  if (it.t === 'quiz') return store.isDone('quizzes', it.id);
+  if (it.t === 'book') {
+    const b = bookOf(it.id);
+    if (!b) return false;
+    const ch = Object.keys((store.get('books', {}) || {})[it.id] || {}).length;
+    return ch >= b.chapters.length;
+  }
+  return false;
+}
+
+const KIND = { lesson: 'درس', puzzle: 'تمرين', quiz: 'كويز', book: 'كتاب', link: 'خطوة' };
+
+function courseProgress(c) {
+  const items = c.units.flatMap((u) => u.items);
+  const done = items.filter(itemDone).length;
+  return { done, total: items.length, pct: items.length ? Math.round((done / items.length) * 100) : 0 };
+}
+
+function nextItem(c) {
+  for (const u of c.units) for (const it of u.items) if (!itemDone(it)) return it;
+  return null;
+}
+
+function render(root, ctx) {
+  const m = (ctx.path || '').match(/^\/course\/([\w-]+)$/);
+  if (m) return courseView(root, m[1]);
+  return courseList(root);
+}
+
+function courseList(root) {
+  root.innerHTML = `
+    <h1>الكورسات</h1>
+    <p class="sh-muted">مسار مرتّب بدل ما تلف على الدروس. كل وحدة فيها شرح على الرقعة، تمارين بإيدك، وكويز في الآخر. خلّص وحدة وانتقل للي بعدها.</p>
+    <div class="sh-grid sh-grid-2 cr-list">
+      ${COURSES.map((c) => {
+        const p = courseProgress(c);
+        const nxt = nextItem(c);
+        return `<div class="sh-card cr-card">
+          <div class="cr-head">
+            <span class="sh-chip brand">${c.level}</span>
+            <span class="sh-chip">${arabicNumber(c.units.length)} وحدات</span>
+            <span class="sh-chip">~${arabicNumber(c.minutes)} دقيقة</span>
+          </div>
+          <h3>${c.title}</h3>
+          <p class="sh-small sh-muted">${c.blurb}</p>
+          <div class="sh-bar"><span style="width:${p.pct}%"></span></div>
+          <div class="sh-between" style="margin-top:.5rem;gap:.5rem;flex-wrap:wrap">
+            <small class="sh-muted">${arabicNumber(p.done)} من ${arabicNumber(p.total)} خلصت</small>
+            <a class="sh-btn sh-btn-sm ${p.done ? '' : 'sh-btn-primary'}" href="#/course/${c.id}">
+              ${p.done === 0 ? 'ابدأ المسار' : p.done === p.total ? 'راجع المسار' : 'كمّل'}
+            </a>
+          </div>
+          ${nxt ? `<div class="cr-next sh-small sh-muted">الجاي: ${itemTitle(nxt)}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function courseView(root, id) {
+  const c = courseById(id);
+  const p = courseProgress(c);
+  const nxt = nextItem(c);
+  root.innerHTML = `
+    <a class="sh-small sh-muted" href="#/courses">→ كل الكورسات</a>
+    <h1 style="margin:.4rem 0 .2rem">${c.title}</h1>
+    <div class="sh-row" style="gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem">
+      <span class="sh-chip brand">${c.level}</span>
+      <span class="sh-chip">${arabicNumber(c.units.length)} وحدات</span>
+      <span class="sh-chip">${arabicNumber(p.done)} من ${arabicNumber(p.total)}</span>
+    </div>
+    <p class="sh-muted">${c.blurb}</p>
+    <div class="sh-bar" style="margin-bottom:1.2rem"><span style="width:${p.pct}%"></span></div>
+    ${c.units.map((u, ui) => {
+      const udone = u.items.filter(itemDone).length;
+      return `<section class="cr-unit">
+        <div class="cr-unit-head">
+          <b>${arabicNumber(ui + 1)}. ${u.title}</b>
+          <small class="sh-muted">${arabicNumber(udone)}/${arabicNumber(u.items.length)}</small>
+        </div>
+        <p class="sh-small sh-muted" style="margin:.1rem 0 .5rem">${u.note}</p>
+        <div class="cr-items">
+          ${u.items.map((it) => {
+            const done = itemDone(it);
+            const here = nxt && itemHref(nxt) === itemHref(it) && itemTitle(nxt) === itemTitle(it);
+            return `<a class="cr-item ${done ? 'done' : ''} ${here ? 'here' : ''}" href="${itemHref(it)}">
+              <span class="cr-kind">${KIND[it.t] || 'خطوة'}</span>
+              <span class="cr-title">${itemTitle(it)}</span>
+              ${it.note ? `<span class="sh-small sh-muted cr-note">${it.note}</span>` : ''}
+              <span class="cr-mark">${done ? '✓' : here ? 'كمّل من هنا' : ''}</span>
+            </a>`;
+          }).join('')}
+        </div>
+      </section>`;
+    }).join('')}
+    ${nxt ? `<a class="sh-btn sh-btn-primary" href="${itemHref(nxt)}" style="margin-top:1rem">كمّل من: ${itemTitle(nxt)}</a>` : `<div class="sh-card" style="margin-top:1rem"><b>خلّصت المسار كله.</b> <span class="sh-small sh-muted">جرّب مسار تاني، أو العب مباراة وراجعها.</span></div>`}
+  `;
+}
+
+return { itemTitle, itemHref, itemDone, courseProgress, nextItem, render };
 })();
 
 __m["page-home.js"] = (function(){
@@ -6109,6 +6861,8 @@ const { BOOKS } = __m["data-library.js"];
 const { BOTS } = __m["data-bots.js"];
 const { COACHES } = __m["data-coaches.js"];
 const { icon } = __m["icons.js"];
+const { COURSES } = __m["data-courses.js"];
+const { dailyPuzzle, dailyState, isDailySolvedToday, ar } = __m["daily.js"];
 
 const DEMO = ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3', 'Qxf3', 'dxe5',
   'Bc4', 'Nf6', 'Qb3', 'Qe7', 'Nc3', 'c6', 'Bg5', 'b5', 'Nxb5', 'cxb5',
@@ -6123,6 +6877,7 @@ function render(root, ctx) {
   const nextLesson = LESSONS.find((l) => !(store.get('lessons', {}) || {})[l.id]) || LESSONS[0];
   const pct = Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100));
   const idx = [
+    ['#/courses', 'الكورسات', `${COURSES.length} مسارات من الصفر للمتقدم`],
     ['#/play', 'العب', `${BOTS.length} بوتات من ${BOTS[0].elo} إلى ${BOTS[BOTS.length - 1].elo}`],
     ['#/lessons', 'الدروس', `${LESSONS.length} درس على الرقعة`],
     ['#/puzzles', 'التمارين', `${PUZZLES.length} مسألة`],
@@ -6131,6 +6886,9 @@ function render(root, ctx) {
     ['#/library', 'المكتبة', `${BOOKS.length} كتب مشروحة بالعربي`],
     ['#/engine', 'المحرك', 'التقييم والبحث بالتفصيل'],
   ];
+  const daily = dailyPuzzle();
+  const dstate = dailyState();
+  const dailyDone = isDailySolvedToday();
   root.innerHTML = `
   <div class="tb-home">
     <section class="tb-main">
@@ -6145,6 +6903,17 @@ function render(root, ctx) {
       <div class="tb-actions">
         <a class="sh-btn sh-btn-primary" href="#/play">مباراة جديدة</a>
         <a class="sh-btn" href="#/puzzles">تمرين</a>
+      </div>
+      <div class="tb-daily">
+        <div class="tb-daily-txt">
+          <small>تمرين النهاردة</small>
+          <a href="#/puzzles?d=today">${daily.title}</a>
+          <span class="sh-small sh-muted">${daily.theme} · ${daily.level === 1 ? 'سهل' : daily.level === 2 ? 'متوسط' : 'صعب'}</span>
+        </div>
+        <div class="tb-daily-row">
+          <span class="sh-chip ${dailyDone ? 'brand' : ''}">${dailyDone ? 'حلّيته النهاردة' : 'لسه محلّتوش'}</span>
+          <span class="sh-chip">سلسلة ${ar(dstate.streak || 0)} يوم</span>
+        </div>
       </div>
       <div class="tb-next">
         <small>الدرس الجاي</small>
@@ -7167,6 +7936,7 @@ const { setStats, roundInfo, fmtTime } = __m["training.js"];
 const { PUZZLES } = __m["data-puzzles.js"];
 const { store } = __m["store.js"];
 const { toast, arabicNumber } = __m["ui.js"];
+const { dailyPuzzle, dailyIndex, markDailySolved, isDailySolvedToday, dailyState, ar } = __m["daily.js"];
 const { icon } = __m["icons.js"];
 
 function render(root, ctx) {
@@ -7189,6 +7959,18 @@ function render(root, ctx) {
 
     <div class="sh-split">
       <div>
+        <div class="sh-card sh-daily" style="padding:.7rem .8rem;margin-bottom:.8rem">
+          <div class="sh-between" style="gap:.6rem;flex-wrap:wrap">
+            <div>
+              <b class="sh-small">تمرين النهاردة</b>
+              <div class="sh-small sh-muted" id="dailyLine"></div>
+            </div>
+            <div class="sh-row" style="gap:.35rem">
+              <span class="sh-chip" id="dailyStreak">سلسلة ${ar(dailyState().streak || 0)} يوم</span>
+              <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة'}</button>
+            </div>
+          </div>
+        </div>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
             <div class="sh-row">
@@ -7260,6 +8042,10 @@ function render(root, ctx) {
       success: p.type === 'mate2' ? 'السلسلة كاملة صح.' : 'تمام، ده الحل.',
       done: p.title,
       onSolved: () => {
+        if (p.id === dailyPuzzle().id) {
+          markDailySolved();
+          paintDaily();
+        }
         if (store.markDone('puzzles', p.id)) {
           window.dispatchEvent(new Event('sh:xp'));
           toast('+10 نقاط', 'good', 1500);
@@ -7272,6 +8058,16 @@ function render(root, ctx) {
   }
 
   let autoNext = null;
+
+  function paintDaily() {
+    const d = dailyPuzzle();
+    const line = root.querySelector('#dailyLine');
+    if (line) line.textContent = `${d.title} · ${d.theme}${isDailySolvedToday() ? ' · خلصته النهاردة' : ''}`;
+    const st = root.querySelector('#dailyStreak');
+    if (st) st.textContent = `سلسلة ${ar(dailyState().streak || 0)} يوم`;
+    const btn = root.querySelector('#dailyBtn');
+    if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة';
+  }
 
   function go(i) {
     if (!root.querySelector('#pTheme')) return;   // الصفحة اتغيّرت
@@ -7320,7 +8116,11 @@ function render(root, ctx) {
     });
   });
 
-  go(0);
+  root.querySelector('#dailyBtn').addEventListener('click', () => go(dailyIndex()));
+  const wantP = ctx && ctx.params && ctx.params.get('p');
+  const wantIdx = wantP ? PUZZLES.findIndex((x) => x.id === wantP) : -1;
+  go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
+  paintDaily();
   return null;
 }
 
@@ -7531,10 +8331,13 @@ const learn = __m["page-learn.js"];
 const coaches = __m["page-coaches.js"];
 const engineLab = __m["page-enginelab.js"];
 const progress = __m["page-progress.js"];
+const courses = __m["page-courses.js"];
+const quiz = __m["page-quiz.js"];
 
 const ROUTES = [
   { path: '/', title: 'الرئيسية', page: home },
   { path: '/play', title: 'العب', page: play },
+  { path: '/courses', title: 'الكورسات', page: courses },
   { path: '/lessons', title: 'الدروس', page: lessons },
   { path: '/puzzles', title: 'التمارين', page: puzzles },
   { path: '/analyze', title: 'التحليل', page: analyze },
@@ -7570,6 +8373,8 @@ function route() {
   const { path, params } = parseHash();
   const match = ROUTES.find((r) => r.path === path) ||
     (path.startsWith('/lesson/') ? { page: lessons, path: '/lessons' } : null) ||
+    (path.startsWith('/course/') ? { page: courses, path: '/courses' } : null) ||
+    (path.startsWith('/quiz/') ? { page: quiz, path: '/courses' } : null) ||
     (path.startsWith('/book/') ? { page: { render: learn.libraryPage }, path: '/library' } : null) ||
     (path.startsWith('/opening/') ? { page: { render: learn.openingsPage }, path: '/openings' } : null) ||
     { page: home, path: '/' };

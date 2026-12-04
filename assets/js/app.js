@@ -15,10 +15,13 @@ import * as learn from './pages/learn.js';
 import * as coaches from './pages/coaches.js';
 import * as engineLab from './pages/enginelab.js';
 import * as progress from './pages/progress.js';
+import * as courses from './pages/courses.js';
+import * as quiz from './pages/quiz.js';
 
 const ROUTES = [
   { path: '/', title: 'الرئيسية', page: home },
   { path: '/play', title: 'العب', page: play },
+  { path: '/courses', title: 'الكورسات', page: courses },
   { path: '/lessons', title: 'الدروس', page: lessons },
   { path: '/puzzles', title: 'التمارين', page: puzzles },
   { path: '/analyze', title: 'التحليل', page: analyze },
@@ -54,6 +57,8 @@ function route() {
   const { path, params } = parseHash();
   const match = ROUTES.find((r) => r.path === path) ||
     (path.startsWith('/lesson/') ? { page: lessons, path: '/lessons' } : null) ||
+    (path.startsWith('/course/') ? { page: courses, path: '/courses' } : null) ||
+    (path.startsWith('/quiz/') ? { page: quiz, path: '/courses' } : null) ||
     (path.startsWith('/book/') ? { page: { render: learn.libraryPage }, path: '/library' } : null) ||
     (path.startsWith('/opening/') ? { page: { render: learn.openingsPage }, path: '/openings' } : null) ||
     { page: home, path: '/' };
