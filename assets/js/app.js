@@ -91,7 +91,7 @@ export function navigate(to) {
 }
 
 function applyTheme() {
-  const theme = store.get('settings.theme', 'dark');
+  const theme = store.get('settings.theme', 'light');
   document.documentElement.dataset.theme = theme;
   document.getElementById('themeBtn').innerHTML = theme === 'dark' ? icon('moon') : icon('sun');
 }
@@ -110,7 +110,7 @@ function updateXp() {
 }
 
 document.getElementById('themeBtn').addEventListener('click', () => {
-  const next = store.get('settings.theme', 'dark') === 'dark' ? 'light' : 'dark';
+  const next = store.get('settings.theme', 'light') === 'dark' ? 'light' : 'dark';
   store.set('settings.theme', next);
   applyTheme();
 });

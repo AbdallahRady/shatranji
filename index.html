@@ -1,18 +1,15 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>شطرنجي — تعلّم الشطرنج بالعربي</title>
   <meta name="description" content="منصة عربية لتعلّم الشطرنج: العب ضد بوتات بمستويات مختلفة، دروس تفاعلية، تمارين، تحليل مبارياتك، مكتبة كتب مشروحة بالعربي، ومدربون بيشرحوا كل خطوة." />
-  <meta name="theme-color" content="#14110f" />
+  <meta name="theme-color" content="#F5F6F2" />
   <meta property="og:title" content="شطرنجي — تعلّم الشطرنج بالعربي" />
   <meta property="og:description" content="بورد زي chess.com، بوتات تعليمية، تحليل مباريات، وكتب شطرنج مشروحة بالعربي." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237fa650'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23fff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@700;900&display=swap" rel="stylesheet" />
   <style>
 /* ===== شطرنجي — التصميم ===== */
 
@@ -770,14 +767,13 @@ a.sh-card:hover { border-color: var(--brand); transform: translateY(-2px); }
   --brand: #a8601a; --brand-2: #8a4d12; --brand-soft: rgba(168,96,26,.1);
   --wine: #7a2e3a; --shadow: none;
 }
-html, body { font-family: 'Tajawal','Cairo','Segoe UI',Tahoma,sans-serif; background: var(--bg); }
+html, body { background: var(--bg); }
 h1, h2, h3, .sh-logo, .sh-stat b { font-family: var(--f-display); font-weight: 900; }
 h1 { letter-spacing: -1px; line-height: 1.05; }
 h2 { font-size: 1.7rem; }
-* { border-radius: 0 !important; }
 .sq .dot, .sq .ring { border-radius: 50% !important; }
 .sh-ring, .sh-ring * { border-radius: 50% !important; }
-.sh-bar, .sh-bar span { border-radius: 0 !important; }
+
 
 .sh-topbar { background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--line); }
 .sh-logo { color: var(--brand); letter-spacing: .02em; font-size: 1.35rem; }
@@ -1310,6 +1306,116 @@ main h1:not(.tb-h1)::after,
 .sh-board { position: relative; }
 .sh-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }
 
+
+/* ================= إعادة التصميم v2 — مرحلة ١: توكنز + شِل + رئيسية ================= */
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-display: swap; src: url(assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+060C,U+061B,U+061F; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 500; font-display: swap; src: url(assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+060C,U+061B,U+061F; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 700; font-display: swap; src: url(assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F,U+060C,U+061B,U+061F; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-display: swap; src: url(assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 500; font-display: swap; src: url(assets/fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 700; font-display: swap; src: url(assets/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+:root, :root[data-theme='light'] {
+  --bg: #F5F6F2; --bg-2: #FFFFFF; --card: #FFFFFF; --card-2: #EEF0E9;
+  --line: #E3E7DF; --line-2: #CBD1C6;
+  --text: #262E25; --fg: #262E25; --muted: #5F685E;
+  --brand: #4F8A2E; --brand-2: #315B35; --brand-soft: rgba(129,182,76,.16);
+  --accent: #81B64C; --accent-ink: #1B2A14;
+  --wine: #315B35; --gold: #B7791F; --danger: #C0392B; --good: #3E8E41; --info: #2F6F9F;
+  --radius: 8px; --radius-sm: 6px; --shadow: none;
+  --sq-light: #EAECDD; --sq-dark: #7C9D68;
+  --f-display: 'IBM Plex Sans Arabic','Cairo','Tajawal',sans-serif;
+}
+:root[data-theme='dark'] {
+  --bg: #202521; --bg-2: #252B26; --card: #2B322D; --card-2: #333B35;
+  --line: #3A433C; --line-2: #4A554C;
+  --text: #E9EDE6; --fg: #E9EDE6; --muted: #A2ACA0;
+  --brand: #81B64C; --brand-2: #A3CF78; --brand-soft: rgba(129,182,76,.16);
+  --accent: #81B64C; --accent-ink: #14200C;
+  --wine: #315B35; --gold: #D9A441; --danger: #E0675C; --good: #6FBF73; --info: #6DAAD6;
+  --sq-light: #D9DCCB; --sq-dark: #6B8A5A;
+}
+html, body, button, input, select, textarea { font-family: 'IBM Plex Sans Arabic','Tajawal','Cairo',system-ui,sans-serif; }
+body { font-size: 16px; line-height: 1.7; }
+body::before { display: none !important; }
+h1, h2, h3, .sh-logo, .sh-stat b { font-family: var(--f-display); font-weight: 700; }
+h1 { letter-spacing: 0; line-height: 1.25; }
+h2 { font-size: 1.45rem; line-height: 1.35; }
+.sh-section-title h2::before { display: none; }
+
+/* زوايا: صغيرة وثابتة، الدوائر بس للنقط */
+.sh-card, .tb-c, .sh-btn, .sh-chip, .sh-icon-btn, .sh-player, .qz-b, .st-try, .tb-resume-card, .tb-due a, input, select, textarea, .drill-box, .sh-book-cover, .card-plate, .st-plate, .st-fig .dg { border-radius: var(--radius-sm); }
+.sh-card, .drill-box { border-radius: var(--radius); }
+.sh-board, .sh-board-wrap { border-radius: 4px !important; overflow: hidden; }
+.sh-board { box-shadow: 0 0 0 1px var(--line-2) !important; }
+.sh-bar, .sh-bar span { border-radius: 99px; }
+
+/* الشريط العلوي */
+.sh-topbar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
+.sh-topbar-inner { max-width: 1240px; margin: 0 auto; }
+.sh-logo { color: var(--text); font-size: 1.3rem; font-weight: 700; gap: .6rem; }
+.sh-logo small { display: none; }
+.sh-logo-mark { background: var(--accent) !important; border: 0 !important; border-radius: 8px; width: 36px; height: 36px; display: grid; place-items: center; }
+.sh-logo-mark svg { width: 26px; height: 26px; }
+.sh-nav a { color: var(--muted); font-weight: 500; font-size: .95rem; padding: .5rem .7rem; border-radius: var(--radius-sm); box-shadow: none; }
+.sh-nav a:hover { color: var(--text); background: var(--card-2); }
+.sh-nav a.active { color: var(--text); background: var(--card-2); box-shadow: inset 0 -2px 0 var(--accent); border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-weight: 700; }
+.sh-icon-btn { background: var(--card); border: 1px solid var(--line-2); color: var(--text); }
+.sh-icon-btn:hover { background: var(--card-2); border-color: var(--brand); color: var(--text); }
+
+/* أزرار */
+.sh-btn { background: var(--card); border: 1px solid var(--line-2); color: var(--text); font-weight: 500; transition: background .12s, border-color .12s, transform .06s; }
+.sh-btn:hover { background: var(--card-2); border-color: var(--brand); color: var(--text); }
+.sh-btn:active { transform: translateY(1px); }
+.sh-btn-primary, [data-theme='light'] .sh-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) !important; font-weight: 700; box-shadow: 0 2px 0 var(--brand-2) !important; }
+.sh-btn-primary:hover { background: #8FC25B; border-color: #8FC25B; color: var(--accent-ink) !important; }
+.sh-btn-primary:active { box-shadow: 0 0 0 var(--brand-2) !important; transform: translateY(2px); }
+.sh-btn:focus-visible, .sh-icon-btn:focus-visible, a:focus-visible, .sh-nav a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sh-chip { border-radius: 4px; letter-spacing: 0; }
+.sh-chip.brand { color: var(--brand-2); border-color: var(--brand); background: var(--brand-soft); }
+[data-theme='dark'] .sh-chip.brand { color: var(--brand-2); }
+.sh-card { background: var(--card); border: 1px solid var(--line); }
+a.sh-card:hover { border-color: var(--brand); background: var(--card); }
+.sh-footer { background: var(--card); color: var(--muted); }
+
+/* الرئيسية */
+.tb-home { max-width: 1240px; margin: 0 auto; grid-template-columns: minmax(0, 580px) minmax(320px, 1fr); gap: 2.2rem; padding: 1.6rem 0 2.4rem; }
+.tb-stage { background: var(--card); border: 1px solid var(--line); padding: .8rem; border-radius: var(--radius); }
+.tb-tag { background: var(--brand-2); color: #fff; font-family: inherit; font-weight: 500; font-size: .78rem; padding: .2rem .6rem; border-radius: 4px; margin-bottom: .6rem; }
+.tb-cap { text-align: start; font-size: .8rem; display: flex; flex-wrap: wrap; gap: .2rem .5rem; padding-top: .6rem; }
+.tb-h1 { font-size: 2.1rem; font-weight: 700; color: var(--text); }
+.tb-sub { font-size: 1.05rem; color: var(--muted); }
+.tb-next { border-block: 1px solid var(--line); }
+.tb-index a { border-bottom: 1px solid var(--line); padding: .7rem .2rem; }
+.tb-index a:hover { background: var(--card-2); }
+.tb-index a:hover b { color: var(--text); }
+.tb-resume-card, .tb-due a { background: var(--card); border: 1px solid var(--line); }
+.tb-due a { border-inline-start: 3px solid var(--accent); }
+.tb-stats b { color: var(--text); }
+.qz-b.right { background: rgba(129,182,76,.16); }
+@media (max-width: 900px) { .tb-home { padding: .8rem 0 1.6rem; } }
+@media (max-width: 760px) {
+  .sh-topbar-inner { padding: .4rem .6rem; }
+  .sh-nav { border-top: 1px solid var(--line); }
+  .sh-nav a { font-size: .88rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sh-main > * { animation: shfade .18s ease-out; }
+  @keyframes shfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+.sh-topbar { border-top: 0; }
+.cr-card::before, .cr-unit::before, .sh-book::before, .sh-lesson::before { display: none; }
+main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
+.tb-stage .sh-board { box-shadow: 0 0 0 1px var(--line-2) !important; }
+@media (max-width: 900px) { .tb-home { grid-template-columns: minmax(0,1fr); gap: 1.2rem; } }
+.sh-bar { height: 6px; border: 0; background: var(--line); border-radius: 99px; }
+.sh-bar span { background: var(--accent); border-radius: 99px; }
+.tb-daily { border: 1px solid var(--line); border-inline-start: 3px solid var(--gold); border-radius: var(--radius-sm); }
+.tb-daily-txt small { color: var(--gold); }
+.tb-home { border: 0 !important; background: none !important; }
+.sh-nav { scrollbar-width: none; } .sh-nav::-webkit-scrollbar { display: none; }
+.tb-home::before { display: none !important; } .tb-home { padding: 1.6rem 0 2.4rem !important; } .tb-stage { padding: .8rem !important; background: var(--card) !important; border: 1px solid var(--line) !important; } .tb-stage .tb-tag { inset: auto; }
+
 </style>
 </head>
 <body>
@@ -1363,7 +1469,7 @@ function writeRaw(data) {
 }
 
 const defaults = {
-  settings: { theme: 'dark', sound: true, coords: true, boardTheme: 'green', animate: true },
+  settings: { theme: 'light', sound: true, coords: true, boardTheme: 'green', animate: true },
   lessons: {},      // id → true
   puzzles: {},      // id → true
   books: {},        // bookId → { chapterId: true }
@@ -18680,7 +18786,7 @@ function navigate(to) {
 }
 
 function applyTheme() {
-  const theme = store.get('settings.theme', 'dark');
+  const theme = store.get('settings.theme', 'light');
   document.documentElement.dataset.theme = theme;
   document.getElementById('themeBtn').innerHTML = theme === 'dark' ? icon('moon') : icon('sun');
 }
@@ -18699,7 +18805,7 @@ function updateXp() {
 }
 
 document.getElementById('themeBtn').addEventListener('click', () => {
-  const next = store.get('settings.theme', 'dark') === 'dark' ? 'light' : 'dark';
+  const next = store.get('settings.theme', 'light') === 'dark' ? 'light' : 'dark';
   store.set('settings.theme', next);
   applyTheme();
 });

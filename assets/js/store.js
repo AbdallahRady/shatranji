@@ -17,7 +17,7 @@ function writeRaw(data) {
 }
 
 const defaults = {
-  settings: { theme: 'dark', sound: true, coords: true, boardTheme: 'green', animate: true },
+  settings: { theme: 'light', sound: true, coords: true, boardTheme: 'green', animate: true },
   lessons: {},      // id → true
   puzzles: {},      // id → true
   books: {},        // bookId → { chapterId: true }
