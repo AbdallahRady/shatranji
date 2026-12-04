@@ -733,6 +733,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'mistakes-path',
+    title: 'الأخطاء الشائعة',
+    level: 'مبتدئ',
+    tag: 'بطّل الحركات اللي بتخسّرك',
+    blurb: 'تلات أخطاء بتتكرر في كل مباراة مبتدئين: الوزير بدري، تحريك نفس القطعة مرتين، وملك سايب في النص. المسار ده بيشيلهم من لعبتك.',
+    minutes: 26,
+    units: [
+      {
+        title: 'دفتر الأخطاء الشائعة',
+        note: 'الوزير، التكرار، والتحصين.',
+        items: [
+          { t: 'book', id: 'mistakes' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'قواعد وتكتيك بسيط.',
+        items: [
+          { t: 'puzzle', id: 'p2' },
+          { t: 'puzzle', id: 'p7' },
+          { t: 'puzzle', id: 'p20' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز القواعد والافتتاحيات.',
+        items: [
+          { t: 'quiz', id: 'q1' },
+          { t: 'quiz', id: 'q5' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
