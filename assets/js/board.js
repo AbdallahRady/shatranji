@@ -19,6 +19,9 @@ export class Board {
     this.showCoords = opts.showCoords !== false;
     this.onMove = opts.onMove || (() => {});
     this.guard = opts.guard || null;
+    this.premoveOn = !!opts.premove;
+    this.premove = null;
+    this._preSel = false;
     this.onIllegal = opts.onIllegal || (() => {});
     this.selected = null;
     this.moves = [];
@@ -153,6 +156,7 @@ export class Board {
     this.paintBadges();
     this.syncPieces(animate && this.animate && animScale() > 0);
     this.renderArrows();
+    this.checkPremove();
   }
 
   /* تمييز المربعات: بس className، من غير إعادة بناء */
@@ -170,6 +174,7 @@ export class Board {
       if (lm && (sq === lm.from || sq === lm.to)) cls += ' last';
       if (hm && (sq === hm.from || sq === hm.to)) cls += ' hint';
       if (this.selected === sq) cls += ' sel';
+      if (this.premove && (sq === this.premove.from || sq === this.premove.to)) cls += ' pre';
       if (sq === checkSq) cls += ' check';
       for (let k = 0; k < sel.length; k++) {
         if (sel[k].to === sq) { cls += sel[k].captured || sel[k].flag === 'ep' ? ' cap' : ' dest'; break; }
@@ -318,7 +323,8 @@ export class Board {
     const svg = this.arrowLayer;
     if (!svg) return;
     svg.innerHTML = '';
-    const list = this.arrows || [];
+    const list = (this.arrows || []).slice();
+    if (this.premove) list.push({ from: this.premove.from, to: this.premove.to, color: '#3b82c4' });
     if (!list.length) return;
     const box = this.root.getBoundingClientRect();
     if (!box.width) return;
@@ -398,9 +404,12 @@ export class Board {
   }
 
   onDown(e) {
+    if (e.pointerType === 'mouse' && e.button === 2 && this.premove) { this.clearPremove(); return; }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (this.drag) return;
-    if (!this.canPlay()) return;
+    const pre = !this.canPlay() && this.canPremove();
+    if (!pre && !this.canPlay()) return;
+    this._preSel = pre;
     const rect = this.root.getBoundingClientRect();
     const sq = this.sqFromPoint(e.clientX, e.clientY, rect);
     if (sq === null) return;
@@ -411,18 +420,20 @@ export class Board {
     // إتمام حركة بالضغط بعد اختيار قطعة
     if (this.selected !== null) {
       const target = this.moves.filter((m) => m.to === sq);
-      if (target.length) { this.tryPlay(target); return; }
+      if (target.length) { if (pre) this.setPremove(target[0]); else this.tryPlay(target); return; }
     }
+    if (pre && this.premove) this.clearPremove();
 
-    if (piece && colorOf(piece) === g.turn) {
+    const mine = pre ? this.myTurnColor() : g.turn;
+    if (piece && colorOf(piece) === mine) {
       const wasSel = this.selected === sq;
       if (!wasSel) {
         this.selected = sq;
-        this.moves = g.legalMoves().filter((m) => m.from === sq);
+        this.moves = pre ? this.pseudoMoves(sq) : g.legalMoves().filter((m) => m.from === sq);
         this.paintCells();
       }
       const o = this.pieces.get(sq);
-      this.drag = { sq, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, wasSel, rect, el: o ? o.el : null, raf: 0, over: null, touch: e.pointerType !== 'mouse' };
+      this.drag = { sq, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, wasSel, pre, rect, el: o ? o.el : null, raf: 0, over: null, touch: e.pointerType !== 'mouse' };
       try { this.root.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       return;
     }
@@ -473,13 +484,69 @@ export class Board {
     }
     const sq = this.sqFromPoint(e.clientX, e.clientY, d.rect);
     const target = sq === null ? [] : this.moves.filter((m) => m.to === sq);
-    if (target.length && this.canPlayNow()) {
+    if (target.length && d.pre && this.canPremove()) {
+      this.snapBack(d);
+      this.setPremove(target[0]);
+      return;
+    }
+    if (target.length && !d.pre && this.canPlayNow()) {
       if (d.el) { d.el.classList.remove('drag'); d.el.style.transition = ''; }
       this.tryPlay(target);
       return;
     }
     this.snapBack(d);
     if (sq !== null && sq !== from) { this.clearSelection(); this.onIllegal(from, sq); }
+  }
+
+  /* ---------- النقلة المسبقة ---------- */
+
+  myTurnColor() { return this.playerColor === 'w' ? WHITE : BLACK; }
+
+  canPremove() {
+    if (!this.premoveOn || !this.interactive || this._modal) return false;
+    if (this.playerColor === 'both') return false;
+    if (this.game.turn === this.myTurnColor()) return false;
+    return !this.game.status().over;
+  }
+
+  /* حركات القطعة كأن الدور علينا (من غير الـ en passant) */
+  pseudoMoves(sq) {
+    const g = this.game;
+    const orig = g.turn;
+    let list = [];
+    try { g.turn = this.myTurnColor(); list = g.legalMoves().filter((m) => m.from === sq && m.flag !== 'ep'); } catch (err) { list = []; } finally { g.turn = orig; }
+    return list;
+  }
+
+  setPremove(m) {
+    this.premove = { from: m.from, to: m.to };
+    this.selected = null; this.moves = [];
+    this.paintCells(); this.renderArrows();
+  }
+
+  clearPremove() {
+    if (!this.premove && this.selected === null) return;
+    this.premove = null; this.selected = null; this.moves = [];
+    this.paintCells(); this.renderArrows();
+  }
+
+  /* لما الدور يرجع علينا: لو النقلة المسبقة لسه قانونية بتتلعب، وإلا بتتشال */
+  checkPremove() {
+    const p = this.premove;
+    if (!p) return;
+    const g = this.game;
+    if (this.playerColor === 'both' || g.status().over) { this.premove = null; this.paintCells(); this.renderArrows(); return; }
+    if (g.turn !== this.myTurnColor()) return;
+    this.premove = null;
+    this.paintCells(); this.renderArrows();
+    const cands = g.legalMoves().filter((m) => m.from === p.from && m.to === p.to);
+    if (!cands.length) return;
+    const pick = cands.find((m) => m.promo === QUEEN) || cands[0];
+    const fen = g.fen();
+    setTimeout(() => {
+      if (this.game.fen() !== fen || this._modal || !this.interactive) return;
+      this.play(pick);
+    }, 140 * Math.max(0.3, animScale()));
   }
 
   canPlayNow() { return this.interactive && !this._modal; }

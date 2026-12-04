@@ -146,6 +146,7 @@ export function render(root, ctx) {
     game: state.game,
     orientation: state.playerColor,
     playerColor: state.playerColor,
+    premove: true,
     onMove: (move) => handleMove(move),
     guard: (move, commit) => teacherGuard(move, commit),
   });

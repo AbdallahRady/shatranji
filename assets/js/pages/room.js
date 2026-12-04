@@ -176,6 +176,7 @@ function room(root, ctx, id) {
     game: st.game,
     orientation: myColor,
     playerColor: myColor,
+    premove: true,
     onMove: (move) => localMove(move),
   });
 
