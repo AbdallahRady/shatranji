@@ -665,6 +665,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'tempo-path',
+    title: 'الأوقات',
+    level: 'متوسط',
+    tag: 'النقلة الزيادة بتفرق',
+    blurb: 'اللي بيكسب نقلة زيادة بيوصل للهجوم الأول. المسار ده بيوريك التطوير بتهديد، الكش اللي بيكسب وقت، والتثبيت اللي بيوقف قطعة الخصم.',
+    minutes: 28,
+    units: [
+      {
+        title: 'دفتر الأوقات',
+        note: 'التطوير بتهديد، الكش، والتثبيت.',
+        items: [
+          { t: 'book', id: 'tempo' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'تكتيك وتهديدات.',
+        items: [
+          { t: 'puzzle', id: 'p4' },
+          { t: 'puzzle', id: 'p15' },
+          { t: 'puzzle', id: 'p22' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التكتيك والافتتاحيات.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q5' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
