@@ -5,7 +5,7 @@ import { setStats, roundInfo, fmtTime } from '../training.js';
 import { PUZZLES } from '../../../data/puzzles.js';
 import { store } from '../store.js';
 import { toast, arabicNumber } from '../ui.js';
-import { dailyPuzzle, dailyIndex, markDailySolved, isDailySolvedToday, dailyState, ar } from '../daily.js';
+import { dailyPuzzle, dailyIndex, markDailySolved, isDailySolvedToday, dailyState, ar, weeklyPuzzle, weeklyIndex, markWeeklySolved, isWeeklySolved, weekKey } from '../daily.js';
 import { icon } from '../icons.js';
 
 const wrongMap = () => store.get('pzWrong', {}) || {};
@@ -45,6 +45,18 @@ export function render(root, ctx) {
             <div class="sh-row" style="gap:.35rem">
               <span class="sh-chip" id="dailyStreak">سلسلة ${ar(dailyState().streak || 0)} يوم</span>
               <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة'}</button>
+            </div>
+          </div>
+        </div>
+        <div class="sh-card sh-daily" style="padding:.7rem .8rem;margin-bottom:.8rem">
+          <div class="sh-between" style="gap:.6rem;flex-wrap:wrap">
+            <div>
+              <b class="sh-small">تمرين الأسبوع</b>
+              <div class="sh-small sh-muted" id="weekLine"></div>
+            </div>
+            <div class="sh-row" style="gap:.35rem">
+              <span class="sh-chip" id="weekTag"></span>
+              <button class="sh-btn sh-btn-sm sh-btn-ghost" id="weekBtn">${isWeeklySolved() ? 'حلّيته — راجعه' : 'افتح تمرين الأسبوع'}</button>
             </div>
           </div>
         </div>
@@ -138,6 +150,10 @@ export function render(root, ctx) {
           markDailySolved();
           paintDaily();
         }
+        if (p.id === weeklyPuzzle().id) {
+          markWeeklySolved();
+          paintWeek();
+        }
         if (store.markDone('puzzles', p.id)) {
           window.dispatchEvent(new Event('sh:xp'));
           toast('+10 نقاط', 'good', 1500);
@@ -159,6 +175,16 @@ export function render(root, ctx) {
     if (st) st.textContent = `سلسلة ${ar(dailyState().streak || 0)} يوم`;
     const btn = root.querySelector('#dailyBtn');
     if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة';
+  }
+
+  function paintWeek() {
+    const w = weeklyPuzzle();
+    const line = root.querySelector('#weekLine');
+    if (line) line.textContent = `${w.title} · ${w.theme}${isWeeklySolved() ? ' · خلصته الأسبوع ده' : ''}`;
+    const tag = root.querySelector('#weekTag');
+    if (tag) tag.textContent = `أسبوع ${weekKey().split('-W')[1]}`;
+    const btn = root.querySelector('#weekBtn');
+    if (btn) btn.textContent = isWeeklySolved() ? 'حلّيته — راجعه' : 'افتح تمرين الأسبوع';
   }
 
   function go(i) {
@@ -264,10 +290,12 @@ export function render(root, ctx) {
   });
 
   root.querySelector('#dailyBtn').addEventListener('click', () => go(dailyIndex()));
+  root.querySelector('#weekBtn').addEventListener('click', () => go(weeklyIndex()));
   const wantP = ctx && ctx.params && ctx.params.get('p');
   const wantIdx = wantP ? PUZZLES.findIndex((x) => x.id === wantP) : -1;
   go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
   paintDaily();
+  paintWeek();
   paintFilter();
   return null;
 }

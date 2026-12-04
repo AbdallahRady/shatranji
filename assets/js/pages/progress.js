@@ -53,6 +53,7 @@ const ACHIEVEMENTS = [
   { id: 'notes_five', title: 'دفتر ملاحظات', desc: 'اكتب 5 ملاحظات على دروسك', icon: 'book', goal: 5, now: notesCount },
   { id: 'daily_three', title: 'روتين يومي', desc: 'حل تمرين النهاردة 3 أيام ورا بعض', icon: 'clock', goal: 3, now: dailyStreak },
   { id: 'daily_week', title: 'أسبوع كامل', desc: 'حل تمرين النهاردة 7 أيام ورا بعض', icon: 'clock', goal: 7, now: dailyStreak },
+  { id: 'weekly_first', title: 'تمرين الأسبوع', desc: 'حل تمرين الأسبوع', icon: 'flag', goal: 1, now: (d) => ((d.weekly || {}).total || 0) },
   { id: 'xp100', title: '100 نقطة', desc: 'اجمع 100 نقطة', icon: 'flame', goal: 100, now: (d) => d.xp || 0 },
   { id: 'xp500', title: '500 نقطة', desc: 'اجمع 500 نقطة', icon: 'star', goal: 500, now: (d) => d.xp || 0 },
   { id: 'xp1500', title: '1500 نقطة', desc: 'اجمع 1500 نقطة', icon: 'medal', goal: 1500, now: (d) => d.xp || 0 },
