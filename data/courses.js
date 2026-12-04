@@ -393,6 +393,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'trade-path',
+    title: 'التبادل',
+    level: 'متوسط',
+    tag: 'لو بتبادل من غير ما تفكر',
+    blurb: 'التبادل قرار مش نقلة. المسار ده بيعلمك تبادل امتى، إزاي تعدّ المهاجمين والمدافعين، وإمتى تشيل القطعة اللي بتضايقك.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر التبادل',
+        note: 'كسبان؟ بادل. خسران؟ امسك.',
+        items: [
+          { t: 'book', id: 'trade' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'تمارين أكل وحساب.',
+        items: [
+          { t: 'puzzle', id: 'p3' },
+          { t: 'puzzle', id: 'p9' },
+          { t: 'puzzle', id: 'p13' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التبادل والقواعد.',
+        items: [
+          { t: 'quiz', id: 'q4' },
+          { t: 'quiz', id: 'q6' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
