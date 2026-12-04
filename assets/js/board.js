@@ -633,7 +633,7 @@ export class Board {
     overlay.innerHTML = `<div class="sh-promo-box">
       <p>اختار القطعة اللي هتترقّى ليها</p>
       <div class="sh-promo-row">
-        ${[QUEEN, ROOK, BISHOP, KNIGHT].map((t) => `<button data-type="${t}" type="button" aria-label="${{ 5: 'وزير', 4: 'قلعة', 3: 'فيل', 2: 'حصان' }[t]}">${pieceSVG(t, color)}</button>`).join('')}
+        ${[QUEEN, ROOK, BISHOP, KNIGHT].map((t) => `<button data-type="${t}" type="button" aria-label="${{ 5: 'وزير', 4: 'رخ', 3: 'فيل', 2: 'حصان' }[t]}">${pieceSVG(t, color)}</button>`).join('')}
       </div>
     </div>`;
     document.body.appendChild(overlay);
