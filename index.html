@@ -3573,6 +3573,601 @@ function arabicNumber(n) { return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥�
 return { el, toast, modal, bar, ring, arabicNumber };
 })();
 
+__m["coach.js"] = (function(){
+/* المدرب الذكي: يشرح الحركة والوضع بالعربي اعتمادًا على خصائص حقيقية في الرقعة */
+const { WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, colorOf, typeOf, fileOf, rankOf, sqName } = __m["engine.js"];
+
+const NAMES = { 1: 'بيدق', 2: 'حصان', 3: 'فيل', 4: 'رخ', 5: 'وزير', 6: 'ملك' };
+const CENTER = new Set(['d4', 'e4', 'd5', 'e5']);
+const EXTENDED = new Set(['c3', 'c4', 'c5', 'c6', 'd3', 'd6', 'e3', 'e6', 'f3', 'f4', 'f5', 'f6']);
+
+function pieceName(p) { return NAMES[typeOf(p)] || 'قطعة'; }
+function sideName(color) { return color === WHITE ? 'الأبيض' : 'الأسود'; }
+
+function attackedBy(game, sq, color) { return game.isAttacked(sq, color); }
+
+function hangingPieces(game, color) {
+  const out = [];
+  for (let sq = 0; sq < 120; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (!p || colorOf(p) !== color) continue;
+    if (typeOf(p) === KING) continue;
+    if (attackedBy(game, sq, color ^ 1)) out.push({ sq, piece: p });
+  }
+  return out;
+}
+
+/* وصف حركة واحدة */
+function describeMove(before, move) {
+  const parts = [];
+  const t = typeOf(move.piece);
+  const color = colorOf(move.piece);
+  const dest = sqName(move.to);
+
+  if (move.flag === 'castleK') parts.push('تبييت قصير: الملك في أمان والرخ بيشارك في اللعب.');
+  else if (move.flag === 'castleQ') parts.push('تبييت طويل: الملك اتحمى والرخ جه في عمود نشط.');
+  else if (move.flag === 'promo') parts.push(`ترقية بيدق إلى ${pieceName(move.promo)}.`);
+  else if (move.flag === 'ep') parts.push('أكل بالتجاوز (en passant).');
+
+  if (move.captured && move.flag !== 'ep') {
+    parts.push(`أكل ${pieceName(move.captured)} على ${dest}.`);
+  } else if (!move.captured && move.flag !== 'promo') {
+    parts.push(`تحريك ${pieceName(t)} إلى ${dest}.`);
+  }
+
+  if (CENTER.has(dest) && t !== KING) parts.push('ده بيكسب مساحة في وسط الرقعة.');
+  else if (EXTENDED.has(dest) && t === PAWN) parts.push('بيحضر بيدق للمركز ويفتح طريق لقطعك.');
+
+  const backRank = color === WHITE ? 0 : 7;
+  if ((t === KNIGHT || t === BISHOP) && rankOf(move.from) === backRank) {
+    parts.push('تطوير قطعة من مكانها الأساسي.');
+  }
+
+  // هل الحركة بتهدد حاجة؟
+  const after = before.clone();
+  after.makeMove(move);
+  const threats = [];
+  for (let sq = 0; sq < 120; sq++) {
+    if (sq & 0x88) continue;
+    const p = after.board[sq];
+    if (!p || colorOf(p) === color || typeOf(p) === KING) continue;
+    if (after.isAttacked(sq, color)) threats.push(pieceName(p));
+  }
+  if (after.inCheck()) parts.push('كش على الملك.');
+  else if (threats.length) parts.push(`بتهدد ${[...new Set(threats)].join(' و')}.`);
+
+  const loose = hangingPieces(after, color);
+  if (loose.length) parts.push(`خد بالك: ${pieceName(loose[0].piece)} عندك على ${sqName(loose[0].sq)} مكشوف.`);
+
+  return parts.join(' ');
+}
+
+/* ملخص الوضع الحالي */
+function summarize(game, evalCp = 0) {
+  const lines = [];
+  const pawns = { [WHITE]: 0, [BLACK]: 0 };
+  let material = { [WHITE]: 0, [BLACK]: 0 };
+  const values = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0 };
+  for (let sq = 0; sq < 120; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (!p) continue;
+    material[colorOf(p)] += values[typeOf(p)];
+  }
+  const diff = material[WHITE] - material[BLACK];
+  if (Math.abs(diff) < 1) lines.push('المادة متكافئة بين الطرفين.');
+  else lines.push(`${sideName(diff > 0 ? WHITE : BLACK)} متقدم بـ ${Math.abs(diff)} نقطة مادة.`);
+
+  const check = game.inCheck();
+  if (check) lines.push(`الملك ${sideName(game.turn)} في كش دلوقتي، ولازم تتعامل معاه.`);
+
+  if (Math.abs(evalCp) < 50) lines.push('التقييم متوازن، واللي بيلعب أدق بياخد الأفضلية.');
+  else lines.push(`المحرك شايف إن ${sideName(evalCp > 0 ? WHITE : BLACK)} أحسن بفرق ${(Math.abs(evalCp) / 100).toFixed(1)} بيدق.`);
+
+  const loose = hangingPieces(game, game.turn);
+  if (loose.length) lines.push(`فيه ${loose.length} قطعة من قطعك مهددة، بص عليها قبل أي حركة.`);
+
+  return lines;
+}
+
+/* نصيحة تكتيكية حسب المرحلة */
+function planFor(game) {
+  const moveNo = game.fullmove;
+  const ideas = [];
+  if (moveNo <= 10) {
+    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول 10 نقلات.');
+    ideas.push('حاول تسيطر على d4 و e4 (أو d5 و e5 لو بتلعب بالأسود).');
+    ideas.push('متحركش نفس القطعة مرتين في الافتتاحية من غير سبب.');
+  } else if (moveNo <= 30) {
+    ideas.push('دوّر على أكل مجاني أو كش يكسب قطعة قبل أي خطة كبيرة.');
+    ideas.push('حسّن أسوأ قطعة عندك: هي غالبًا اللي بتخسر المباراة.');
+    ideas.push('افتح عمود للرخ وحطه فيه.');
+  } else {
+    ideas.push('في نهاية المباراة الملك بيبقى قطعة قتالية، قدّمه.');
+    ideas.push('البيدق الحر أقوى من قطعة واقفة. عدّي بيدق.');
+    ideas.push('لو مادة متقدمة، بدّل القطع وقلّل التعقيد.');
+  }
+  return ideas;
+}
+
+/* تصنيف خسارة التقييم */
+function classify(lossCp) {
+  const l = Math.abs(lossCp);
+  if (l < 20) return { key: 'best', label: 'ممتاز', color: 'good', icon: '★' };
+  if (l < 60) return { key: 'good', label: 'جيد', color: 'ok', icon: '✓' };
+  if (l < 140) return { key: 'inaccuracy', label: 'غير دقيق', color: 'warn', icon: '?!' };
+  if (l < 350) return { key: 'mistake', label: 'خطأ', color: 'bad', icon: '?' };
+  return { key: 'blunder', label: 'خطأ فادح', color: 'blunder', icon: '??' };
+}
+
+/* ترميز عربي مبسط للنقلات */
+const AR_LETTER = { 1: '', 2: 'ح', 3: 'ف', 4: 'ر', 5: 'وز', 6: 'م' };
+function arabicSan(san, pieceType) {
+  if (san.startsWith('O-O-O')) return 'تبييت طويل';
+  if (san.startsWith('O-O')) return 'تبييت قصير';
+  let out = san;
+  out = out.replace(/^N/, 'ح').replace(/^B/, 'ف').replace(/^R/, 'ر').replace(/^Q/, 'وز').replace(/^K/, 'م');
+  out = out.replace(/x/g, '×').replace(/=Q/, '=وز').replace(/=R/, '=ر').replace(/=B/, '=ف').replace(/=N/, '=ح');
+  return out;
+}
+
+return { pieceName, sideName, describeMove, summarize, planFor, classify, arabicSan };
+})();
+
+__m["analysis.js"] = (function(){
+/* تحليل المباريات: قراءة PGN، تقييم كل نقلة، حساب الدقة، واستخراج الأخطاء */
+const { Chess, WHITE, BLACK, typeOf } = __m["engine.js"];
+const { searchBestMove, evaluate } = __m["engine.js"];
+const { classify, describeMove, arabicSan } = __m["coach.js"];
+
+/* تحويل نص PGN إلى نقلات */
+function parsePgn(text) {
+  const clean = text
+    .replace(/\{[^}]*\}/g, ' ')
+    .replace(/;[^\n]*/g, ' ')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\$\d+/g, ' ')
+    .replace(/\r/g, ' ');
+  const headers = {};
+  clean.replace(/\[(\w+)\s+"([^"]*)"\]/g, (m, k, v) => { headers[k] = v; return ''; });
+  const body = clean.replace(/\[[^\]]*\]/g, ' ');
+  const tokens = body.split(/\s+/).filter(Boolean);
+  let game;
+  try { game = headers.FEN && headers.SetUp !== '0' ? new Chess(headers.FEN) : new Chess(); } catch (e) { game = new Chess(); }
+  const moves = [];
+  for (const raw of tokens) {
+    if (/^\d+\.+$/.test(raw)) continue;
+    if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(raw)) { headers.Result = raw; continue; }
+    const token = raw.replace(/^\d+\.+/, '');
+    if (!token) continue;
+    const move = game.sanToMove(token);
+    if (!move) continue;
+    const san = game.moveToSan(move);
+    const before = game.clone();
+    game.makeMove(move);
+    moves.push({ san, move, before, fenBefore: before.fen(), pieceType: typeOf(move.piece) });
+  }
+  return { headers, moves, finalFen: game.fen() };
+}
+
+/* تقييم سريع لموضع (من وجهة نظر الأبيض) */
+function quickEval(game, depth = 2) {
+  const r = searchBestMove(game, { depth });
+  if (!r.move) return game.inCheck() ? (game.turn === WHITE ? -100000 : 100000) : 0;
+  const sign = game.turn === WHITE ? 1 : -1;
+  return Math.round(r.score * sign);
+}
+
+/**
+ * تحليل كامل للمباراة.
+ * @returns {{moves:Array, accuracy:{white:number,black:number}, summary:object}}
+ */
+function analyzeGame(moves, depth = 2, onProgress) {
+  const rows = [];
+  let prevEval = 0;
+  let whiteLoss = 0, blackLoss = 0, whiteMoves = 0, blackMoves = 0;
+
+  for (let i = 0; i < moves.length; i++) {
+    const item = moves[i];
+    const game = new Chess(item.fenBefore);
+    const mover = game.turn;
+
+    const best = searchBestMove(game, { depth });
+    const bestScoreWhite = Math.round(best.score * (mover === WHITE ? 1 : -1));
+    const played = game.clone();
+    played.makeMove(item.move);
+    const afterEval = quickEval(played, Math.max(1, depth - 1));
+
+    // الخسارة من وجهة نظر اللاعب اللي حرّك
+    const beforeForMover = bestScoreWhite * (mover === WHITE ? 1 : -1);
+    const afterForMover = afterEval * (mover === WHITE ? 1 : -1);
+    const loss = Math.max(0, beforeForMover - afterForMover);
+    const cls = classify(loss);
+
+    const bestSan = best.move ? game.moveToSan(best.move) : null;
+    if (mover === WHITE) { whiteLoss += loss; whiteMoves++; } else { blackLoss += loss; blackMoves++; }
+
+    rows.push({
+      index: i,
+      number: Math.floor(i / 2) + 1,
+      color: mover === WHITE ? 'w' : 'b',
+      san: item.san,
+      arSan: arabicSan(item.san, item.pieceType),
+      eval: afterEval,
+      evalBefore: bestScoreWhite,
+      loss,
+      cls,
+      bestSan,
+      bestArSan: bestSan ? arabicSan(bestSan, typeOf(best.move.piece)) : null,
+      explain: describeMove(game, item.move),
+      fen: played.fen(),
+    });
+    if (onProgress) onProgress(i + 1, moves.length);
+  }
+
+  const acc = (loss, n) => (n === 0 ? 100 : Math.max(0, Math.min(100, 100 - loss / (n * 2.2))));
+  const blunders = rows.filter((r) => r.cls.key === 'blunder').length;
+  const mistakes = rows.filter((r) => r.cls.key === 'mistake').length;
+  const inaccuracies = rows.filter((r) => r.cls.key === 'inaccuracy').length;
+
+  return {
+    rows,
+    accuracy: { white: Math.round(acc(whiteLoss, whiteMoves)), black: Math.round(acc(blackLoss, blackMoves)) },
+    summary: { blunders, mistakes, inaccuracies, count: rows.length },
+  };
+}
+
+/* اختصار وصف النقلة للقوائم */
+function shortExplain(row) {
+  if (row.cls.key === 'blunder' || row.cls.key === 'mistake') {
+    return row.bestArSan ? `كان أفضل: ${row.bestArSan}` : row.explain;
+  }
+  return row.explain;
+}
+
+return { parsePgn, quickEval, analyzeGame, shortExplain };
+})();
+
+__m["sf.js"] = (function(){
+/* محرك Stockfish جوه المتصفح: تحليل حقيقي من غير سيرفر ولا مفتاح */
+
+let worker = null;
+let booting = null;
+let chain = Promise.resolve();
+let current = null;
+let seq = 0;
+
+function baseUrl() {
+  const href = location.href.split('#')[0].split('?')[0];
+  return href.replace(/[^/]*$/, '');
+}
+
+function boot() {
+  if (booting) return booting;
+  booting = new Promise((resolve, reject) => {
+    let w;
+    try {
+      w = new Worker(baseUrl() + 'assets/engine/stockfish-nnue-16-single.js');
+    } catch (e) {
+      reject(e);
+      return;
+    }
+    let settled = false;
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    };
+    const timer = setTimeout(() => fail(new Error('المحرك اتأخر في التحميل')), 25000);
+    w.onerror = () => fail(new Error('المحرك مش راضي يشتغل في المتصفح ده'));
+    w.onmessage = (ev) => {
+      const line = typeof ev.data === 'string' ? ev.data : (ev.data && ev.data.data) || '';
+      if (!line) return;
+      if (line === 'uciok') {
+        w.postMessage('setoption name Hash value 32');
+        w.postMessage('setoption name Threads value 1');
+        w.postMessage('ucinewgame');
+        w.postMessage('isready');
+        return;
+      }
+      if (line === 'readyok' && !settled) {
+        settled = true;
+        clearTimeout(timer);
+        worker = w;
+        resolve(true);
+        return;
+      }
+      if (line.startsWith('info') && current) {
+        if (/ (lowerbound|upperbound)/.test(line)) return;
+        const cp = line.match(/score cp (-?\d+)/);
+        const mate = line.match(/score mate (-?\d+)/);
+        const d = line.match(/ depth (\d+)/);
+        const pv = line.match(/ pv (.+)$/);
+        const mp = line.match(/ multipv (\d+)/);
+        if ((cp || mate) && mp && current.multi) {
+          current.multi[Number(mp[1])] = { score: mate ? { mate: Number(mate[1]) } : { cp: Number(cp[1]) }, pv: pv ? pv[1].trim().split(/\s+/) : [], depth: d ? Number(d[1]) : 0 };
+          if (Number(mp[1]) !== 1) return;
+        }
+        if (cp || mate) {
+          current.score = mate ? { mate: Number(mate[1]) } : { cp: Number(cp[1]) };
+          current.depth = d ? Number(d[1]) : current.depth;
+          current.pv = pv ? pv[1].trim().split(/\s+/) : [];
+        }
+        return;
+      }
+      if (line.startsWith('bestmove') && current) {
+        const mv = line.split(/\s+/)[1];
+        const job = current;
+        current = null;
+        job.resolve({
+          best: mv && mv !== '(none)' ? mv : null,
+          score: job.score || { cp: 0 },
+          pv: job.pv || [],
+          depth: job.depth || 0,
+          multi: job.multi ? Object.keys(job.multi).sort((a, b) => a - b).map((k) => job.multi[k]) : null,
+        });
+      }
+    };
+    w.postMessage('uci');
+  });
+  return booting;
+}
+
+function engineReady() {
+  return boot().catch((e) => { booting = null; throw e; });
+}
+
+function run(fen, depth, movetime, multi) {
+  return new Promise((resolve, reject) => {
+    if (!worker) { reject(new Error('المحرك مش جاهز')); return; }
+    const id = ++seq;
+    current = { id, resolve, score: null, depth: 0, pv: [], multi: multi ? {} : null };
+    worker.postMessage('position fen ' + fen);
+    worker.postMessage(movetime ? `go depth ${depth} movetime ${movetime}` : 'go depth ' + depth);
+  });
+}
+
+/* تحليل موضع واحد. score بترجع من وجهة نظر اللي عليه الدور. */
+function analyse(fen, opts = {}) {
+  const depth = opts.depth || 12;
+  const p = chain.then(() => engineReady()).then(() => run(fen, depth));
+  chain = p.catch(() => {});
+  return p;
+}
+
+function stopEngine() {
+  try { if (worker) worker.terminate(); } catch (e) { /* تجاهل */ }
+  worker = null;
+  booting = null;
+  current = null;
+}
+
+/* تحويل نتيجة المحرك لرقم سنتيبون من وجهة نظر الأبيض */
+function toWhiteCp(score, turnWhite) {
+  if (!score) return 0;
+  const sign = turnWhite ? 1 : -1;
+  if (score.mate != null) {
+    const v = score.mate > 0 ? 10000 - Math.abs(score.mate) * 10 : -10000 + Math.abs(score.mate) * 10;
+    return v * sign;
+  }
+  return (score.cp || 0) * sign;
+}
+
+
+/* نقلة بوت بقوة محددة. المستويات الضعيفة بـ Skill Level، ومن ١٣٢٠ فوق بـ UCI_Elo.
+   cfg: { skill?: 0..20, elo?: 1320..3190, depth, movetime }. بيرجّع الإعدادات للوضع الكامل بعد النقلة. */
+function botMove(fen, cfg) {
+  const p = chain.then(() => engineReady()).then(async () => {
+    const send = (o, v) => worker.postMessage(`setoption name ${o} value ${v}`);
+    if (cfg.elo) { send('UCI_LimitStrength', 'true'); send('UCI_Elo', cfg.elo); send('Skill Level', 20); }
+    else { send('UCI_LimitStrength', 'false'); send('Skill Level', cfg.skill == null ? 20 : cfg.skill); }
+    if (cfg.multi) send('MultiPV', cfg.multi);
+    try {
+      return await run(fen, cfg.depth || 20, cfg.movetime || 0, !!cfg.multi);
+    } finally {
+      send('UCI_LimitStrength', 'false'); send('Skill Level', 20);
+      if (cfg.multi) send('MultiPV', 1);
+    }
+  });
+  chain = p.catch(() => {});
+  return p;
+}
+
+const wp = (sc) => {
+  const cp = sc.mate != null ? (sc.mate > 0 ? 10000 : -10000) : sc.cp;
+  if (cp >= 9000) return 100;
+  if (cp <= -9000) return 0;
+  const c = Math.max(-1000, Math.min(1000, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
+};
+
+/* بوت مبتدئ/متعلم: Stockfish بيدّي أحسن كذا نقلة بتقييمها، واحنا بنختار منهم بخطأ محسوب.
+   tol: أكبر خسارة نسبة فوز (٪) مسموحة في الاختيار العادي. blunderP: احتمال إنه يختار نقلة أضعف، لحد blunderW.
+   مفيش نقلة بتخسّر المباراة بالكامل إلا لو كل النقلات كده. */
+function botPick(fen, cfg, rnd = Math.random) {
+  return botMove(fen, { multi: cfg.multi, depth: cfg.depth, skill: 20 }).then((r) => {
+    const c = (r.multi || []).filter((x) => x && x.pv && x.pv[0]);
+    if (!c.length) return { best: r.best, why: 'only' };
+    const w0 = wp(c[0].score);
+    const list = c.map((x, i) => ({ uci: x.pv[0], loss: w0 - wp(x.score), i }));
+    const safe = list.filter((x) => wp(c[x.i].score) > 8 || x.i === 0);
+    const pool = safe.length ? safe : list;
+    let pick;
+    const worse = pool.filter((x) => x.i > 0 && x.loss <= cfg.blunderW);
+    if (worse.length && rnd() < cfg.blunderP) { pick = worse[Math.floor(rnd() * worse.length)]; pick.kind = 'slip'; }
+    else {
+      const ok = pool.filter((x) => x.loss <= cfg.tol);
+      const wts = ok.map((x) => Math.exp(-x.loss / Math.max(1, cfg.tol / 2)));
+      let t = rnd() * wts.reduce((a, b) => a + b, 0);
+      pick = ok[0];
+      for (let k = 0; k < ok.length; k++) { t -= wts[k]; if (t <= 0) { pick = ok[k]; break; } }
+      pick.kind = pick.i === 0 ? 'best' : 'ok';
+    }
+    return { best: pick.uci, why: pick.kind, loss: pick.loss };
+  });
+}
+
+return { engineReady, analyse, stopEngine, toWhiteCp, botMove, botPick };
+})();
+
+__m["gamestats.js"] = (function(){
+const { Chess, WHITE, sqName } = __m["engine.js"];
+const { analyse, engineReady, toWhiteCp } = __m["sf.js"];
+
+/* حسابات الجودة والدقة: مكان واحد بتستخدمه صفحة التحليل وشاشة نهاية المباراة، فالرقمين مبيختلفوش أبدًا */
+const CLS = {
+  brilliant: { label: 'جريئة', icon: '!!', color: 'best' },
+  best: { label: 'أفضل نقلة', icon: '★', color: 'best' },
+  excellent: { label: 'ممتاز', icon: '✓', color: 'ok' },
+  good: { label: 'جيد', icon: '·', color: 'ok' },
+  inaccuracy: { label: 'غير دقيق', icon: '?!', color: 'warn' },
+  mistake: { label: 'خطأ', icon: '?', color: 'bad' },
+  blunder: { label: 'خطأ فادح', icon: '??', color: 'blunder' },
+};
+
+/* نسبة الفوز من التقييم (نفس منحنى Lichess)، من وجهة نظر الأبيض. cp من وجهة نظر الأبيض */
+function winPct(cp) {
+  if (cp >= 9000) return 100;
+  if (cp <= -9000) return 0;
+  const c = Math.max(-1000, Math.min(1000, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
+}
+
+/* نقص نسبة الفوز بسبب نقلة اللاعب (٠ أو أكتر) */
+function lossWin(moverIsWhite, cpBefore, cpAfter) {
+  const wb = winPct(cpBefore), wa = winPct(cpAfter);
+  return Math.max(0, moverIsWhite ? wb - wa : wa - wb);
+}
+
+function classifyLoss(isBest, lossW, sacrifice) {
+  if (isBest) return sacrifice ? 'brilliant' : 'best';
+  if (lossW < 1.5) return 'excellent';
+  if (lossW < 5) return 'good';
+  if (lossW < 10) return 'inaccuracy';
+  if (lossW < 20) return 'mistake';
+  return 'blunder';
+}
+
+const moveAccuracy = (lossW) => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * lossW) - 3.1669));
+
+/* rows: [{color:'w'|'b', lossW, key}] */
+function summarizeGame(rows) {
+  const side = (c) => {
+    const list = rows.filter((r) => r.color === c);
+    const acc = list.length ? Math.round(list.reduce((a, r) => a + moveAccuracy(r.lossW), 0) / list.length) : 100;
+    return {
+      moves: list.length,
+      acc,
+      inaccuracy: list.filter((r) => r.key === 'inaccuracy').length,
+      mistake: list.filter((r) => r.key === 'mistake').length,
+      blunder: list.filter((r) => r.key === 'blunder').length,
+    };
+  };
+  return { w: side('w'), b: side('b') };
+}
+
+const ARN = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+/* نفس الكارت في صفحة التحليل وفي شاشة نهاية المباراة. names: {w, b} أسماء الجنبين */
+function summaryHTML(sum, names = { w: 'الأبيض', b: 'الأسود' }, mark = null) {
+  const col = (c) => {
+    const x = sum[c];
+    return `<div class="gs-col${mark === c ? ' me' : ''}">
+      <div class="gs-name">${names[c]}</div>
+      <div class="gs-acc"><b>${ARN(x.acc)}٪</b><span>دقة</span></div>
+      <div class="gs-counts">
+        <span><i class="cls-blunder">${ARN(x.blunder)}</i> خطأ فادح</span>
+        <span><i class="cls-bad">${ARN(x.mistake)}</i> خطأ</span>
+        <span><i class="cls-warn">${ARN(x.inaccuracy)}</i> غير دقيق</span>
+      </div>
+      <div class="sh-small sh-muted">${ARN(x.moves)} نقلة</div>
+    </div>`;
+  };
+  return `<div class="gs-box">${col('w')}${col('b')}</div>
+    <p class="sh-small sh-muted gs-note">الدقة من تقييم Stockfish لكل نقلة (مقارنة نسبة الفوز قبل النقلة وبعدها). مش نفس رقم chess.com بالظبط.</p>`;
+}
+
+
+const VALM = { 1: 100, 2: 320, 3: 330, 4: 500, 5: 900, 6: 0 };
+function materialFor(game, color) {
+  let sum = 0;
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (!p) continue;
+    if (((p >> 3) & 1) === color) sum += VALM[p & 7] || 0;
+  }
+  return sum;
+}
+
+/* حكم على نقلة واحدة. before/after تقييم الأبيض بالسنتيبون. نفس الدالة في التحليل وفي نهاية المباراة */
+function judgePly(fenBefore, move, bestUci, before, after) {
+  const g = new Chess(fenBefore);
+  const mover = g.turn;
+  const uci = sqName(move.from) + sqName(move.to) + ({ 5: 'q', 4: 'r', 3: 'b', 2: 'n' }[move.promo] || '');
+  let sacrifice = false;
+  if (uci === bestUci) {
+    const opp = mover === WHITE ? 1 : 0;
+    const matBefore = materialFor(g, mover) - materialFor(g, opp);
+    const a2 = g.clone();
+    a2.makeMove(move);
+    const matAfter = materialFor(a2, mover) - materialFor(a2, opp);
+    sacrifice = matBefore - matAfter >= 150 && Math.abs(after) < 700;
+  }
+  const lossW = lossWin(mover === WHITE, before, after);
+  return { uci, mover, lossW, sacrifice, key: classifyLoss(!!uci && uci === bestUci, lossW, sacrifice) };
+}
+
+function hashStr(t) {
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36) + t.length;
+}
+const cacheKey = (pgn, depth) => 'sh_eval_' + depth + '_' + hashStr(pgn);
+function loadEvalCache(pgn, depth) {
+  try { return JSON.parse(localStorage.getItem(cacheKey(pgn, depth)) || 'null'); } catch (e) { return null; }
+}
+function saveEvalCache(pgn, depth, data) {
+  const slim = { evals: data.evals, bests: data.bests, pvs: data.pvs.map((p) => (p || []).slice(0, 6)) };
+  try { localStorage.setItem(cacheKey(pgn, depth), JSON.stringify(slim)); } catch (e) { /* مفيش مساحة */ }
+}
+
+/* تحليل كل مواضع المباراة بالمحرك. هي الدالة الوحيدة اللي بتحلل. بترجّع {evals,bests,pvs} أو null لو اتلغت */
+async function evalGame(parsed, depth, { pgn = '', onProgress = null, cancelled = () => false } = {}) {
+  if (pgn) {
+    const c = loadEvalCache(pgn, depth);
+    if (c && c.evals && c.evals.length === parsed.moves.length + 1) { if (onProgress) onProgress(1, 1); return c; }
+  }
+  await engineReady();
+  const fens = parsed.moves.map((m) => m.fenBefore).concat([parsed.finalFen]);
+  const evals = [], bests = [], pvs = [];
+  for (let i = 0; i < fens.length; i++) {
+    if (cancelled()) return null;
+    const turnWhite = new Chess(fens[i]).turn === WHITE;
+    let res = null;
+    try { res = await analyse(fens[i], { depth }); } catch (e) { res = null; }
+    evals.push(res ? toWhiteCp(res.score, turnWhite) : 0);
+    bests.push(res ? res.best : null);
+    pvs.push(res ? res.pv : []);
+    if (onProgress) onProgress(i + 1, fens.length);
+  }
+  const out = { evals, bests, pvs };
+  if (pgn) saveEvalCache(pgn, depth, out);
+  return out;
+}
+
+/* صفوف خفيفة للإحصاء من نتيجة evalGame */
+function lightRows(parsed, ev) {
+  return parsed.moves.map((item, i) => {
+    const j = judgePly(item.fenBefore, item.move, ev.bests[i], ev.evals[i], ev.evals[i + 1]);
+    return { i, color: j.mover === WHITE ? 'w' : 'b', lossW: j.lossW, key: j.key, san: item.san, number: new Chess(item.fenBefore).fullmove, evalAfter: ev.evals[i + 1] };
+  });
+}
+
+return { winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, loadEvalCache, evalGame, lightRows, CLS, moveAccuracy };
+})();
+
 __m["page-room.js"] = (function(){
 /* غرفة لعب خاص: مباراة بين لاعبين على جهازين عن طريق لينك، من غير حساب */
 const { Board } = __m["board.js"];
@@ -3580,6 +4175,8 @@ const { Chess, sqName } = __m["engine.js"];
 const { Link } = __m["net.js"];
 const { icon } = __m["icons.js"];
 const { toast } = __m["ui.js"];
+const { parsePgn } = __m["analysis.js"];
+const { evalGame, lightRows, summarizeGame, summaryHTML } = __m["gamestats.js"];
 
 const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PROMO = { 5: 'q', 4: 'r', 3: 'b', 2: 'n' };
@@ -3838,6 +4435,38 @@ function room(root, ctx, id) {
       <p class="sh-small sh-muted" style="margin:0">عايز تلعب تاني؟ اضغط «مباراة جديدة» — لو الخصم لسه موجود هيبدأ معاك.</p>`;
     paintTurn();
     toast('خلصت: ' + (RESULT[reason] || ''));
+    roomAccuracy();
+  }
+
+  /* دقة المباراة بنفس حساب صفحة التحليل (Stockfish محلي في المتصفح) */
+  async function roomAccuracy() {
+    let pgn = '';
+    (st.sans || []).forEach((san, i) => { if (i % 2 === 0) pgn += `${i / 2 + 1}. `; pgn += san + ' '; });
+    pgn = pgn.trim();
+    const host = document.createElement('div');
+    host.className = 'acc-host';
+    host.style.marginTop = '.7rem';
+    resultCard.appendChild(host);
+    let parsed = null;
+    try { parsed = parsePgn(pgn); } catch (e) { parsed = null; }
+    if (!parsed || parsed.moves.length < 4) { host.innerHTML = '<p class="sh-small sh-muted">المباراة قصيرة قوي، مفيش دقة تتحسب.</p>'; return; }
+    host.innerHTML = '<p class="sh-small sh-muted" id="rmAccMsg">بنحسب دقة المباراة بـ Stockfish…</p><div class="sh-bar"><span id="rmAccBar" style="width:0%"></span></div>';
+    try {
+      const ev = await evalGame(parsed, 12, {
+        pgn,
+        cancelled: () => !host.isConnected,
+        onProgress: (d, all) => {
+          const bar = host.querySelector('#rmAccBar'); const msg = host.querySelector('#rmAccMsg');
+          if (bar) bar.style.width = Math.round((d / all) * 100) + '%';
+          if (msg) msg.textContent = `بنحسب دقة المباراة… ${d} من ${all}`;
+        },
+      });
+      if (!ev || !host.isConnected) return;
+      const sum = summarizeGame(lightRows(parsed, ev));
+      host.innerHTML = summaryHTML(sum, { w: myColor === 'w' ? 'إنت' : 'الخصم', b: myColor === 'b' ? 'إنت' : 'الخصم' }, myColor);
+    } catch (e) {
+      host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة.</p>';
+    }
   }
 
   function reset() {
@@ -7700,148 +8329,6 @@ function markWeeklySolved() {
 }
 
 return { dayKey, dailyIndex, dailyPuzzle, dailyState, isDailySolvedToday, markDailySolved, ar, weekKey, weeklyIndex, weeklyPuzzle, weeklyState, isWeeklySolved, markWeeklySolved };
-})();
-
-__m["coach.js"] = (function(){
-/* المدرب الذكي: يشرح الحركة والوضع بالعربي اعتمادًا على خصائص حقيقية في الرقعة */
-const { WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, colorOf, typeOf, fileOf, rankOf, sqName } = __m["engine.js"];
-
-const NAMES = { 1: 'بيدق', 2: 'حصان', 3: 'فيل', 4: 'رخ', 5: 'وزير', 6: 'ملك' };
-const CENTER = new Set(['d4', 'e4', 'd5', 'e5']);
-const EXTENDED = new Set(['c3', 'c4', 'c5', 'c6', 'd3', 'd6', 'e3', 'e6', 'f3', 'f4', 'f5', 'f6']);
-
-function pieceName(p) { return NAMES[typeOf(p)] || 'قطعة'; }
-function sideName(color) { return color === WHITE ? 'الأبيض' : 'الأسود'; }
-
-function attackedBy(game, sq, color) { return game.isAttacked(sq, color); }
-
-function hangingPieces(game, color) {
-  const out = [];
-  for (let sq = 0; sq < 120; sq++) {
-    if (sq & 0x88) continue;
-    const p = game.board[sq];
-    if (!p || colorOf(p) !== color) continue;
-    if (typeOf(p) === KING) continue;
-    if (attackedBy(game, sq, color ^ 1)) out.push({ sq, piece: p });
-  }
-  return out;
-}
-
-/* وصف حركة واحدة */
-function describeMove(before, move) {
-  const parts = [];
-  const t = typeOf(move.piece);
-  const color = colorOf(move.piece);
-  const dest = sqName(move.to);
-
-  if (move.flag === 'castleK') parts.push('تبييت قصير: الملك في أمان والرخ بيشارك في اللعب.');
-  else if (move.flag === 'castleQ') parts.push('تبييت طويل: الملك اتحمى والرخ جه في عمود نشط.');
-  else if (move.flag === 'promo') parts.push(`ترقية بيدق إلى ${pieceName(move.promo)}.`);
-  else if (move.flag === 'ep') parts.push('أكل بالتجاوز (en passant).');
-
-  if (move.captured && move.flag !== 'ep') {
-    parts.push(`أكل ${pieceName(move.captured)} على ${dest}.`);
-  } else if (!move.captured && move.flag !== 'promo') {
-    parts.push(`تحريك ${pieceName(t)} إلى ${dest}.`);
-  }
-
-  if (CENTER.has(dest) && t !== KING) parts.push('ده بيكسب مساحة في وسط الرقعة.');
-  else if (EXTENDED.has(dest) && t === PAWN) parts.push('بيحضر بيدق للمركز ويفتح طريق لقطعك.');
-
-  const backRank = color === WHITE ? 0 : 7;
-  if ((t === KNIGHT || t === BISHOP) && rankOf(move.from) === backRank) {
-    parts.push('تطوير قطعة من مكانها الأساسي.');
-  }
-
-  // هل الحركة بتهدد حاجة؟
-  const after = before.clone();
-  after.makeMove(move);
-  const threats = [];
-  for (let sq = 0; sq < 120; sq++) {
-    if (sq & 0x88) continue;
-    const p = after.board[sq];
-    if (!p || colorOf(p) === color || typeOf(p) === KING) continue;
-    if (after.isAttacked(sq, color)) threats.push(pieceName(p));
-  }
-  if (after.inCheck()) parts.push('كش على الملك.');
-  else if (threats.length) parts.push(`بتهدد ${[...new Set(threats)].join(' و')}.`);
-
-  const loose = hangingPieces(after, color);
-  if (loose.length) parts.push(`خد بالك: ${pieceName(loose[0].piece)} عندك على ${sqName(loose[0].sq)} مكشوف.`);
-
-  return parts.join(' ');
-}
-
-/* ملخص الوضع الحالي */
-function summarize(game, evalCp = 0) {
-  const lines = [];
-  const pawns = { [WHITE]: 0, [BLACK]: 0 };
-  let material = { [WHITE]: 0, [BLACK]: 0 };
-  const values = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0 };
-  for (let sq = 0; sq < 120; sq++) {
-    if (sq & 0x88) continue;
-    const p = game.board[sq];
-    if (!p) continue;
-    material[colorOf(p)] += values[typeOf(p)];
-  }
-  const diff = material[WHITE] - material[BLACK];
-  if (Math.abs(diff) < 1) lines.push('المادة متكافئة بين الطرفين.');
-  else lines.push(`${sideName(diff > 0 ? WHITE : BLACK)} متقدم بـ ${Math.abs(diff)} نقطة مادة.`);
-
-  const check = game.inCheck();
-  if (check) lines.push(`الملك ${sideName(game.turn)} في كش دلوقتي، ولازم تتعامل معاه.`);
-
-  if (Math.abs(evalCp) < 50) lines.push('التقييم متوازن، واللي بيلعب أدق بياخد الأفضلية.');
-  else lines.push(`المحرك شايف إن ${sideName(evalCp > 0 ? WHITE : BLACK)} أحسن بفرق ${(Math.abs(evalCp) / 100).toFixed(1)} بيدق.`);
-
-  const loose = hangingPieces(game, game.turn);
-  if (loose.length) lines.push(`فيه ${loose.length} قطعة من قطعك مهددة، بص عليها قبل أي حركة.`);
-
-  return lines;
-}
-
-/* نصيحة تكتيكية حسب المرحلة */
-function planFor(game) {
-  const moveNo = game.fullmove;
-  const ideas = [];
-  if (moveNo <= 10) {
-    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول 10 نقلات.');
-    ideas.push('حاول تسيطر على d4 و e4 (أو d5 و e5 لو بتلعب بالأسود).');
-    ideas.push('متحركش نفس القطعة مرتين في الافتتاحية من غير سبب.');
-  } else if (moveNo <= 30) {
-    ideas.push('دوّر على أكل مجاني أو كش يكسب قطعة قبل أي خطة كبيرة.');
-    ideas.push('حسّن أسوأ قطعة عندك: هي غالبًا اللي بتخسر المباراة.');
-    ideas.push('افتح عمود للرخ وحطه فيه.');
-  } else {
-    ideas.push('في نهاية المباراة الملك بيبقى قطعة قتالية، قدّمه.');
-    ideas.push('البيدق الحر أقوى من قطعة واقفة. عدّي بيدق.');
-    ideas.push('لو مادة متقدمة، بدّل القطع وقلّل التعقيد.');
-  }
-  return ideas;
-}
-
-/* تصنيف خسارة التقييم */
-function classify(lossCp) {
-  const l = Math.abs(lossCp);
-  if (l < 20) return { key: 'best', label: 'ممتاز', color: 'good', icon: '★' };
-  if (l < 60) return { key: 'good', label: 'جيد', color: 'ok', icon: '✓' };
-  if (l < 140) return { key: 'inaccuracy', label: 'غير دقيق', color: 'warn', icon: '?!' };
-  if (l < 350) return { key: 'mistake', label: 'خطأ', color: 'bad', icon: '?' };
-  return { key: 'blunder', label: 'خطأ فادح', color: 'blunder', icon: '??' };
-}
-
-/* ترميز عربي مبسط للنقلات */
-const AR_LETTER = { 1: '', 2: 'ح', 3: 'ف', 4: 'ر', 5: 'وز', 6: 'م' };
-function arabicSan(san, pieceType) {
-  if (san.startsWith('O-O-O')) return 'تبييت طويل';
-  if (san.startsWith('O-O')) return 'تبييت قصير';
-  let out = san;
-  out = out.replace(/^N/, 'ح').replace(/^B/, 'ف').replace(/^R/, 'ر').replace(/^Q/, 'وز').replace(/^K/, 'م');
-  out = out.replace(/x/g, '×').replace(/=Q/, '=وز').replace(/=R/, '=ر').replace(/=B/, '=ف').replace(/=N/, '=ح');
-  return out;
-}
-
-return { pieceName, sideName, describeMove, summarize, planFor, classify, arabicSan };
 })();
 
 __m["livecoach.js"] = (function(){
@@ -17522,345 +18009,6 @@ function render(root, ctx) {
 return { render };
 })();
 
-__m["sf.js"] = (function(){
-/* محرك Stockfish جوه المتصفح: تحليل حقيقي من غير سيرفر ولا مفتاح */
-
-let worker = null;
-let booting = null;
-let chain = Promise.resolve();
-let current = null;
-let seq = 0;
-
-function baseUrl() {
-  const href = location.href.split('#')[0].split('?')[0];
-  return href.replace(/[^/]*$/, '');
-}
-
-function boot() {
-  if (booting) return booting;
-  booting = new Promise((resolve, reject) => {
-    let w;
-    try {
-      w = new Worker(baseUrl() + 'assets/engine/stockfish-nnue-16-single.js');
-    } catch (e) {
-      reject(e);
-      return;
-    }
-    let settled = false;
-    const fail = (err) => {
-      if (settled) return;
-      settled = true;
-      reject(err);
-    };
-    const timer = setTimeout(() => fail(new Error('المحرك اتأخر في التحميل')), 25000);
-    w.onerror = () => fail(new Error('المحرك مش راضي يشتغل في المتصفح ده'));
-    w.onmessage = (ev) => {
-      const line = typeof ev.data === 'string' ? ev.data : (ev.data && ev.data.data) || '';
-      if (!line) return;
-      if (line === 'uciok') {
-        w.postMessage('setoption name Hash value 32');
-        w.postMessage('setoption name Threads value 1');
-        w.postMessage('ucinewgame');
-        w.postMessage('isready');
-        return;
-      }
-      if (line === 'readyok' && !settled) {
-        settled = true;
-        clearTimeout(timer);
-        worker = w;
-        resolve(true);
-        return;
-      }
-      if (line.startsWith('info') && current) {
-        if (/ (lowerbound|upperbound)/.test(line)) return;
-        const cp = line.match(/score cp (-?\d+)/);
-        const mate = line.match(/score mate (-?\d+)/);
-        const d = line.match(/ depth (\d+)/);
-        const pv = line.match(/ pv (.+)$/);
-        const mp = line.match(/ multipv (\d+)/);
-        if ((cp || mate) && mp && current.multi) {
-          current.multi[Number(mp[1])] = { score: mate ? { mate: Number(mate[1]) } : { cp: Number(cp[1]) }, pv: pv ? pv[1].trim().split(/\s+/) : [], depth: d ? Number(d[1]) : 0 };
-          if (Number(mp[1]) !== 1) return;
-        }
-        if (cp || mate) {
-          current.score = mate ? { mate: Number(mate[1]) } : { cp: Number(cp[1]) };
-          current.depth = d ? Number(d[1]) : current.depth;
-          current.pv = pv ? pv[1].trim().split(/\s+/) : [];
-        }
-        return;
-      }
-      if (line.startsWith('bestmove') && current) {
-        const mv = line.split(/\s+/)[1];
-        const job = current;
-        current = null;
-        job.resolve({
-          best: mv && mv !== '(none)' ? mv : null,
-          score: job.score || { cp: 0 },
-          pv: job.pv || [],
-          depth: job.depth || 0,
-          multi: job.multi ? Object.keys(job.multi).sort((a, b) => a - b).map((k) => job.multi[k]) : null,
-        });
-      }
-    };
-    w.postMessage('uci');
-  });
-  return booting;
-}
-
-function engineReady() {
-  return boot().catch((e) => { booting = null; throw e; });
-}
-
-function run(fen, depth, movetime, multi) {
-  return new Promise((resolve, reject) => {
-    if (!worker) { reject(new Error('المحرك مش جاهز')); return; }
-    const id = ++seq;
-    current = { id, resolve, score: null, depth: 0, pv: [], multi: multi ? {} : null };
-    worker.postMessage('position fen ' + fen);
-    worker.postMessage(movetime ? `go depth ${depth} movetime ${movetime}` : 'go depth ' + depth);
-  });
-}
-
-/* تحليل موضع واحد. score بترجع من وجهة نظر اللي عليه الدور. */
-function analyse(fen, opts = {}) {
-  const depth = opts.depth || 12;
-  const p = chain.then(() => engineReady()).then(() => run(fen, depth));
-  chain = p.catch(() => {});
-  return p;
-}
-
-function stopEngine() {
-  try { if (worker) worker.terminate(); } catch (e) { /* تجاهل */ }
-  worker = null;
-  booting = null;
-  current = null;
-}
-
-/* تحويل نتيجة المحرك لرقم سنتيبون من وجهة نظر الأبيض */
-function toWhiteCp(score, turnWhite) {
-  if (!score) return 0;
-  const sign = turnWhite ? 1 : -1;
-  if (score.mate != null) {
-    const v = score.mate > 0 ? 10000 - Math.abs(score.mate) * 10 : -10000 + Math.abs(score.mate) * 10;
-    return v * sign;
-  }
-  return (score.cp || 0) * sign;
-}
-
-
-/* نقلة بوت بقوة محددة. المستويات الضعيفة بـ Skill Level، ومن ١٣٢٠ فوق بـ UCI_Elo.
-   cfg: { skill?: 0..20, elo?: 1320..3190, depth, movetime }. بيرجّع الإعدادات للوضع الكامل بعد النقلة. */
-function botMove(fen, cfg) {
-  const p = chain.then(() => engineReady()).then(async () => {
-    const send = (o, v) => worker.postMessage(`setoption name ${o} value ${v}`);
-    if (cfg.elo) { send('UCI_LimitStrength', 'true'); send('UCI_Elo', cfg.elo); send('Skill Level', 20); }
-    else { send('UCI_LimitStrength', 'false'); send('Skill Level', cfg.skill == null ? 20 : cfg.skill); }
-    if (cfg.multi) send('MultiPV', cfg.multi);
-    try {
-      return await run(fen, cfg.depth || 20, cfg.movetime || 0, !!cfg.multi);
-    } finally {
-      send('UCI_LimitStrength', 'false'); send('Skill Level', 20);
-      if (cfg.multi) send('MultiPV', 1);
-    }
-  });
-  chain = p.catch(() => {});
-  return p;
-}
-
-const wp = (sc) => {
-  const cp = sc.mate != null ? (sc.mate > 0 ? 10000 : -10000) : sc.cp;
-  if (cp >= 9000) return 100;
-  if (cp <= -9000) return 0;
-  const c = Math.max(-1000, Math.min(1000, cp));
-  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
-};
-
-/* بوت مبتدئ/متعلم: Stockfish بيدّي أحسن كذا نقلة بتقييمها، واحنا بنختار منهم بخطأ محسوب.
-   tol: أكبر خسارة نسبة فوز (٪) مسموحة في الاختيار العادي. blunderP: احتمال إنه يختار نقلة أضعف، لحد blunderW.
-   مفيش نقلة بتخسّر المباراة بالكامل إلا لو كل النقلات كده. */
-function botPick(fen, cfg, rnd = Math.random) {
-  return botMove(fen, { multi: cfg.multi, depth: cfg.depth, skill: 20 }).then((r) => {
-    const c = (r.multi || []).filter((x) => x && x.pv && x.pv[0]);
-    if (!c.length) return { best: r.best, why: 'only' };
-    const w0 = wp(c[0].score);
-    const list = c.map((x, i) => ({ uci: x.pv[0], loss: w0 - wp(x.score), i }));
-    const safe = list.filter((x) => wp(c[x.i].score) > 8 || x.i === 0);
-    const pool = safe.length ? safe : list;
-    let pick;
-    const worse = pool.filter((x) => x.i > 0 && x.loss <= cfg.blunderW);
-    if (worse.length && rnd() < cfg.blunderP) { pick = worse[Math.floor(rnd() * worse.length)]; pick.kind = 'slip'; }
-    else {
-      const ok = pool.filter((x) => x.loss <= cfg.tol);
-      const wts = ok.map((x) => Math.exp(-x.loss / Math.max(1, cfg.tol / 2)));
-      let t = rnd() * wts.reduce((a, b) => a + b, 0);
-      pick = ok[0];
-      for (let k = 0; k < ok.length; k++) { t -= wts[k]; if (t <= 0) { pick = ok[k]; break; } }
-      pick.kind = pick.i === 0 ? 'best' : 'ok';
-    }
-    return { best: pick.uci, why: pick.kind, loss: pick.loss };
-  });
-}
-
-return { engineReady, analyse, stopEngine, toWhiteCp, botMove, botPick };
-})();
-
-__m["gamestats.js"] = (function(){
-const { Chess, WHITE, sqName } = __m["engine.js"];
-const { analyse, engineReady, toWhiteCp } = __m["sf.js"];
-
-/* حسابات الجودة والدقة: مكان واحد بتستخدمه صفحة التحليل وشاشة نهاية المباراة، فالرقمين مبيختلفوش أبدًا */
-const CLS = {
-  brilliant: { label: 'جريئة', icon: '!!', color: 'best' },
-  best: { label: 'أفضل نقلة', icon: '★', color: 'best' },
-  excellent: { label: 'ممتاز', icon: '✓', color: 'ok' },
-  good: { label: 'جيد', icon: '·', color: 'ok' },
-  inaccuracy: { label: 'غير دقيق', icon: '?!', color: 'warn' },
-  mistake: { label: 'خطأ', icon: '?', color: 'bad' },
-  blunder: { label: 'خطأ فادح', icon: '??', color: 'blunder' },
-};
-
-/* نسبة الفوز من التقييم (نفس منحنى Lichess)، من وجهة نظر الأبيض. cp من وجهة نظر الأبيض */
-function winPct(cp) {
-  if (cp >= 9000) return 100;
-  if (cp <= -9000) return 0;
-  const c = Math.max(-1000, Math.min(1000, cp));
-  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
-}
-
-/* نقص نسبة الفوز بسبب نقلة اللاعب (٠ أو أكتر) */
-function lossWin(moverIsWhite, cpBefore, cpAfter) {
-  const wb = winPct(cpBefore), wa = winPct(cpAfter);
-  return Math.max(0, moverIsWhite ? wb - wa : wa - wb);
-}
-
-function classifyLoss(isBest, lossW, sacrifice) {
-  if (isBest) return sacrifice ? 'brilliant' : 'best';
-  if (lossW < 1.5) return 'excellent';
-  if (lossW < 5) return 'good';
-  if (lossW < 10) return 'inaccuracy';
-  if (lossW < 20) return 'mistake';
-  return 'blunder';
-}
-
-const moveAccuracy = (lossW) => Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * lossW) - 3.1669));
-
-/* rows: [{color:'w'|'b', lossW, key}] */
-function summarizeGame(rows) {
-  const side = (c) => {
-    const list = rows.filter((r) => r.color === c);
-    const acc = list.length ? Math.round(list.reduce((a, r) => a + moveAccuracy(r.lossW), 0) / list.length) : 100;
-    return {
-      moves: list.length,
-      acc,
-      inaccuracy: list.filter((r) => r.key === 'inaccuracy').length,
-      mistake: list.filter((r) => r.key === 'mistake').length,
-      blunder: list.filter((r) => r.key === 'blunder').length,
-    };
-  };
-  return { w: side('w'), b: side('b') };
-}
-
-const ARN = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-
-/* نفس الكارت في صفحة التحليل وفي شاشة نهاية المباراة. names: {w, b} أسماء الجنبين */
-function summaryHTML(sum, names = { w: 'الأبيض', b: 'الأسود' }, mark = null) {
-  const col = (c) => {
-    const x = sum[c];
-    return `<div class="gs-col${mark === c ? ' me' : ''}">
-      <div class="gs-name">${names[c]}</div>
-      <div class="gs-acc"><b>${ARN(x.acc)}٪</b><span>دقة</span></div>
-      <div class="gs-counts">
-        <span><i class="cls-blunder">${ARN(x.blunder)}</i> خطأ فادح</span>
-        <span><i class="cls-bad">${ARN(x.mistake)}</i> خطأ</span>
-        <span><i class="cls-warn">${ARN(x.inaccuracy)}</i> غير دقيق</span>
-      </div>
-      <div class="sh-small sh-muted">${ARN(x.moves)} نقلة</div>
-    </div>`;
-  };
-  return `<div class="gs-box">${col('w')}${col('b')}</div>
-    <p class="sh-small sh-muted gs-note">الدقة من تقييم Stockfish لكل نقلة (مقارنة نسبة الفوز قبل النقلة وبعدها). مش نفس رقم chess.com بالظبط.</p>`;
-}
-
-
-const VALM = { 1: 100, 2: 320, 3: 330, 4: 500, 5: 900, 6: 0 };
-function materialFor(game, color) {
-  let sum = 0;
-  for (let sq = 0; sq < 128; sq++) {
-    if (sq & 0x88) continue;
-    const p = game.board[sq];
-    if (!p) continue;
-    if (((p >> 3) & 1) === color) sum += VALM[p & 7] || 0;
-  }
-  return sum;
-}
-
-/* حكم على نقلة واحدة. before/after تقييم الأبيض بالسنتيبون. نفس الدالة في التحليل وفي نهاية المباراة */
-function judgePly(fenBefore, move, bestUci, before, after) {
-  const g = new Chess(fenBefore);
-  const mover = g.turn;
-  const uci = sqName(move.from) + sqName(move.to) + ({ 5: 'q', 4: 'r', 3: 'b', 2: 'n' }[move.promo] || '');
-  let sacrifice = false;
-  if (uci === bestUci) {
-    const opp = mover === WHITE ? 1 : 0;
-    const matBefore = materialFor(g, mover) - materialFor(g, opp);
-    const a2 = g.clone();
-    a2.makeMove(move);
-    const matAfter = materialFor(a2, mover) - materialFor(a2, opp);
-    sacrifice = matBefore - matAfter >= 150 && Math.abs(after) < 700;
-  }
-  const lossW = lossWin(mover === WHITE, before, after);
-  return { uci, mover, lossW, sacrifice, key: classifyLoss(!!uci && uci === bestUci, lossW, sacrifice) };
-}
-
-function hashStr(t) {
-  let h = 5381;
-  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
-  return h.toString(36) + t.length;
-}
-const cacheKey = (pgn, depth) => 'sh_eval_' + depth + '_' + hashStr(pgn);
-function loadEvalCache(pgn, depth) {
-  try { return JSON.parse(localStorage.getItem(cacheKey(pgn, depth)) || 'null'); } catch (e) { return null; }
-}
-function saveEvalCache(pgn, depth, data) {
-  const slim = { evals: data.evals, bests: data.bests, pvs: data.pvs.map((p) => (p || []).slice(0, 6)) };
-  try { localStorage.setItem(cacheKey(pgn, depth), JSON.stringify(slim)); } catch (e) { /* مفيش مساحة */ }
-}
-
-/* تحليل كل مواضع المباراة بالمحرك. هي الدالة الوحيدة اللي بتحلل. بترجّع {evals,bests,pvs} أو null لو اتلغت */
-async function evalGame(parsed, depth, { pgn = '', onProgress = null, cancelled = () => false } = {}) {
-  if (pgn) {
-    const c = loadEvalCache(pgn, depth);
-    if (c && c.evals && c.evals.length === parsed.moves.length + 1) { if (onProgress) onProgress(1, 1); return c; }
-  }
-  await engineReady();
-  const fens = parsed.moves.map((m) => m.fenBefore).concat([parsed.finalFen]);
-  const evals = [], bests = [], pvs = [];
-  for (let i = 0; i < fens.length; i++) {
-    if (cancelled()) return null;
-    const turnWhite = new Chess(fens[i]).turn === WHITE;
-    let res = null;
-    try { res = await analyse(fens[i], { depth }); } catch (e) { res = null; }
-    evals.push(res ? toWhiteCp(res.score, turnWhite) : 0);
-    bests.push(res ? res.best : null);
-    pvs.push(res ? res.pv : []);
-    if (onProgress) onProgress(i + 1, fens.length);
-  }
-  const out = { evals, bests, pvs };
-  if (pgn) saveEvalCache(pgn, depth, out);
-  return out;
-}
-
-/* صفوف خفيفة للإحصاء من نتيجة evalGame */
-function lightRows(parsed, ev) {
-  return parsed.moves.map((item, i) => {
-    const j = judgePly(item.fenBefore, item.move, ev.bests[i], ev.evals[i], ev.evals[i + 1]);
-    return { i, color: j.mover === WHITE ? 'w' : 'b', lossW: j.lossW, key: j.key, san: item.san, number: new Chess(item.fenBefore).fullmove, evalAfter: ev.evals[i + 1] };
-  });
-}
-
-return { winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, loadEvalCache, evalGame, lightRows, CLS, moveAccuracy };
-})();
-
 __m["quality.js"] = (function(){
 /* تقييم جودة النقلة: كتاب / ممتاز / جيد جدًا / جيد / غير دقيق / خطأ / خطأ فادح / عبقرية
    كل ده محسوب بمحرك الموقع نفسه (بحث + تقييم)، ومفيش أي أرقام من أي مصدر خارجي. */
@@ -18220,120 +18368,6 @@ function render(root, ctx) {
 }
 
 return { render };
-})();
-
-__m["analysis.js"] = (function(){
-/* تحليل المباريات: قراءة PGN، تقييم كل نقلة، حساب الدقة، واستخراج الأخطاء */
-const { Chess, WHITE, BLACK, typeOf } = __m["engine.js"];
-const { searchBestMove, evaluate } = __m["engine.js"];
-const { classify, describeMove, arabicSan } = __m["coach.js"];
-
-/* تحويل نص PGN إلى نقلات */
-function parsePgn(text) {
-  const clean = text
-    .replace(/\{[^}]*\}/g, ' ')
-    .replace(/;[^\n]*/g, ' ')
-    .replace(/\([^)]*\)/g, ' ')
-    .replace(/\$\d+/g, ' ')
-    .replace(/\r/g, ' ');
-  const headers = {};
-  clean.replace(/\[(\w+)\s+"([^"]*)"\]/g, (m, k, v) => { headers[k] = v; return ''; });
-  const body = clean.replace(/\[[^\]]*\]/g, ' ');
-  const tokens = body.split(/\s+/).filter(Boolean);
-  let game;
-  try { game = headers.FEN && headers.SetUp !== '0' ? new Chess(headers.FEN) : new Chess(); } catch (e) { game = new Chess(); }
-  const moves = [];
-  for (const raw of tokens) {
-    if (/^\d+\.+$/.test(raw)) continue;
-    if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(raw)) { headers.Result = raw; continue; }
-    const token = raw.replace(/^\d+\.+/, '');
-    if (!token) continue;
-    const move = game.sanToMove(token);
-    if (!move) continue;
-    const san = game.moveToSan(move);
-    const before = game.clone();
-    game.makeMove(move);
-    moves.push({ san, move, before, fenBefore: before.fen(), pieceType: typeOf(move.piece) });
-  }
-  return { headers, moves, finalFen: game.fen() };
-}
-
-/* تقييم سريع لموضع (من وجهة نظر الأبيض) */
-function quickEval(game, depth = 2) {
-  const r = searchBestMove(game, { depth });
-  if (!r.move) return game.inCheck() ? (game.turn === WHITE ? -100000 : 100000) : 0;
-  const sign = game.turn === WHITE ? 1 : -1;
-  return Math.round(r.score * sign);
-}
-
-/**
- * تحليل كامل للمباراة.
- * @returns {{moves:Array, accuracy:{white:number,black:number}, summary:object}}
- */
-function analyzeGame(moves, depth = 2, onProgress) {
-  const rows = [];
-  let prevEval = 0;
-  let whiteLoss = 0, blackLoss = 0, whiteMoves = 0, blackMoves = 0;
-
-  for (let i = 0; i < moves.length; i++) {
-    const item = moves[i];
-    const game = new Chess(item.fenBefore);
-    const mover = game.turn;
-
-    const best = searchBestMove(game, { depth });
-    const bestScoreWhite = Math.round(best.score * (mover === WHITE ? 1 : -1));
-    const played = game.clone();
-    played.makeMove(item.move);
-    const afterEval = quickEval(played, Math.max(1, depth - 1));
-
-    // الخسارة من وجهة نظر اللاعب اللي حرّك
-    const beforeForMover = bestScoreWhite * (mover === WHITE ? 1 : -1);
-    const afterForMover = afterEval * (mover === WHITE ? 1 : -1);
-    const loss = Math.max(0, beforeForMover - afterForMover);
-    const cls = classify(loss);
-
-    const bestSan = best.move ? game.moveToSan(best.move) : null;
-    if (mover === WHITE) { whiteLoss += loss; whiteMoves++; } else { blackLoss += loss; blackMoves++; }
-
-    rows.push({
-      index: i,
-      number: Math.floor(i / 2) + 1,
-      color: mover === WHITE ? 'w' : 'b',
-      san: item.san,
-      arSan: arabicSan(item.san, item.pieceType),
-      eval: afterEval,
-      evalBefore: bestScoreWhite,
-      loss,
-      cls,
-      bestSan,
-      bestArSan: bestSan ? arabicSan(bestSan, typeOf(best.move.piece)) : null,
-      explain: describeMove(game, item.move),
-      fen: played.fen(),
-    });
-    if (onProgress) onProgress(i + 1, moves.length);
-  }
-
-  const acc = (loss, n) => (n === 0 ? 100 : Math.max(0, Math.min(100, 100 - loss / (n * 2.2))));
-  const blunders = rows.filter((r) => r.cls.key === 'blunder').length;
-  const mistakes = rows.filter((r) => r.cls.key === 'mistake').length;
-  const inaccuracies = rows.filter((r) => r.cls.key === 'inaccuracy').length;
-
-  return {
-    rows,
-    accuracy: { white: Math.round(acc(whiteLoss, whiteMoves)), black: Math.round(acc(blackLoss, blackMoves)) },
-    summary: { blunders, mistakes, inaccuracies, count: rows.length },
-  };
-}
-
-/* اختصار وصف النقلة للقوائم */
-function shortExplain(row) {
-  if (row.cls.key === 'blunder' || row.cls.key === 'mistake') {
-    return row.bestArSan ? `كان أفضل: ${row.bestArSan}` : row.explain;
-  }
-  return row.explain;
-}
-
-return { parsePgn, quickEval, analyzeGame, shortExplain };
 })();
 
 __m["posedit.js"] = (function(){

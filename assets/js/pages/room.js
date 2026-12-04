@@ -4,6 +4,8 @@ import { Chess, sqName } from '../engine.js';
 import { Link } from '../net.js';
 import { icon } from '../icons.js';
 import { toast } from '../ui.js';
+import { parsePgn } from '../analysis.js';
+import { evalGame, lightRows, summarizeGame, summaryHTML } from '../gamestats.js';
 
 const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PROMO = { 5: 'q', 4: 'r', 3: 'b', 2: 'n' };
@@ -262,6 +264,38 @@ function room(root, ctx, id) {
       <p class="sh-small sh-muted" style="margin:0">عايز تلعب تاني؟ اضغط «مباراة جديدة» — لو الخصم لسه موجود هيبدأ معاك.</p>`;
     paintTurn();
     toast('خلصت: ' + (RESULT[reason] || ''));
+    roomAccuracy();
+  }
+
+  /* دقة المباراة بنفس حساب صفحة التحليل (Stockfish محلي في المتصفح) */
+  async function roomAccuracy() {
+    let pgn = '';
+    (st.sans || []).forEach((san, i) => { if (i % 2 === 0) pgn += `${i / 2 + 1}. `; pgn += san + ' '; });
+    pgn = pgn.trim();
+    const host = document.createElement('div');
+    host.className = 'acc-host';
+    host.style.marginTop = '.7rem';
+    resultCard.appendChild(host);
+    let parsed = null;
+    try { parsed = parsePgn(pgn); } catch (e) { parsed = null; }
+    if (!parsed || parsed.moves.length < 4) { host.innerHTML = '<p class="sh-small sh-muted">المباراة قصيرة قوي، مفيش دقة تتحسب.</p>'; return; }
+    host.innerHTML = '<p class="sh-small sh-muted" id="rmAccMsg">بنحسب دقة المباراة بـ Stockfish…</p><div class="sh-bar"><span id="rmAccBar" style="width:0%"></span></div>';
+    try {
+      const ev = await evalGame(parsed, 12, {
+        pgn,
+        cancelled: () => !host.isConnected,
+        onProgress: (d, all) => {
+          const bar = host.querySelector('#rmAccBar'); const msg = host.querySelector('#rmAccMsg');
+          if (bar) bar.style.width = Math.round((d / all) * 100) + '%';
+          if (msg) msg.textContent = `بنحسب دقة المباراة… ${d} من ${all}`;
+        },
+      });
+      if (!ev || !host.isConnected) return;
+      const sum = summarizeGame(lightRows(parsed, ev));
+      host.innerHTML = summaryHTML(sum, { w: myColor === 'w' ? 'إنت' : 'الخصم', b: myColor === 'b' ? 'إنت' : 'الخصم' }, myColor);
+    } catch (e) {
+      host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة.</p>';
+    }
   }
 
   function reset() {
