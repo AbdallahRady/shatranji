@@ -460,6 +460,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'knight-path',
+    title: 'الحصان',
+    level: 'متوسط',
+    tag: 'لو حصانك بيقف في الحرف',
+    blurb: 'الحصان أغرب قطعة على الرقعة: بيقفز فوق القطع، وبيكسب مادة بالشوكة. المسار ده بيعلمك الشوكة، المربع المحمي، والمربع الغلط.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر الحصان',
+        note: 'الشوكة، المربع المحمي، والحرف.',
+        items: [
+          { t: 'book', id: 'knight' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'مسائل شوكة وكش مزدوج.',
+        items: [
+          { t: 'puzzle', id: 'p2' },
+          { t: 'puzzle', id: 'p8' },
+          { t: 'puzzle', id: 'p15' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز القطع والقواعد.',
+        items: [
+          { t: 'quiz', id: 'q1' },
+          { t: 'quiz', id: 'q5' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
