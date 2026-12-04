@@ -150,6 +150,43 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'endgame-path',
+    title: 'النهايات اللي بتحسم',
+    level: 'متوسط',
+    tag: 'لما توصل لنهاية ومتعرفش تكسبها',
+    blurb: 'أغلب النقاط اللي بتضيع ببتضيع بعد النقلة الأربعين، مش في الافتتاحية. المسار ده بيخليك تعرف تقفل المباراة.',
+    minutes: 50,
+    units: [
+      {
+        title: 'البيدق بيمشي إمتى',
+        note: 'الترقية والتجاوز، ومتى البيدق بيبقى خطر حقيقي.',
+        items: [
+          { t: 'lesson', id: 'promotion' },
+          { t: 'puzzle', id: 'p9' },
+          { t: 'puzzle', id: 'p10' },
+        ],
+      },
+      {
+        title: 'دفتر النهايات',
+        note: 'المربع، الملك قدام البيدق، والرخ اللي بيقص الطريق.',
+        items: [
+          { t: 'book', id: 'endgames' },
+          { t: 'link', href: '#/engine', title: 'جرّب نهاية على المحرك', note: 'حط وضع نهاية واختبر نفسك' },
+        ],
+      },
+      {
+        title: 'اقفل المباراة',
+        note: 'تمارين مات ونهايات تحت ضغط.',
+        items: [
+          { t: 'puzzle', id: 'p3' },
+          { t: 'puzzle', id: 'p12' },
+          { t: 'puzzle', id: 'p16' },
+          { t: 'quiz', id: 'q6' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];

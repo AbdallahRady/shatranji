@@ -38,6 +38,9 @@ export function itemDone(it) {
     const ch = Object.keys((store.get('books', {}) || {})[it.id] || {}).length;
     return ch >= b.chapters.length;
   }
+  /* عناصر «خطوة» هي لينكات للتحليل أو المحرك، مفيش علامة إنجاز ليها، فبنعتبرها متخطّية
+     عشان المسار يقدر يوصل ١٠٠٪ والزرار ما يعلّقش عليها */
+  if (it.t === 'link') return true;
   return false;
 }
 

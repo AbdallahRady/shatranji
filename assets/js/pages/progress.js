@@ -6,6 +6,7 @@ import { BOOKS } from '../../../data/library.js';
 import { ring } from '../ui.js';
 import { icon } from '../icons.js';
 import { allNotes } from '../notes.js';
+import { COURSES } from '../../../data/courses.js';
 
 const cnt = (o) => Object.keys(o || {}).length;
 const chaptersDone = (d) => Object.values(d.books || {}).reduce((a, b) => a + cnt(b), 0);
@@ -15,6 +16,20 @@ const gamesWon = (d) => (d.games || []).filter((g) => (g.result === '1-0' && g.p
 const roundsDone = (d) => Object.values(d.train || {}).reduce((a, t) => a + ((t.rounds && t.rounds.n) || 0), 0);
 const dailyStreak = (d) => (d.daily || {}).streak || 0;
 const notesCount = (d) => cnt(d.notes);
+/* نفس منطق «خلصت العنصر ده؟» اللي في صفحة الكورسات، من غير استيراد بين الصفحات */
+const itemDone = (it) => {
+  if (it.t === 'lesson') return !!(store.get('lessons', {}) || {})[it.id];
+  if (it.t === 'puzzle') return !!(store.get('puzzles', {}) || {})[it.id];
+  if (it.t === 'quiz') return !!(store.get('quizzes', {}) || {})[it.id];
+  if (it.t === 'book') {
+    const b = BOOKS.find((x) => x.id === it.id);
+    return b ? Object.keys((store.get('books', {}) || {})[it.id] || {}).length >= b.chapters.length : false;
+  }
+  if (it.t === 'link') return true;
+  return false;
+};
+const coursesComplete = () => COURSES.filter((c) => c.units.flatMap((u) => u.items).every(itemDone)).length;
+const unitsComplete = () => COURSES.reduce((a, c) => a + c.units.filter((u) => u.items.every(itemDone)).length, 0);
 
 /* كل إنجاز ليه هدف ورقم حالي — كده نقدر نقول للاعب باقي كام بالظبط */
 const ACHIEVEMENTS = [
@@ -27,6 +42,8 @@ const ACHIEVEMENTS = [
   { id: 'first_book', title: 'قارئ', desc: 'خلص أول فصل من كتاب', icon: 'book', goal: 1, now: chaptersDone },
   { id: 'book_done', title: 'كتاب كامل', desc: 'خلص كتاب لآخره', icon: 'chart', goal: 1, now: booksComplete },
   { id: 'books_three', title: 'مكتبة صغيرة', desc: 'خلص 3 كتب كاملة', icon: 'trophy', goal: 3, now: booksComplete },
+  { id: 'course_done', title: 'مسار كامل', desc: 'خلّص مسار كورس لآخره', icon: 'cap', goal: 1, now: coursesComplete },
+  { id: 'units_five', title: 'خمس وحدات', desc: 'خلّص 5 وحدات كاملة', icon: 'chart', goal: 5, now: unitsComplete },
   { id: 'first_game', title: 'أول مباراة', desc: 'العب مباراة كاملة', icon: 'play', goal: 1, now: gamesPlayed },
   { id: 'win_game', title: 'أول فوز', desc: 'اكسب مباراة', icon: 'flag', goal: 1, now: gamesWon },
   { id: 'ten_games', title: 'لاعب منتظم', desc: 'العب 10 مباريات', icon: 'dice', goal: 10, now: gamesPlayed },
