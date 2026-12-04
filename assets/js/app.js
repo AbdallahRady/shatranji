@@ -49,6 +49,20 @@ let cleanup = null;
 function buildNav() {
   const nav = document.getElementById('nav');
   nav.innerHTML = ROUTES.map((r) => `<a href="#${r.path}" data-path="${r.path}">${r.title}</a>`).join('');
+  const acts = document.querySelector('.sh-top-actions');
+  if (acts && !document.getElementById('navBtn')) {
+    const btn = document.createElement('button');
+    btn.id = 'navBtn'; btn.type = 'button'; btn.className = 'sh-icon-btn sh-nav-btn';
+    btn.setAttribute('aria-controls', 'nav'); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>القايمة</span>';
+    acts.insertBefore(btn, acts.firstChild);
+    const setOpen = (o) => { document.body.classList.toggle('nav-open', o); btn.setAttribute('aria-expanded', String(o)); };
+    btn.addEventListener('click', () => setOpen(!document.body.classList.contains('nav-open')));
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-open') && !e.target.closest('#nav, #navBtn')) setOpen(false); });
+    window.addEventListener('hashchange', () => setOpen(false));
+  }
 }
 
 function setActive(path) {

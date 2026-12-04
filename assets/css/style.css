@@ -1600,3 +1600,25 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 @media (max-width: 800px) {
   .st > .st-text, .st > .vo-bar, .st > .st-fig { grid-column: 1; grid-row: auto; }
 }
+
+/* header: full inline nav only when it fits, otherwise a menu button with a panel (no clipped words) */
+.sh-topbar-inner { max-width: 1440px; }
+.sh-nav { overflow: visible; flex-wrap: nowrap; gap: 0; }
+.sh-nav a { white-space: nowrap; padding: .45rem .5rem; font-size: .9rem; }
+.sh-nav-btn { display: none; width: auto; padding: 0 .7rem; gap: .4rem; align-items: center; font-weight: 700; font-size: .88rem; }
+.sh-nav-btn span { white-space: nowrap; }
+.sh-logo small { display: none; }
+@media (max-width: 1439px) {
+  .sh-nav-btn { display: inline-flex; }
+  .sh-topbar { position: sticky; }
+  .sh-topbar-inner { flex-wrap: nowrap !important; position: relative; }
+  .sh-top-actions { margin-inline-start: auto; }
+  .sh-nav {
+    display: none !important; position: absolute; top: 100%; inset-inline: 0.6rem; width: auto; margin: 0; order: 0; flex: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .5rem;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .25rem; z-index: 60; overflow: visible;
+  }
+  body.nav-open .sh-nav { display: grid !important; }
+  .sh-nav a { flex: none; padding: .6rem .7rem; font-size: .95rem; border-radius: var(--radius-sm); box-shadow: none !important; }
+  .sh-nav a.active { background: var(--brand-soft); color: var(--text); }
+}
