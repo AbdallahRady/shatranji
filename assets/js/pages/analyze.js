@@ -7,6 +7,9 @@ import { analyse, engineReady, toWhiteCp, stopEngine } from '../sf.js';
 import { store } from '../store.js';
 import { toast } from '../ui.js';
 import { icon } from '../icons.js';
+import { mountImageImport } from '../posedit.js';
+import { coachMove, coachPosition, pvSan, evalPhrase } from '../livecoach.js';
+import { fetchChesscomGame } from '../chesscom.js';
 
 function fmtEv(c) {
   if (Math.abs(c) >= 9000) return (c > 0 ? '+#' : '-#') + Math.max(1, Math.round((10000 - Math.abs(c)) / 10));
@@ -69,12 +72,12 @@ export function render(root, ctx) {
 
   root.innerHTML = `
     <h1>تحليل المباراة</h1>
-    <p class="sh-muted">حلّل مباراة كاملة على رقعة حيّة: تقييم كل نقلة بمحرك Stockfish جوه المتصفح، وتصنيف كل نقلة، وأفضل نقلة كانت إيه — مع سهم على الرقعة.</p>
+    <p class="sh-muted">حلّل مباراة كاملة على رقعة حيّة، ومعاك مدرب بيشرح كل نقلة. تقييم بمحرك Stockfish جوه المتصفح، وتصنيف كل نقلة، وأفضل نقلة كانت إيه مع سهم على الرقعة. المباراة تيجي من لينك Lichess أو chess.com، أو PGN، أو صورة رقعة.</p>
 
     <div class="sh-card">
       <label class="sh-small sh-muted">لينك المباراة</label>
       <div class="sh-row" style="gap:.4rem;margin:.25rem 0 .7rem">
-        <input class="sh-input" id="linkIn" style="flex:1" placeholder="https://lichess.org/xxxxxxxx" value="${presetLink ? 'https://lichess.org/' + presetLink : ''}">
+        <input class="sh-input" id="linkIn" style="flex:1" placeholder="لينك من Lichess أو chess.com" value="${presetLink ? 'https://lichess.org/' + presetLink : ''}">
         <button class="sh-btn sh-btn-primary" id="linkBtn">${icon('search')} حلّل اللينك</button>
       </div>
       <details id="pgnBox" ${preset ? 'open' : ''}>
@@ -97,8 +100,10 @@ export function render(root, ctx) {
         </select>
         <span class="sh-small sh-muted" id="engState">المحرك: لسه</span>
       </div>
-      <p class="sh-small sh-muted" id="linkNote" style="margin:.6rem 0 0"></p>
+      <div class="sh-small sh-muted" id="linkNote" style="margin:.6rem 0 0" role="status"></div>
     </div>
+
+    <div class="sh-card" id="imgCard" style="margin-top:1rem"></div>
 
     <div id="results"></div>`;
 
@@ -109,6 +114,8 @@ export function render(root, ctx) {
   const depthSel = root.querySelector('#depthSel');
   const results = root.querySelector('#results');
   const state = { cancelled: false, rows: [], idx: 0, timer: null, pgn: '', board: null };
+
+  const imp = mountImageImport(root.querySelector('#imgCard'), { onAnalyse: (fen) => analysePositionFen(fen) });
 
   engineReady()
     .then(() => { engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; })
@@ -171,28 +178,45 @@ export function render(root, ctx) {
     }
     if (link.kind === 'chesscom') {
       const url = link.url || ('https://www.chess.com/game/live/' + link.id);
-      results.innerHTML = `
-        <div class="sh-card" style="margin-top:1rem">
-          <div class="sh-between" style="margin-bottom:.4rem">
-            <b>لينك chess.com</b><span class="sh-chip">خطوة واحدة زيادة</span>
-          </div>
-          <p class="sh-small" style="margin:.2rem 0 .5rem">chess.com مش بيسمح لأي موقع تاني يقرا مباراة من اللينك — ده حاجز عندهم مش مشكلة في الموقع، وجربناه في متصفح حقيقي واترفض. الخطوات دي بتاخد ٣ لمسات:</p>
-          <ol class="sh-small sh-muted" style="padding-inline-start:1.1rem;line-height:1.9;margin:0 0 .6rem">
-            <li>افتح المباراة من الزرار اللي تحت.</li>
-            <li>دوس <b>Share</b> ← <b>PGN</b> ← <b>Copy</b>.</li>
-            <li>ارجع هنا، دوس «الصق من الحافظة»، وبعدين «حلّل النص».</li>
-          </ol>
-          <div class="sh-row" style="gap:.4rem">
-            <a class="sh-btn sh-btn-primary" href="${url}" target="_blank" rel="noopener">افتح المباراة على chess.com</a>
-            <button class="sh-btn sh-btn-ghost" id="openPgn">${icon('book')} الصق PGN</button>
-          </div>
-        </div>`;
-      const b = results.querySelector('#openPgn');
-      if (b) b.addEventListener('click', () => {
-        root.querySelector('#pgnBox').open = true;
-        pgnEl.focus();
-        pgnEl.scrollIntoView({ block: 'center' });
-      });
+      results.innerHTML = '';
+      const logHtml = (att) => att.map((a) => `<li class="${a.ok ? 'ok' : 'bad'}">${a.ok ? '✓' : '✕'} ${a.route} (${a.kind === 'live' ? 'لايف' : 'يومي'}): ${a.ok ? 'اشتغل في ' + AR((a.ms / 1000).toFixed(1)).replace('.', '٫') + ' ثانية' : a.why}</li>`).join('');
+      noteEl.innerHTML = '<b>بنجيب المباراة من chess.com…</b><ul class="cc-log" id="ccLog"></ul>';
+      try {
+        const got = await fetchChesscomGame(link.id, (att) => { const ul = noteEl.querySelector('#ccLog'); if (ul) ul.innerHTML = logHtml(att); });
+        noteEl.innerHTML = `<b>جبناها من chess.com عن طريق ${got.route}</b> (${AR(got.plies)} نصف نقلة).<ul class="cc-log">${logHtml(got.attempts)}</ul>`;
+        pgnEl.value = got.pgn;
+        runAnalysis(got.pgn);
+      } catch (err) {
+        const att = (err && err.attempts) || [];
+        noteEl.innerHTML = '';
+        results.innerHTML = `
+          <div class="sh-card" style="margin-top:1rem">
+            <div class="sh-between" style="margin-bottom:.4rem">
+              <b>معرفناش نسحب المباراة من لينك chess.com</b><span class="sh-chip">خطوة زيادة</span>
+            </div>
+            <p class="sh-small" style="margin:.2rem 0 .4rem">chess.com بيمنع المواقع التانية من قراءة المباريات مباشرة، فجربنا الوسطاء العامة واحد واحد وده اللي حصل:</p>
+            <ul class="cc-log">${logHtml(att)}</ul>
+            <p class="sh-small" style="margin:.5rem 0 .4rem">الطريقة اللي بتشتغل دايمًا، ٣ لمسات:</p>
+            <ol class="sh-small sh-muted" style="padding-inline-start:1.1rem;line-height:1.9;margin:0 0 .6rem">
+              <li>افتح المباراة من الزرار اللي تحت.</li>
+              <li>دوس <b>Share</b> ← <b>PGN</b> ← <b>Copy</b>.</li>
+              <li>ارجع هنا، دوس «الصق من الحافظة»، وبعدين «حلّل النص».</li>
+            </ol>
+            <div class="sh-row" style="gap:.4rem;flex-wrap:wrap">
+              <button class="sh-btn" id="ccRetry">جرّب تاني</button>
+              <a class="sh-btn sh-btn-primary" href="${url}" target="_blank" rel="noopener">افتح المباراة على chess.com</a>
+              <button class="sh-btn" id="openPgn">الصق PGN</button>
+            </div>
+          </div>`;
+        const b = results.querySelector('#openPgn');
+        if (b) b.addEventListener('click', () => {
+          root.querySelector('#pgnBox').open = true;
+          pgnEl.focus();
+          pgnEl.scrollIntoView({ block: 'center' });
+        });
+        const rt = results.querySelector('#ccRetry');
+        if (rt) rt.addEventListener('click', () => resolveLink(link));
+      }
       return;
     }
     noteEl.textContent = 'اللينك ده مش من Lichess ولا chess.com. الصق الـ PGN من الموقع اللي لعبت عليه.';
@@ -226,6 +250,7 @@ export function render(root, ctx) {
     const fens = moves.map((m) => m.fenBefore).concat([parsed.finalFen]);
     const evals = [];
     const bests = [];
+    const pvs = [];
     for (let i = 0; i < fens.length; i++) {
       if (state.cancelled) return;
       const g = new Chess(fens[i]);
@@ -239,6 +264,7 @@ export function render(root, ctx) {
       const cp = res ? toWhiteCp(res.score, turnWhite) : 0;
       evals.push(cp);
       bests.push(res ? res.best : null);
+      pvs.push(res ? res.pv : []);
       const pct = Math.round(((i + 1) / fens.length) * 100);
       const bar = document.getElementById('progBar');
       const txt = document.getElementById('progText');
@@ -249,10 +275,10 @@ export function render(root, ctx) {
     }
     if (state.cancelled) return;
     engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
-    build(parsed, evals, bests, depth);
+    build(parsed, evals, bests, depth, pvs);
   }
 
-  function build(parsed, evals, bests, depth) {
+  function build(parsed, evals, bests, depth, pvs) {
     const moves = parsed.moves;
     const rows = moves.map((item, i) => {
       const g = new Chess(item.fenBefore);
@@ -294,6 +320,12 @@ export function render(root, ctx) {
         key,
         cls,
         explain: describeMove(g, item.move),
+        evalBefore: before,
+        pvBefore: pvs[i] || [],
+        replyUci: bests[i + 1] || null,
+        fenBefore: item.fenBefore,
+        mv: item.move,
+        depth,
         fen: after2Fen(item, parsed),
       };
     });
@@ -336,8 +368,9 @@ export function render(root, ctx) {
               <span class="sh-chip" id="visEval">—</span>
             </div>
             <div id="visMove" style="font-size:1.25rem;font-weight:800;margin-bottom:.25rem">—</div>
-            <p class="sh-small" id="visExplain" style="margin:.1rem 0 .45rem;line-height:1.8">—</p>
-            <p class="sh-small" id="visBest" style="margin:0 0 .6rem;color:var(--brand-2)"></p>
+            <div class="an-coach" id="visCoach" aria-live="polite"></div>
+            <p class="sh-small" id="visExplain" hidden></p>
+            <p class="sh-small" id="visBest" hidden></p>
             <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="firstBtn">⏮</button>
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">◀</button>
@@ -420,6 +453,16 @@ export function render(root, ctx) {
     const visExplain = results.querySelector('#visExplain');
     const visBest = results.querySelector('#visBest');
 
+    const coachEl = results.querySelector('#visCoach');
+    function renderCoach(r) {
+      let lines;
+      try {
+        lines = coachMove({ fenBefore: r.fenBefore, move: r.mv, key: r.key, loss: r.loss, evalBefore: r.evalBefore, evalAfter: r.eval, bestUci: r.bestUci, pvBefore: r.pvBefore, replyUci: r.replyUci, depth: r.depth });
+      } catch (e) { lines = [{ tone: 'info', text: r.explain }]; }
+      coachEl.innerHTML = `<div class="co-h"><span class="co-dot"></span><b>المدرب</b><span class="sh-small sh-muted">بيشرح النقلة دي</span></div>` +
+        lines.map((l) => `<p class="co-l co-${l.tone}">${l.text}</p>`).join('');
+    }
+
     function show(i) {
       if (!rows.length) return;
       state.idx = Math.max(0, Math.min(rows.length - 1, i));
@@ -435,6 +478,7 @@ export function render(root, ctx) {
       visMove.textContent = r.arSan;
       visExplain.textContent = r.explain;
       visBest.textContent = r.bestArSan && r.bestUci !== r.uci ? 'الأفضل كان: ' + r.bestArSan : '';
+      renderCoach(r);
       results.querySelectorAll('tr[data-row]').forEach((tr) => tr.classList.toggle('an-on', Number(tr.dataset.row) === state.idx));
     }
 
@@ -480,6 +524,76 @@ export function render(root, ctx) {
     results.scrollIntoView({ block: 'start' });
   }
 
+  async function analysePositionFen(fen) {
+    state.cancelled = false;
+    const depth = Number(depthSel.value) || 12;
+    results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>المحرك بيحلّل الموضع…</b><div class="sh-bar" style="margin-top:.6rem"><span style="width:60%"></span></div></div>`;
+    let res;
+    try {
+      await engineReady();
+      engEl.textContent = 'المحرك: بيحلّل…';
+      res = await analyse(fen, { depth: Math.max(depth, 14) });
+      engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
+    } catch (e) {
+      results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>المحرك مش راضي يشتغل في المتصفح ده</b><p class="sh-small sh-muted" style="margin:.4rem 0 0">جرّب تحديث الصفحة أو متصفح تاني.</p></div>`;
+      return;
+    }
+    if (state.cancelled) return;
+    const g0 = new Chess(fen);
+    const evalWhite = toWhiteCp(res.score, g0.turn === WHITE);
+    const seq = [{ fen, from: null, to: null, label: 'الموضع الحالي' }];
+    const gg = new Chess(fen);
+    (res.pv || []).slice(0, 8).forEach((u) => {
+      const m = gg.moveFromUci(u);
+      if (!m) return;
+      const sn = arabicSan(gg.moveToSan(m), typeOf(m.piece));
+      gg.makeMove(m);
+      seq.push({ fen: gg.fen(), from: m.from, to: m.to, label: sn });
+    });
+    const best = res.best ? g0.moveFromUci(res.best) : null;
+    const lines = coachPosition({ fen, evalWhite, bestUci: res.best, pv: res.pv, depth: res.depth || depth });
+    results.innerHTML = `
+      <div class="sh-card" style="margin-top:1rem">
+        <div class="sh-between" style="margin-bottom:.6rem">
+          <b>تحليل الموضع</b>
+          <div class="sh-row" style="gap:.35rem"><span class="sh-chip">عمق ${AR(res.depth || depth)}</span><span class="sh-chip" id="pvEval">${fmtEv(evalWhite)}</span></div>
+        </div>
+        <div class="an-vis">
+          <div><div id="liveBoard"></div></div>
+          <div class="an-vis-side">
+            <div class="an-coach" aria-live="polite">
+              <div class="co-h"><span class="co-dot"></span><b>المدرب</b><span class="sh-small sh-muted">شرح الموضع</span></div>
+              ${lines.map((l) => `<p class="co-l co-${l.tone}">${l.text}</p>`).join('')}
+            </div>
+            <div class="sh-small" id="pvLine" style="margin:.4rem 0"></div>
+            <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
+              <button class="sh-btn sh-btn-sm" id="pvPrev">◀ رجوع</button>
+              <button class="sh-btn sh-btn-sm" id="pvNext">الخط الأفضل ▶</button>
+              <button class="sh-btn sh-btn-sm" id="flipBtn">اقلب</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const board = new Board(results.querySelector('#liveBoard'), { game: new Chess(fen), interactive: false, playerColor: 'none', showCoords: true });
+    state.board = board;
+    let k = 0;
+    const line = results.querySelector('#pvLine');
+    const showStep = (i) => {
+      k = Math.max(0, Math.min(seq.length - 1, i));
+      board.setPosition(seq[k].fen);
+      if (k === 0) board.setArrows(best ? [{ from: best.from, to: best.to, color: '#4F8A2E' }] : []);
+      else board.setArrows([{ from: seq[k].from, to: seq[k].to, color: '#4F8A2E' }]);
+      line.textContent = k === 0 ? 'السهم الأخضر هو أحسن نقلة. دوس «الخط الأفضل» عشان تشوف المحرك شايف إيه بعدها.' : `الخط الأفضل: النقلة ${AR(k)} من ${AR(seq.length - 1)} — ${seq[k].label}`;
+    };
+    results.querySelector('#pvPrev').addEventListener('click', () => showStep(k - 1));
+    results.querySelector('#pvNext').addEventListener('click', () => showStep(k + 1));
+    results.querySelector('#flipBtn').addEventListener('click', () => { board.flip(); showStep(k); });
+    state.onKey = (e) => { if (e.key === 'ArrowLeft') showStep(k + 1); else if (e.key === 'ArrowRight') showStep(k - 1); };
+    document.addEventListener('keydown', state.onKey);
+    showStep(0);
+    results.scrollIntoView({ block: 'start' });
+  }
+
   function evalGraph(rows) {
     const n = rows.length;
     if (!n) return '';
@@ -505,6 +619,7 @@ export function render(root, ctx) {
     state.cancelled = true;
     clearInterval(state.timer);
     if (state.onKey) document.removeEventListener('keydown', state.onKey);
+    if (imp && imp.destroy) imp.destroy();
     stopEngine();
   };
 }

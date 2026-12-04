@@ -15,7 +15,8 @@ export function parsePgn(text) {
   clean.replace(/\[(\w+)\s+"([^"]*)"\]/g, (m, k, v) => { headers[k] = v; return ''; });
   const body = clean.replace(/\[[^\]]*\]/g, ' ');
   const tokens = body.split(/\s+/).filter(Boolean);
-  const game = new Chess();
+  let game;
+  try { game = headers.FEN && headers.SetUp !== '0' ? new Chess(headers.FEN) : new Chess(); } catch (e) { game = new Chess(); }
   const moves = [];
   for (const raw of tokens) {
     if (/^\d+\.+$/.test(raw)) continue;

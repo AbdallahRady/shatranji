@@ -1416,6 +1416,57 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .sh-nav { scrollbar-width: none; } .sh-nav::-webkit-scrollbar { display: none; }
 .tb-home::before { display: none !important; } .tb-home { padding: 1.6rem 0 2.4rem !important; } .tb-stage { padding: .8rem !important; background: var(--card) !important; border: 1px solid var(--line) !important; } .tb-stage .tb-tag { inset: auto; }
 
+/* ===== استيراد صورة + مدرب لايف + لوج chess.com ===== */
+.pi-drop { display: flex; flex-direction: column; gap: .5rem; align-items: center; text-align: center; padding: 1.1rem; border: 1.5px dashed var(--line-2); border-radius: var(--radius); background: var(--bg-2, var(--bg)); }
+.pi-drop.over, .pi-drop:focus-visible { border-color: var(--accent); outline: none; background: var(--card-2); }
+.pi-msg { min-height: 1.2em; margin: .5rem 0 0; }
+.pi-msg.ok { color: #3E7A25; } .pi-msg.warn { color: #9A6700; } .pi-msg.bad { color: #B3261E; }
+:root[data-theme='dark'] .pi-msg.ok { color: #9BD06A; } :root[data-theme='dark'] .pi-msg.warn { color: #E3B341; } :root[data-theme='dark'] .pi-msg.bad { color: #FF8A80; }
+.pi-stage, .pi-edit { margin-top: .8rem; }
+.pi-stage-h, .pi-edit-h { display: flex; flex-direction: column; gap: .15rem; margin-bottom: .5rem; }
+.pi-crop { position: relative; max-width: 420px; touch-action: none; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; line-height: 0; }
+.pi-crop-in { position: relative; display: block; }
+.pi-cv { width: 100%; height: auto; display: block; cursor: crosshair; }
+.pi-box { position: absolute; border: 2px solid var(--accent); background: rgba(129,182,76,.12); pointer-events: none; }
+.pi-edit-body { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.pi-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; }
+.pi-sq { position: relative; padding: 0; border: 0; border-radius: 0; cursor: pointer; display: block; min-width: 0; }
+.pi-sq.lt { background: #EEEED2; } .pi-sq.dk { background: #769656; }
+.pi-sq svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.pi-sq.low { outline: 3px solid #E08A00; outline-offset: -3px; z-index: 1; }
+.pi-sq.flash { animation: piflash .5s; }
+@keyframes piflash { 50% { filter: brightness(1.25); } }
+.pi-sq:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; z-index: 2; }
+.pi-rk, .pi-fl { position: absolute; font: 700 .6rem/1 var(--font-ui, sans-serif); font-style: normal; opacity: .7; pointer-events: none; }
+.pi-rk { top: 2px; inset-inline-start: 2px; } .pi-fl { bottom: 2px; inset-inline-end: 3px; }
+.pi-pal { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; margin-top: .5rem; }
+.pi-pb { aspect-ratio: 1; padding: 1px; background: var(--card-2); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 0; color: var(--text); }
+.pi-pb svg { width: 100%; height: 100%; }
+.pi-pb.on { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: var(--card); }
+.pi-side { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.pi-fs { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .5rem .7rem; display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0; }
+.pi-fs legend { font-size: .85rem; color: var(--muted); padding: 0 .3rem; }
+.pi-fs label { font-size: .92rem; display: inline-flex; gap: .3rem; align-items: center; }
+.pi-fen-l { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: var(--muted); }
+.pi-fen-l input { font-size: .8rem; }
+.pi-ok { display: flex; gap: .4rem; align-items: center; font-weight: 600; }
+.pi-err { color: #B3261E; min-height: 1.2em; } :root[data-theme='dark'] .pi-err { color: #FF8A80; }
+#piGo[disabled] { opacity: .5; cursor: not-allowed; }
+@media (max-width: 760px) { .pi-edit-body { grid-template-columns: minmax(0, 1fr); } .pi-pal { grid-template-columns: repeat(7, 1fr); } }
+
+.an-coach { border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: var(--radius-sm); padding: .7rem .85rem; background: var(--card); margin-bottom: .6rem; }
+.co-h { display: flex; gap: .45rem; align-items: center; margin-bottom: .4rem; }
+.co-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.co-l { margin: .3rem 0; line-height: 1.85; font-size: .94rem; }
+.co-bad { color: #B3261E; font-weight: 600; } .co-warn { color: #9A6700; } .co-good { color: #3E7A25; }
+.co-meta { color: var(--muted); font-size: .78rem; } .co-info { color: var(--text); }
+:root[data-theme='dark'] .co-bad { color: #FF8A80; } :root[data-theme='dark'] .co-warn { color: #E3B341; } :root[data-theme='dark'] .co-good { color: #9BD06A; }
+.cc-log { list-style: none; margin: .4rem 0; padding: 0; font-size: .85rem; }
+.cc-log li { padding: .15rem 0; } .cc-log li.ok { color: #3E7A25; } .cc-log li.bad { color: var(--muted); }
+:root[data-theme='dark'] .cc-log li.ok { color: #9BD06A; }
+.pi-board { aspect-ratio: auto; grid-auto-rows: auto; }
+.pi-sq { aspect-ratio: 1 / 1; height: auto; }
+
 </style>
 </head>
 <body>
@@ -4644,6 +4695,403 @@ const NOTEBOOKS_9 = [
 return { NOTEBOOKS_9 };
 })();
 
+__m["boardscan.js"] = (function(){
+/* قراءة رقعة شطرنج من صورة (لقطة شاشة) بالمتصفح، من غير سيرفر ولا مكتبة.
+   الطريقة: نلاقي مربع الرقعة، نقسمه ٦٤ خانة، كل خانة نستخرج منها شكل القطعة (silhouette)
+   ونقارنه بأشكال القطع الستة. النتيجة تخمين، ولازم المستخدم يراجعها قبل التحليل. */
+const { PIECE_URI } = __m["pieces.js"];
+
+const N = 48; // حجم الخانة بعد التصغير
+const TYPES = ['P', 'N', 'B', 'R', 'Q', 'K'];
+
+/* ---------- تحميل الصورة ---------- */
+function loadImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { resolve({ img, url }); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('الصورة دي مش مفهومة. جرّب PNG أو JPG.')); };
+    img.src = url;
+  });
+}
+
+function imageToCanvas(img, maxSide = 1800) {
+  const s = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(8, Math.round(img.naturalWidth * s));
+  c.height = Math.max(8, Math.round(img.naturalHeight * s));
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#fff';
+  x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+/* ---------- لقاء الرقعة تلقائي ---------- */
+function detectBoard(canvas) {
+  const sc = Math.min(1, 420 / Math.max(canvas.width, canvas.height));
+  const w = Math.max(8, Math.round(canvas.width * sc));
+  const h = Math.max(8, Math.round(canvas.height * sc));
+  const t = document.createElement('canvas');
+  t.width = w; t.height = h;
+  const tx = t.getContext('2d', { willReadFrequently: true });
+  tx.drawImage(canvas, 0, 0, w, h);
+  const d = tx.getImageData(0, 0, w, h).data;
+
+  const bins = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    const k = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+    let b = bins.get(k);
+    if (!b) { b = { k, n: 0, r: 0, g: 0, b: 0 }; bins.set(k, b); }
+    b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2];
+  }
+  const top = [...bins.values()].sort((a, z) => z.n - a.n).slice(0, 8)
+    .map((b) => ({ n: b.n, c: [b.r / b.n, b.g / b.n, b.b / b.n] }));
+  const lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+
+  let best = null;
+  for (let i = 0; i < top.length; i++) {
+    for (let j = i + 1; j < top.length; j++) {
+      const A = top[i].c, B = top[j].c;
+      if (Math.abs(lum(A) - lum(B)) < 14 && dist(A, B) < 40) continue;
+      const rows = new Float32Array(h), cols = new Float32Array(w);
+      let cnt = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const p = (y * w + x) * 4;
+          const c = [d[p], d[p + 1], d[p + 2]];
+          if (dist(c, A) < 36 || dist(c, B) < 36) { rows[y]++; cols[x]++; cnt++; }
+        }
+      }
+      if (cnt < w * h * 0.08) continue;
+      const mr = Math.max(...rows), mc = Math.max(...cols);
+      let y0 = 0, y1 = h - 1, x0 = 0, x1 = w - 1;
+      while (y0 < h && rows[y0] < mr * 0.5) y0++;
+      while (y1 > 0 && rows[y1] < mr * 0.5) y1--;
+      while (x0 < w && cols[x0] < mc * 0.5) x0++;
+      while (x1 > 0 && cols[x1] < mc * 0.5) x1--;
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      if (bw < 40 || bh < 40) continue;
+      const ratio = bw / bh;
+      if (ratio < 0.9 || ratio > 1.1) continue;
+      const fill = cnt / (bw * bh);
+      if (fill < 0.5) continue;
+      // فحص الشطرنج: الخانات المتبادلة
+      const cell = ((bw + bh) / 2) / 8;
+      let ok = 0, tot = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const px = Math.round(x0 + (c + 0.5) * cell + cell * 0.38);
+          const py = Math.round(y0 + (r + 0.5) * cell + cell * 0.38);
+          const pxx = Math.min(w - 1, px), pyy = Math.min(h - 1, py);
+          const p = (pyy * w + pxx) * 4;
+          const col = [d[p], d[p + 1], d[p + 2]];
+          const dA = dist(col, A), dB = dist(col, B);
+          if (Math.min(dA, dB) > 40) continue;
+          tot++;
+          const wantA = (r + c) % 2 === 0;
+          if ((dA < dB) === wantA || (dB < dA) === !wantA) ok++;
+        }
+      }
+      // تطابق إما بالترتيب ده أو العكس
+      const frac = tot ? Math.max(ok, tot - ok) / tot : 0;
+      if (tot < 20 || frac < 0.85) continue;
+      const score = bw * bh * frac;
+      if (!best || score > best.score) best = { score, x: x0, y: y0, w: bw, h: bh, frac };
+    }
+  }
+  if (!best) return null;
+  const size = Math.round(((best.w + best.h) / 2) / sc);
+  return { x: Math.round(best.x / sc), y: Math.round(best.y / sc), size, auto: true };
+}
+
+/* ---------- استخراج شكل القطعة من خانة ---------- */
+function maskOfCell(data) {
+  // data: RGBA بحجم N×N
+  const ring = [];
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      if (x < 2 || y < 2 || x >= N - 2 || y >= N - 2) ring.push((y * N + x) * 4);
+    }
+  }
+  const med = (ch) => {
+    const v = ring.map((p) => data[p + ch]).sort((a, b) => a - b);
+    return v[v.length >> 1];
+  };
+  const bg = [med(0), med(1), med(2)];
+  const like = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) {
+    const p = i * 4;
+    like[i] = Math.abs(data[p] - bg[0]) + Math.abs(data[p + 1] - bg[1]) + Math.abs(data[p + 2] - bg[2]) < 54 ? 1 : 0;
+  }
+  const reached = new Uint8Array(N * N);
+  const stack = [];
+  const push = (i) => { if (like[i] && !reached[i]) { reached[i] = 1; stack.push(i); } };
+  for (let k = 0; k < N; k++) { push(k); push((N - 1) * N + k); push(k * N); push(k * N + N - 1); }
+  while (stack.length) {
+    const i = stack.pop();
+    const x = i % N, y = (i / N) | 0;
+    if (x > 0) push(i - 1);
+    if (x < N - 1) push(i + 1);
+    if (y > 0) push(i - N);
+    if (y < N - 1) push(i + N);
+  }
+  const mask = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) mask[i] = reached[i] ? 0 : 1;
+  // أكبر مكوّن متصل (٨ اتجاهات)
+  const lab = new Int16Array(N * N);
+  let best = { id: 0, n: 0 }, id = 0;
+  for (let s = 0; s < N * N; s++) {
+    if (!mask[s] || lab[s]) continue;
+    id++;
+    let n = 0;
+    const st = [s]; lab[s] = id;
+    while (st.length) {
+      const i = st.pop(); n++;
+      const x = i % N, y = (i / N) | 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+          const j = ny * N + nx;
+          if (mask[j] && !lab[j]) { lab[j] = id; st.push(j); }
+        }
+      }
+    }
+    if (n > best.n) best = { id, n };
+  }
+  const out = new Uint8Array(N * N);
+  let x0 = N, y0 = N, x1 = -1, y1 = -1;
+  for (let i = 0; i < N * N; i++) {
+    if (lab[i] === best.id && best.n) {
+      out[i] = 1;
+      const x = i % N, y = (i / N) | 0;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  // لون القطعة: نقشّر ٣ بيكسل من الحافة (الإطار الأسود) ونحسب الفاتح مقابل الغامق في الداخل
+  let inner = out;
+  for (let pass = 0; pass < 3; pass++) {
+    const nx = new Uint8Array(N * N);
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      const i = y * N + x;
+      if (inner[i] && inner[i - 1] && inner[i + 1] && inner[i - N] && inner[i + N]) nx[i] = 1;
+    }
+    inner = nx;
+  }
+  let light = 0, dark = 0;
+  const ls = [];
+  for (let i = 0; i < N * N; i++) {
+    if (!inner[i]) continue;
+    const p = i * 4;
+    const L = 0.3 * data[p] + 0.59 * data[p + 1] + 0.11 * data[p + 2];
+    ls.push(L);
+    if (L > 140) light++; else if (L < 90) dark++;
+  }
+  ls.sort((a, b) => a - b);
+  const il = ls.length ? ls[ls.length >> 1] : 128;
+  const ratio = light + dark ? light / (light + dark) : 0.5;
+  return {
+    mask: out, area: best.n, bbox: best.n ? [x0, y0, x1, y1] : null,
+    ratio, il, bg,
+  };
+}
+
+const G = 24;
+function sigCell(mask) {
+  const s = new Uint8Array(G * G), f = N / G;
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    let n = 0;
+    for (let yy = 0; yy < f; yy++) for (let xx = 0; xx < f; xx++) n += mask[(y * f + yy) * N + x * f + xx];
+    s[y * G + x] = n >= f * f / 2 ? 1 : 0;
+  }
+  return s;
+}
+function sigBox(mask, bb) {
+  const s = new Uint8Array(G * G);
+  const bw = bb[2] - bb[0] + 1, bh = bb[3] - bb[1] + 1;
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const sx = bb[0] + Math.min(bw - 1, Math.floor(((x + 0.5) / G) * bw));
+    const sy = bb[1] + Math.min(bh - 1, Math.floor(((y + 0.5) / G) * bh));
+    s[y * G + x] = mask[sy * N + sx];
+  }
+  return s;
+}
+function iou(a, b) {
+  let i = 0, u = 0;
+  for (let k = 0; k < a.length; k++) { if (a[k] && b[k]) i++; if (a[k] || b[k]) u++; }
+  return u ? i / u : 0;
+}
+function shift(sig, dx, dy) {
+  const o = new Uint8Array(G * G);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const nx = x + dx, ny = y + dy;
+    if (nx >= 0 && ny >= 0 && nx < G && ny < G) o[ny * G + nx] = sig[y * G + x];
+  }
+  return o;
+}
+function flipH(sig) {
+  const o = new Uint8Array(G * G);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) o[y * G + (G - 1 - x)] = sig[y * G + x];
+  return o;
+}
+
+/* ---------- قوالب القطع (من طقم الموقع) ---------- */
+let TEMPLATES = null;
+async function templates() {
+  if (TEMPLATES) return TEMPLATES;
+  const out = [];
+  const c = document.createElement('canvas');
+  c.width = N; c.height = N;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  for (const t of TYPES) {
+    const img = new Image();
+    img.src = PIECE_URI['w' + t];
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    for (const bgc of ['#e8e6d0', '#7c9d68']) {
+      x.fillStyle = bgc; x.fillRect(0, 0, N, N);
+      x.drawImage(img, 0, 0, N, N);
+      const m = maskOfCell(x.getImageData(0, 0, N, N).data);
+      if (!m.bbox) continue;
+      const cell = sigCell(m.mask), box = sigBox(m.mask, m.bbox);
+      const h = (m.bbox[3] - m.bbox[1] + 1) / N, wd = (m.bbox[2] - m.bbox[0] + 1) / N;
+      out.push({ t, cell, box, h, wd });
+      if (t === 'N') out.push({ t, cell: flipH(cell), box: flipH(box), h, wd });
+    }
+  }
+  TEMPLATES = out;
+  return out;
+}
+
+const W = { a: 0.5, b: 0.5, ph: 1, pw: 0 };
+function classify(m, tpls) {
+  const cell = sigCell(m.mask), box = sigBox(m.mask, m.bbox);
+  const h = (m.bbox[3] - m.bbox[1] + 1) / N, wd = (m.bbox[2] - m.bbox[0] + 1) / N;
+  const sc = {};
+  for (const T of TYPES) sc[T] = 0;
+  for (const tp of tpls) {
+    let bc = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const v = iou(dx || dy ? shift(cell, dx, dy) : cell, tp.cell);
+      if (v > bc) bc = v;
+    }
+    const bb = iou(box, tp.box);
+    const s = W.a * bc + W.b * bb - (Math.abs(h - tp.h) * W.ph + Math.abs(wd - tp.wd) * W.pw);
+    if (s > sc[tp.t]) sc[tp.t] = s;
+  }
+  const rank = TYPES.map((T) => [T, sc[T]]).sort((a, b) => b[1] - a[1]);
+  return { type: rank[0][0], score: rank[0][1], second: rank[1][0], margin: rank[0][1] - rank[1][1], rank };
+}
+
+/* ---------- مسح الرقعة ---------- */
+/* بترجّع شبكة ٨×٨ بترتيب الصورة (الصف ٠ = أعلى الصورة): كل خانة {p:'wK'|null, low:bool} */
+async function scanBoard(canvas, rect) {
+  const tpls = await templates();
+  const cell = rect.size / 8;
+  const t = document.createElement('canvas');
+  t.width = N; t.height = N;
+  const x = t.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = true;
+  x.imageSmoothingQuality = 'high';
+  const grid = [];
+  for (let r = 0; r < 8; r++) {
+    const row = [];
+    for (let c = 0; c < 8; c++) {
+      x.clearRect(0, 0, N, N);
+      x.drawImage(canvas, rect.x + c * cell, rect.y + r * cell, cell, cell, 0, 0, N, N);
+      const m = maskOfCell(x.getImageData(0, 0, N, N).data);
+      const frac = m.area / (N * N);
+      let bh = 0;
+      if (m.bbox) bh = (m.bbox[3] - m.bbox[1] + 1) / N;
+      if (frac < 0.07 || bh < 0.3) {
+        row.push({ p: null, low: frac > 0.04 && frac < 0.07 });
+        continue;
+      }
+      const cl = classify(m, tpls);
+      row.push({
+        p: 'x' + cl.type, il: m.il, ratio: m.ratio,
+        low: cl.score < 0.45 || cl.margin < 0.04,
+        score: cl.score, rank: cl.rank, ratio: m.ratio, bbox: m.bbox, area: m.area,
+      });
+    }
+    grid.push(row);
+  }
+  // اللون: نقسم الخانات المشغولة لمجموعتين (فاتح/غامق) حسب سطوع داخل القطعة، فيتظبط على طقم القطع نفسه
+  const occ = [];
+  grid.forEach((row) => row.forEach((s) => { if (s.p) occ.push(s); }));
+  if (occ.length) {
+    let lo = Math.min(...occ.map((s) => s.il)), hi = Math.max(...occ.map((s) => s.il));
+    for (let it = 0; it < 12; it++) {
+      const A = occ.filter((s) => Math.abs(s.il - lo) <= Math.abs(s.il - hi));
+      const B = occ.filter((s) => Math.abs(s.il - lo) > Math.abs(s.il - hi));
+      if (A.length) lo = A.reduce((a, s) => a + s.il, 0) / A.length;
+      if (B.length) hi = B.reduce((a, s) => a + s.il, 0) / B.length;
+    }
+    const split = hi - lo > 45;
+    occ.forEach((s) => {
+      const white = split ? Math.abs(s.il - hi) < Math.abs(s.il - lo) : s.ratio > 0.4;
+      s.p = (white ? 'w' : 'b') + s.p[1];
+      if (split && Math.abs(Math.abs(s.il - hi) - Math.abs(s.il - lo)) < 25) s.low = true;
+    });
+  } else { /* لا قطع */ }
+  // ملك واحد لكل لون: لو فيه أكتر من واحد، نحوّل الأضعف للتاني في الترتيب
+  for (const col of ['w', 'b']) {
+    const kings = [];
+    grid.forEach((row, r) => row.forEach((s, c) => { if (s.p === col + 'K') kings.push({ r, c, s }); }));
+    if (kings.length > 1) {
+      kings.sort((a, b) => b.s.score - a.s.score);
+      kings.slice(1).forEach(({ s }) => {
+        const alt = (s.rank || []).find((q) => q[0] !== 'K');
+        if (alt) { s.p = col + alt[0]; }
+        s.low = true;
+      });
+    }
+  }
+  return grid;
+}
+
+/* لو الصورة معكوسة (الأسود تحت)، نلفّ الشبكة ١٨٠° */
+function rotate180(grid) {
+  return grid.slice().reverse().map((row) => row.slice().reverse());
+}
+
+/* تخمين الاتجاه: القطع البيضا الأكتر في النص التحتاني؟ */
+function guessWhiteAtBottom(grid) {
+  let bottom = 0, top = 0;
+  grid.forEach((row, r) => row.forEach((s) => {
+    if (s.p && s.p[0] === 'w') { if (r >= 4) bottom++; else top++; }
+  }));
+  return bottom >= top;
+}
+
+/* شبكة (رتبة ٨ فوق) → FEN مع الدور والتبييت */
+function gridToFen(grid, turn = 'w', castling = '') {
+  const rows = grid.map((row) => {
+    let s = '', e = 0;
+    for (const sq of row) {
+      if (!sq.p) { e++; continue; }
+      if (e) { s += e; e = 0; }
+      s += sq.p[0] === 'w' ? sq.p[1] : sq.p[1].toLowerCase();
+    }
+    if (e) s += e;
+    return s;
+  });
+  return `${rows.join('/')} ${turn} ${castling || '-'} - 0 1`;
+}
+
+function suggestCastling(grid) {
+  const at = (r, c) => (grid[r][c] && grid[r][c].p) || '';
+  let s = '';
+  if (at(7, 4) === 'wK') { if (at(7, 7) === 'wR') s += 'K'; if (at(7, 0) === 'wR') s += 'Q'; }
+  if (at(0, 4) === 'bK') { if (at(0, 7) === 'bR') s += 'k'; if (at(0, 0) === 'bR') s += 'q'; }
+  return s;
+}
+const _templates = templates;
+
+return { loadImageFile, imageToCanvas, detectBoard, scanBoard, rotate180, guessWhiteAtBottom, gridToFen, suggestCastling, W, _templates };
+})();
+
 __m["data-lessons.js"] = (function(){
 /* الدروس التفاعلية: كل درس شرح + تمرين على رقعة حقيقية */
 const LESSONS = [
@@ -6839,6 +7287,324 @@ function markWeeklySolved() {
 }
 
 return { dayKey, dailyIndex, dailyPuzzle, dailyState, isDailySolvedToday, markDailySolved, ar, weekKey, weeklyIndex, weeklyPuzzle, weeklyState, isWeeklySolved, markWeeklySolved };
+})();
+
+__m["coach.js"] = (function(){
+/* المدرب الذكي: يشرح الحركة والوضع بالعربي اعتمادًا على خصائص حقيقية في الرقعة */
+const { WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, colorOf, typeOf, fileOf, rankOf, sqName } = __m["engine.js"];
+
+const NAMES = { 1: 'بيدق', 2: 'حصان', 3: 'فيل', 4: 'رخ', 5: 'وزير', 6: 'ملك' };
+const CENTER = new Set(['d4', 'e4', 'd5', 'e5']);
+const EXTENDED = new Set(['c3', 'c4', 'c5', 'c6', 'd3', 'd6', 'e3', 'e6', 'f3', 'f4', 'f5', 'f6']);
+
+function pieceName(p) { return NAMES[typeOf(p)] || 'قطعة'; }
+function sideName(color) { return color === WHITE ? 'الأبيض' : 'الأسود'; }
+
+function attackedBy(game, sq, color) { return game.isAttacked(sq, color); }
+
+function hangingPieces(game, color) {
+  const out = [];
+  for (let sq = 0; sq < 120; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (!p || colorOf(p) !== color) continue;
+    if (typeOf(p) === KING) continue;
+    if (attackedBy(game, sq, color ^ 1)) out.push({ sq, piece: p });
+  }
+  return out;
+}
+
+/* وصف حركة واحدة */
+function describeMove(before, move) {
+  const parts = [];
+  const t = typeOf(move.piece);
+  const color = colorOf(move.piece);
+  const dest = sqName(move.to);
+
+  if (move.flag === 'castleK') parts.push('تبييت قصير: الملك في أمان والرخ بيشارك في اللعب.');
+  else if (move.flag === 'castleQ') parts.push('تبييت طويل: الملك اتحمى والرخ جه في عمود نشط.');
+  else if (move.flag === 'promo') parts.push(`ترقية بيدق إلى ${pieceName(move.promo)}.`);
+  else if (move.flag === 'ep') parts.push('أكل بالتجاوز (en passant).');
+
+  if (move.captured && move.flag !== 'ep') {
+    parts.push(`أكل ${pieceName(move.captured)} على ${dest}.`);
+  } else if (!move.captured && move.flag !== 'promo') {
+    parts.push(`تحريك ${pieceName(t)} إلى ${dest}.`);
+  }
+
+  if (CENTER.has(dest) && t !== KING) parts.push('ده بيكسب مساحة في وسط الرقعة.');
+  else if (EXTENDED.has(dest) && t === PAWN) parts.push('بيحضر بيدق للمركز ويفتح طريق لقطعك.');
+
+  const backRank = color === WHITE ? 0 : 7;
+  if ((t === KNIGHT || t === BISHOP) && rankOf(move.from) === backRank) {
+    parts.push('تطوير قطعة من مكانها الأساسي.');
+  }
+
+  // هل الحركة بتهدد حاجة؟
+  const after = before.clone();
+  after.makeMove(move);
+  const threats = [];
+  for (let sq = 0; sq < 120; sq++) {
+    if (sq & 0x88) continue;
+    const p = after.board[sq];
+    if (!p || colorOf(p) === color || typeOf(p) === KING) continue;
+    if (after.isAttacked(sq, color)) threats.push(pieceName(p));
+  }
+  if (after.inCheck()) parts.push('كش على الملك.');
+  else if (threats.length) parts.push(`بتهدد ${[...new Set(threats)].join(' و')}.`);
+
+  const loose = hangingPieces(after, color);
+  if (loose.length) parts.push(`خد بالك: ${pieceName(loose[0].piece)} عندك على ${sqName(loose[0].sq)} مكشوف.`);
+
+  return parts.join(' ');
+}
+
+/* ملخص الوضع الحالي */
+function summarize(game, evalCp = 0) {
+  const lines = [];
+  const pawns = { [WHITE]: 0, [BLACK]: 0 };
+  let material = { [WHITE]: 0, [BLACK]: 0 };
+  const values = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0 };
+  for (let sq = 0; sq < 120; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (!p) continue;
+    material[colorOf(p)] += values[typeOf(p)];
+  }
+  const diff = material[WHITE] - material[BLACK];
+  if (Math.abs(diff) < 1) lines.push('المادة متكافئة بين الطرفين.');
+  else lines.push(`${sideName(diff > 0 ? WHITE : BLACK)} متقدم بـ ${Math.abs(diff)} نقطة مادة.`);
+
+  const check = game.inCheck();
+  if (check) lines.push(`الملك ${sideName(game.turn)} في كش دلوقتي، ولازم تتعامل معاه.`);
+
+  if (Math.abs(evalCp) < 50) lines.push('التقييم متوازن، واللي بيلعب أدق بياخد الأفضلية.');
+  else lines.push(`المحرك شايف إن ${sideName(evalCp > 0 ? WHITE : BLACK)} أحسن بفرق ${(Math.abs(evalCp) / 100).toFixed(1)} بيدق.`);
+
+  const loose = hangingPieces(game, game.turn);
+  if (loose.length) lines.push(`فيه ${loose.length} قطعة من قطعك مهددة، بص عليها قبل أي حركة.`);
+
+  return lines;
+}
+
+/* نصيحة تكتيكية حسب المرحلة */
+function planFor(game) {
+  const moveNo = game.fullmove;
+  const ideas = [];
+  if (moveNo <= 10) {
+    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول 10 نقلات.');
+    ideas.push('حاول تسيطر على d4 و e4 (أو d5 و e5 لو بتلعب بالأسود).');
+    ideas.push('متحركش نفس القطعة مرتين في الافتتاحية من غير سبب.');
+  } else if (moveNo <= 30) {
+    ideas.push('دوّر على أكل مجاني أو كش يكسب قطعة قبل أي خطة كبيرة.');
+    ideas.push('حسّن أسوأ قطعة عندك: هي غالبًا اللي بتخسر المباراة.');
+    ideas.push('افتح عمود للرخ وحطه فيه.');
+  } else {
+    ideas.push('في نهاية المباراة الملك بيبقى قطعة قتالية، قدّمه.');
+    ideas.push('البيدق الحر أقوى من قطعة واقفة. عدّي بيدق.');
+    ideas.push('لو مادة متقدمة، بدّل القطع وقلّل التعقيد.');
+  }
+  return ideas;
+}
+
+/* تصنيف خسارة التقييم */
+function classify(lossCp) {
+  const l = Math.abs(lossCp);
+  if (l < 20) return { key: 'best', label: 'ممتاز', color: 'good', icon: '★' };
+  if (l < 60) return { key: 'good', label: 'جيد', color: 'ok', icon: '✓' };
+  if (l < 140) return { key: 'inaccuracy', label: 'غير دقيق', color: 'warn', icon: '?!' };
+  if (l < 350) return { key: 'mistake', label: 'خطأ', color: 'bad', icon: '?' };
+  return { key: 'blunder', label: 'خطأ فادح', color: 'blunder', icon: '??' };
+}
+
+/* ترميز عربي مبسط للنقلات */
+const AR_LETTER = { 1: '', 2: 'ح', 3: 'ف', 4: 'ر', 5: 'وز', 6: 'م' };
+function arabicSan(san, pieceType) {
+  if (san.startsWith('O-O-O')) return 'تبييت طويل';
+  if (san.startsWith('O-O')) return 'تبييت قصير';
+  let out = san;
+  out = out.replace(/^N/, 'ح').replace(/^B/, 'ف').replace(/^R/, 'ر').replace(/^Q/, 'وز').replace(/^K/, 'م');
+  out = out.replace(/x/g, '×').replace(/=Q/, '=وز').replace(/=R/, '=ر').replace(/=B/, '=ف').replace(/=N/, '=ح');
+  return out;
+}
+
+return { pieceName, sideName, describeMove, summarize, planFor, classify, arabicSan };
+})();
+
+__m["livecoach.js"] = (function(){
+/* المدرب اللايف: بيشرح كل نقلة بالعربي من حاجات حقيقية: تقييم المحرك، أحسن نقلة، الرد المتوقع، والقطع المهددة على الرقعة.
+   مفيش نص جاهز مفروض: كل جملة بتتبني من أرقام ونقلات المحرك وقواعد الرقعة. */
+const { Chess, WHITE, KING, colorOf, typeOf, sqName } = __m["engine.js"];
+const { pieceName, arabicSan } = __m["coach.js"];
+
+const VAL = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 100 };
+const AR_D = '٠١٢٣٤٥٦٧٨٩';
+const ar = (n) => String(n).replace(/\d/g, (d) => AR_D[d]);
+const side = (c) => (c === WHITE ? 'الأبيض' : 'الأسود');
+
+function uciOf(m) {
+  return sqName(m.from) + sqName(m.to) + ({ 5: 'q', 4: 'r', 3: 'b', 2: 'n' }[m.promo] || '');
+}
+
+function evalPhrase(cp) {
+  if (Math.abs(cp) >= 9000) {
+    const n = Math.max(1, Math.round((10000 - Math.abs(cp)) / 10));
+    return cp > 0 ? `مات للأبيض في ${ar(n)}` : `مات للأسود في ${ar(n)}`;
+  }
+  const v = cp / 100;
+  const a = Math.abs(v);
+  const num = (v > 0 ? '+' : v < 0 ? '−' : '') + ar(a.toFixed(1)).replace('.', '٫');
+  if (a < 0.3) return `${num} (متعادل تقريبًا)`;
+  const who = v > 0 ? 'الأبيض' : 'الأسود';
+  if (a < 0.9) return `${num} (أفضلية بسيطة لـ${who})`;
+  if (a < 2) return `${num} (${who} واضح إنه أحسن)`;
+  if (a < 4) return `${num} (${who} كسبان بفارق كبير)`;
+  return `${num} (${who} على وشك الحسم)`;
+}
+
+/* قطع لون معيّن بيهاجمها الخصم وهي سايبة (من غير حماية) أو بيهاجمها بقطعة أرخص */
+function threatened(game, color) {
+  const out = [];
+  const opp = color ^ 1;
+  const g = game.clone();
+  g.turn = opp;
+  let caps = [];
+  try { caps = g.generateMoves(false).filter((m) => m.captured); } catch (e) { caps = []; }
+  for (let sq = 0; sq < 120; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (!p || colorOf(p) !== color || typeOf(p) === KING) continue;
+    const attackers = caps.filter((m) => m.to === sq).map((m) => typeOf(m.piece));
+    if (!attackers.length) continue;
+    const minAtt = Math.min(...attackers.map((t) => VAL[t]));
+    const defended = game.isAttacked(sq, color);
+    const v = VAL[typeOf(p)];
+    if (!defended || minAtt < v) out.push({ sq, piece: p, defended, minAtt, value: v });
+  }
+  return out.sort((a, b) => b.value - a.value);
+}
+
+function sanOf(g, uci) {
+  if (!uci) return null;
+  const m = g.moveFromUci(uci);
+  if (!m) return null;
+  const s = g.moveToSan(m);
+  return { m, san: s, ar: arabicSan(s, typeOf(m.piece)) };
+}
+
+/* خط المحرك (PV) كنقلات مكتوبة */
+function pvSan(fen, pv, max = 5) {
+  const g = new Chess(fen);
+  const out = [];
+  let first = true;
+  for (const u of (pv || []).slice(0, max)) {
+    const m = g.moveFromUci(u);
+    if (!m) break;
+    const s = g.moveToSan(m);
+    const white = g.turn === WHITE;
+    const n = g.fullmove || 1;
+    out.push((white ? `${ar(n)}. ` : (first ? `${ar(n)}… ` : '')) + arabicSan(s, typeOf(m.piece)));
+    first = false;
+    g.makeMove(m);
+  }
+  return out.join(' ');
+}
+
+function names(list) {
+  return list.map((x) => `${pieceName(x.piece)} على ${sqName(x.sq)}`);
+}
+
+/* شرح نقلة في مباراة.
+   ctx: { fenBefore, move, key, loss, evalBefore, evalAfter (من وجهة الأبيض), bestUci, pvBefore, replyUci, depth } */
+function coachMove(ctx) {
+  const lines = [];
+  const g = new Chess(ctx.fenBefore);
+  const mover = g.turn;
+  const opp = mover ^ 1;
+  const after = g.clone();
+  after.makeMove(ctx.move);
+  const myAr = arabicSan(g.moveToSan(ctx.move), typeOf(ctx.move.piece));
+
+  lines.push({ tone: 'info', text: `قبل نقلتك: ${evalPhrase(ctx.evalBefore)}. بعدها: ${evalPhrase(ctx.evalAfter)}.` });
+
+  const best = sanOf(g, ctx.bestUci);
+  const same = !!ctx.bestUci && ctx.bestUci === uciOf(ctx.move);
+  const lost = ctx.loss;
+
+  if (same) {
+    lines.push({ tone: 'good', text: `${myAr} هي نقلة المحرك الأولى. ${ctx.key === 'brilliant' ? 'وفيها تضحية بمادة، بس التقييم بعدها لسه في صالحك.' : 'مفيش أحسن منها في الموضع ده.'}` });
+  } else if (lost < 30) {
+    lines.push({ tone: 'good', text: `${myAr} نقلة ممتازة، الفرق بينها وبين أحسن نقلة يكاد ما يتحسبش.` });
+  } else if (lost < 80) {
+    lines.push({ tone: 'info', text: `${myAr} نقلة كويسة. الأفضل شوية كان ${best ? best.ar : 'غيرها'}، بس الفرق صغير.` });
+  } else {
+    lines.push({ tone: lost >= 300 ? 'bad' : 'warn', text: (Math.abs(ctx.evalAfter) >= 9000 || Math.abs(ctx.evalBefore) >= 9000) && lost > 1500 ? `${myAr} غيّرت نتيجة الموضع بالكامل.` : `${myAr} خسّرتك حوالي ${ar((lost / 100).toFixed(1)).replace('.', '٫')} بيدق من التقييم.` });
+  }
+
+  if (lost >= 80) {
+    const reply = sanOf(after, ctx.replyUci);
+    if (reply) {
+      let why;
+      if (Math.abs(ctx.evalAfter) >= 9000 && ((ctx.evalAfter > 0) === (opp === WHITE))) {
+        why = `الخصم دلوقتي عنده مات إجباري، وأول نقلة فيه ${reply.ar}.`;
+      } else if (reply.m.captured) {
+        why = `بعدها الخصم يقدر ياخد ${pieceName(reply.m.captured)} على ${sqName(reply.m.to)} بـ${reply.ar}.`;
+      } else {
+        const t = after.clone(); t.makeMove(reply.m);
+        why = t.inCheck() ? `الخصم يرد بـ${reply.ar} كش ويمسك المبادرة.` : `أقوى رد للخصم بقى ${reply.ar}.`;
+      }
+      lines.push({ tone: 'bad', text: why });
+    }
+    const loose = threatened(after, mover).slice(0, 2);
+    if (loose.length) {
+      lines.push({ tone: 'bad', text: 'القطع المكشوفة عندك بعد النقلة: ' + loose.map((x) => `${pieceName(x.piece)} على ${sqName(x.sq)}${x.defended ? ' (محمي بس متهاجم بقطعة أرخص)' : ' (من غير حماية)'}`).join('، ') + '.' });
+    }
+    if (best) {
+      const bt = g.clone(); bt.makeMove(best.m);
+      const gain = [];
+      if (best.m.captured) gain.push(`ياخد ${pieceName(best.m.captured)}`);
+      if (bt.inCheck()) gain.push(bt.isCheckmate() ? 'مات' : 'كش');
+      const th = threatened(bt, opp).slice(0, 2);
+      if (th.length) gain.push('بيهدد ' + names(th).join(' و'));
+      lines.push({ tone: 'good', text: `كان الأحسن ${best.ar}${gain.length ? ' (' + gain.join('، ') + ')' : ''}. الخط اللي المحرك شايفه: ${pvSan(ctx.fenBefore, ctx.pvBefore, 5)}.` });
+    }
+  } else if (!same && best && lost >= 30) {
+    lines.push({ tone: 'info', text: `خط المحرك: ${pvSan(ctx.fenBefore, ctx.pvBefore, 4)}.` });
+  }
+
+  const hits = threatened(after, opp).slice(0, 2);
+  if (hits.length && lost < 80) lines.push({ tone: 'good', text: 'النقلة دي بتهدد ' + names(hits).join(' و') + '.' });
+  if (after.inCheck()) lines.push({ tone: 'info', text: `كش على ${side(opp)}.` });
+  lines.push({ tone: 'meta', text: `التقييم من Stockfish ١٦ بعمق ${ar(ctx.depth || 12)}.` });
+  return lines;
+}
+
+/* شرح موضع واحد (من صورة أو FEN) بدون نقلة لعبت */
+function coachPosition(ctx) {
+  const g = new Chess(ctx.fen);
+  const turn = g.turn;
+  const lines = [];
+  lines.push({ tone: 'info', text: `الدور على ${side(turn)}. تقييم المحرك: ${evalPhrase(ctx.evalWhite)}.` });
+  const best = sanOf(g, ctx.bestUci);
+  if (best) {
+    const bt = g.clone(); bt.makeMove(best.m);
+    const bits = [];
+    if (best.m.captured) bits.push(`ياخد ${pieceName(best.m.captured)}`);
+    if (bt.inCheck()) bits.push(bt.isCheckmate() ? 'مات' : 'كش');
+    const th = threatened(bt, turn ^ 1).slice(0, 2);
+    if (th.length) bits.push('بيهدد ' + names(th).join(' و'));
+    lines.push({ tone: 'good', text: `أحسن نقلة ${best.ar}${bits.length ? ' (' + bits.join('، ') + ')' : ''}. الخط: ${pvSan(ctx.fen, ctx.pv, 6)}.` });
+  }
+  const mine = threatened(g, turn).slice(0, 3);
+  if (mine.length) lines.push({ tone: 'warn', text: `قطع ${side(turn)} المهدَّدة دلوقتي: ${names(mine).join('، ')}.` });
+  const theirs = threatened(g, turn ^ 1).slice(0, 3);
+  if (theirs.length) lines.push({ tone: 'good', text: `قطع ${side(turn ^ 1)} اللي تقدر تهاجمها: ${names(theirs).join('، ')}.` });
+  if (g.inCheck()) lines.push({ tone: 'warn', text: `${side(turn)} في كش.` });
+  lines.push({ tone: 'meta', text: `التقييم من Stockfish ١٦ بعمق ${ar(ctx.depth || 12)}.` });
+  return lines;
+}
+
+return { evalPhrase, threatened, pvSan, coachMove, coachPosition };
 })();
 
 __m["drill.js"] = (function(){
@@ -14624,148 +15390,6 @@ const LEVELS = [
 return { BOTS, LEVELS };
 })();
 
-__m["coach.js"] = (function(){
-/* المدرب الذكي: يشرح الحركة والوضع بالعربي اعتمادًا على خصائص حقيقية في الرقعة */
-const { WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, colorOf, typeOf, fileOf, rankOf, sqName } = __m["engine.js"];
-
-const NAMES = { 1: 'بيدق', 2: 'حصان', 3: 'فيل', 4: 'رخ', 5: 'وزير', 6: 'ملك' };
-const CENTER = new Set(['d4', 'e4', 'd5', 'e5']);
-const EXTENDED = new Set(['c3', 'c4', 'c5', 'c6', 'd3', 'd6', 'e3', 'e6', 'f3', 'f4', 'f5', 'f6']);
-
-function pieceName(p) { return NAMES[typeOf(p)] || 'قطعة'; }
-function sideName(color) { return color === WHITE ? 'الأبيض' : 'الأسود'; }
-
-function attackedBy(game, sq, color) { return game.isAttacked(sq, color); }
-
-function hangingPieces(game, color) {
-  const out = [];
-  for (let sq = 0; sq < 120; sq++) {
-    if (sq & 0x88) continue;
-    const p = game.board[sq];
-    if (!p || colorOf(p) !== color) continue;
-    if (typeOf(p) === KING) continue;
-    if (attackedBy(game, sq, color ^ 1)) out.push({ sq, piece: p });
-  }
-  return out;
-}
-
-/* وصف حركة واحدة */
-function describeMove(before, move) {
-  const parts = [];
-  const t = typeOf(move.piece);
-  const color = colorOf(move.piece);
-  const dest = sqName(move.to);
-
-  if (move.flag === 'castleK') parts.push('تبييت قصير: الملك في أمان والرخ بيشارك في اللعب.');
-  else if (move.flag === 'castleQ') parts.push('تبييت طويل: الملك اتحمى والرخ جه في عمود نشط.');
-  else if (move.flag === 'promo') parts.push(`ترقية بيدق إلى ${pieceName(move.promo)}.`);
-  else if (move.flag === 'ep') parts.push('أكل بالتجاوز (en passant).');
-
-  if (move.captured && move.flag !== 'ep') {
-    parts.push(`أكل ${pieceName(move.captured)} على ${dest}.`);
-  } else if (!move.captured && move.flag !== 'promo') {
-    parts.push(`تحريك ${pieceName(t)} إلى ${dest}.`);
-  }
-
-  if (CENTER.has(dest) && t !== KING) parts.push('ده بيكسب مساحة في وسط الرقعة.');
-  else if (EXTENDED.has(dest) && t === PAWN) parts.push('بيحضر بيدق للمركز ويفتح طريق لقطعك.');
-
-  const backRank = color === WHITE ? 0 : 7;
-  if ((t === KNIGHT || t === BISHOP) && rankOf(move.from) === backRank) {
-    parts.push('تطوير قطعة من مكانها الأساسي.');
-  }
-
-  // هل الحركة بتهدد حاجة؟
-  const after = before.clone();
-  after.makeMove(move);
-  const threats = [];
-  for (let sq = 0; sq < 120; sq++) {
-    if (sq & 0x88) continue;
-    const p = after.board[sq];
-    if (!p || colorOf(p) === color || typeOf(p) === KING) continue;
-    if (after.isAttacked(sq, color)) threats.push(pieceName(p));
-  }
-  if (after.inCheck()) parts.push('كش على الملك.');
-  else if (threats.length) parts.push(`بتهدد ${[...new Set(threats)].join(' و')}.`);
-
-  const loose = hangingPieces(after, color);
-  if (loose.length) parts.push(`خد بالك: ${pieceName(loose[0].piece)} عندك على ${sqName(loose[0].sq)} مكشوف.`);
-
-  return parts.join(' ');
-}
-
-/* ملخص الوضع الحالي */
-function summarize(game, evalCp = 0) {
-  const lines = [];
-  const pawns = { [WHITE]: 0, [BLACK]: 0 };
-  let material = { [WHITE]: 0, [BLACK]: 0 };
-  const values = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0 };
-  for (let sq = 0; sq < 120; sq++) {
-    if (sq & 0x88) continue;
-    const p = game.board[sq];
-    if (!p) continue;
-    material[colorOf(p)] += values[typeOf(p)];
-  }
-  const diff = material[WHITE] - material[BLACK];
-  if (Math.abs(diff) < 1) lines.push('المادة متكافئة بين الطرفين.');
-  else lines.push(`${sideName(diff > 0 ? WHITE : BLACK)} متقدم بـ ${Math.abs(diff)} نقطة مادة.`);
-
-  const check = game.inCheck();
-  if (check) lines.push(`الملك ${sideName(game.turn)} في كش دلوقتي، ولازم تتعامل معاه.`);
-
-  if (Math.abs(evalCp) < 50) lines.push('التقييم متوازن، واللي بيلعب أدق بياخد الأفضلية.');
-  else lines.push(`المحرك شايف إن ${sideName(evalCp > 0 ? WHITE : BLACK)} أحسن بفرق ${(Math.abs(evalCp) / 100).toFixed(1)} بيدق.`);
-
-  const loose = hangingPieces(game, game.turn);
-  if (loose.length) lines.push(`فيه ${loose.length} قطعة من قطعك مهددة، بص عليها قبل أي حركة.`);
-
-  return lines;
-}
-
-/* نصيحة تكتيكية حسب المرحلة */
-function planFor(game) {
-  const moveNo = game.fullmove;
-  const ideas = [];
-  if (moveNo <= 10) {
-    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول 10 نقلات.');
-    ideas.push('حاول تسيطر على d4 و e4 (أو d5 و e5 لو بتلعب بالأسود).');
-    ideas.push('متحركش نفس القطعة مرتين في الافتتاحية من غير سبب.');
-  } else if (moveNo <= 30) {
-    ideas.push('دوّر على أكل مجاني أو كش يكسب قطعة قبل أي خطة كبيرة.');
-    ideas.push('حسّن أسوأ قطعة عندك: هي غالبًا اللي بتخسر المباراة.');
-    ideas.push('افتح عمود للرخ وحطه فيه.');
-  } else {
-    ideas.push('في نهاية المباراة الملك بيبقى قطعة قتالية، قدّمه.');
-    ideas.push('البيدق الحر أقوى من قطعة واقفة. عدّي بيدق.');
-    ideas.push('لو مادة متقدمة، بدّل القطع وقلّل التعقيد.');
-  }
-  return ideas;
-}
-
-/* تصنيف خسارة التقييم */
-function classify(lossCp) {
-  const l = Math.abs(lossCp);
-  if (l < 20) return { key: 'best', label: 'ممتاز', color: 'good', icon: '★' };
-  if (l < 60) return { key: 'good', label: 'جيد', color: 'ok', icon: '✓' };
-  if (l < 140) return { key: 'inaccuracy', label: 'غير دقيق', color: 'warn', icon: '?!' };
-  if (l < 350) return { key: 'mistake', label: 'خطأ', color: 'bad', icon: '?' };
-  return { key: 'blunder', label: 'خطأ فادح', color: 'blunder', icon: '??' };
-}
-
-/* ترميز عربي مبسط للنقلات */
-const AR_LETTER = { 1: '', 2: 'ح', 3: 'ف', 4: 'ر', 5: 'وز', 6: 'م' };
-function arabicSan(san, pieceType) {
-  if (san.startsWith('O-O-O')) return 'تبييت طويل';
-  if (san.startsWith('O-O')) return 'تبييت قصير';
-  let out = san;
-  out = out.replace(/^N/, 'ح').replace(/^B/, 'ف').replace(/^R/, 'ر').replace(/^Q/, 'وز').replace(/^K/, 'م');
-  out = out.replace(/x/g, '×').replace(/=Q/, '=وز').replace(/=R/, '=ر').replace(/=B/, '=ف').replace(/=N/, '=ح');
-  return out;
-}
-
-return { pieceName, sideName, describeMove, summarize, planFor, classify, arabicSan };
-})();
-
 __m["data-courses.js"] = (function(){
 /* كورسات: مسار كامل مرتّب من الصفر للمتقدم. كل وحدة دروس + تمارين + كويز */
 const COURSES = [
@@ -15887,6 +16511,118 @@ function courseView(root, id) {
 return { itemTitle, itemHref, itemDone, courseProgress, nextItem, render };
 })();
 
+__m["chesscom.js"] = (function(){
+/* سحب مباراة من لينك chess.com من متصفح عادي (موقع ثابت من غير سيرفر).
+   chess.com بيرجّع النقلات مشفّرة (moveList) من endpoint بتاعه، والمتصفح مش بيسمح لموقعنا يقراه مباشرة (CORS)،
+   فبنجرّب وسطاء CORS عامة بالترتيب ونسجّل كل محاولة عشان المستخدم يشوف إيه اللي حصل بالظبط. */
+const { Chess } = __m["engine.js"];
+
+const ALPHA = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?{~}(^)[_]@#$,./&-*++=';
+
+/* فك ترميز moveList بتاع chess.com إلى نقلات UCI */
+function decodeMoveList(ml) {
+  const out = [];
+  for (let i = 0; i + 1 < ml.length; i += 2) {
+    const f = ALPHA.indexOf(ml[i]);
+    let t = ALPHA.indexOf(ml[i + 1]);
+    if (f < 0 || t < 0) throw new Error('ترميز نقلات مش مفهوم');
+    let promo = '';
+    if (t > 63) {
+      promo = 'qnrbkp'[Math.floor((t - 64) / 3)];
+      t = f + (f < 16 ? -8 : 8) + ((t - 64) % 3) - 1;
+    }
+    const sq = (n) => 'abcdefgh'[n % 8] + (Math.floor(n / 8) + 1);
+    out.push(sq(f) + sq(t) + promo);
+  }
+  return out;
+}
+
+function movesToPgn(ucis, headers) {
+  const g = new Chess();
+  const parts = [];
+  for (const u of ucis) {
+    const m = g.moveFromUci(u);
+    if (!m) throw new Error('نقلة مش قانونية في الترميز: ' + u);
+    const s = g.moveToSan(m);
+    if (g.turn === 0) parts.push(`${g.fullmove}.`);
+    parts.push(s);
+    g.makeMove(m);
+  }
+  const h = [];
+  for (const k of ['Event', 'Site', 'Date', 'White', 'Black', 'Result', 'WhiteElo', 'BlackElo', 'TimeControl', 'Termination']) {
+    if (headers && headers[k] != null) h.push(`[${k} "${String(headers[k]).replace(/"/g, "'")}"]`);
+  }
+  return h.join('\n') + (h.length ? '\n\n' : '') + parts.join(' ') + ' ' + ((headers && headers.Result) || '*');
+}
+
+function timeoutFetch(url, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  return fetch(url, { signal: c.signal }).finally(() => clearTimeout(t));
+}
+
+/* الوسطاء بالترتيب. كل واحد بيرجّع نص فيه JSON بتاع chess.com */
+const ROUTES = [
+  { id: 'allorigins', name: 'AllOrigins', url: (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+  { id: 'jina', name: 'Jina Reader', url: (u) => 'https://r.jina.ai/' + u },
+  { id: 'codetabs', name: 'CodeTabs', url: (u) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u) },
+];
+
+function extractJson(text) {
+  const i = text.indexOf('{"game"');
+  if (i < 0) throw new Error('الرد مش فيه بيانات مباراة');
+  let depth = 0, inStr = false, esc = false;
+  for (let k = i; k < text.length; k++) {
+    const ch = text[k];
+    if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') { depth--; if (depth === 0) return JSON.parse(text.slice(i, k + 1)); }
+  }
+  throw new Error('الرد مقطوع');
+}
+
+/* بيجرّب الوسطاء ويرجّع { pgn, route, attempts } أو يرمي خطأ فيه attempts.
+   onAttempt(log) بتتنادى بعد كل محاولة عشان الواجهة تعرض اللي حصل. */
+async function fetchChesscomGame(id, onAttempt) {
+  const attempts = [];
+  const kinds = ['live', 'daily'];
+  for (const route of ROUTES) {
+    for (const kind of kinds) {
+      const target = `https://www.chess.com/callback/${kind}/game/${id}`;
+      const started = Date.now();
+      try {
+        const res = await timeoutFetch(route.url(target), 14000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = extractJson(await res.text());
+        const g = data.game;
+        if (!g || !g.moveList) throw new Error('المباراة مفيهاش نقلات');
+        const ucis = decodeMoveList(g.moveList);
+        const hd = Object.assign({}, g.pgnHeaders || {});
+        if (g.colorOfWinner) hd.Result = g.colorOfWinner === 'white' ? '1-0' : '0-1';
+        else if (g.isFinished) hd.Result = '1/2-1/2';
+        else hd.Result = '*';
+        const pgn = movesToPgn(ucis, hd);
+        attempts.push({ route: route.name, kind, ok: true, ms: Date.now() - started });
+        if (onAttempt) onAttempt(attempts.slice());
+        return { pgn, route: route.name, attempts, plies: ucis.length };
+      } catch (e) {
+        const why = e && e.name === 'AbortError' ? 'اتأخر أكتر من ١٤ ثانية' : (e && e.message === 'Failed to fetch' ? 'الوسيط رفض أو مش شغال' : String((e && e.message) || e));
+        attempts.push({ route: route.name, kind, ok: false, why, ms: Date.now() - started });
+        if (onAttempt) onAttempt(attempts.slice());
+        // لو الوسيط شغال بس المباراة مش من النوع ده (live/daily)، نجرّب النوع التاني، غير كده نروح للوسيط اللي بعده
+        if (!/المباراة|بيانات مباراة|HTTP 404/.test(why)) break;
+      }
+    }
+  }
+  const err = new Error('كل الطرق فشلت');
+  err.attempts = attempts;
+  throw err;
+}
+
+return { decodeMoveList, movesToPgn, fetchChesscomGame, ROUTES };
+})();
+
 __m["page-home.js"] = (function(){
 /* الصفحة الرئيسية */
 const { Board } = __m["board.js"];
@@ -16640,7 +17376,8 @@ function parsePgn(text) {
   clean.replace(/\[(\w+)\s+"([^"]*)"\]/g, (m, k, v) => { headers[k] = v; return ''; });
   const body = clean.replace(/\[[^\]]*\]/g, ' ');
   const tokens = body.split(/\s+/).filter(Boolean);
-  const game = new Chess();
+  let game;
+  try { game = headers.FEN && headers.SetUp !== '0' ? new Chess(headers.FEN) : new Chess(); } catch (e) { game = new Chess(); }
   const moves = [];
   for (const raw of tokens) {
     if (/^\d+\.+$/.test(raw)) continue;
@@ -16856,6 +17593,338 @@ function toWhiteCp(score, turnWhite) {
 return { engineReady, analyse, stopEngine, toWhiteCp };
 })();
 
+__m["posedit.js"] = (function(){
+/* استيراد رقعة من صورة + محرر الموضع. القراءة تخمين، فلازم المستخدم يراجع قبل ما نحلّل. */
+const { loadImageFile, imageToCanvas, detectBoard, scanBoard, rotate180, guessWhiteAtBottom, gridToFen, suggestCastling } = __m["boardscan.js"];
+const { pieceSVG } = __m["pieces.js"];
+const { Chess, WHITE } = __m["engine.js"];
+
+const TYPE_NUM = { P: 1, N: 2, B: 3, R: 4, Q: 5, K: 6 };
+const NAME_AR = { P: 'بيدق', N: 'حصان', B: 'فيل', R: 'رخ', Q: 'وزير', K: 'ملك' };
+const AR_D = '٠١٢٣٤٥٦٧٨٩';
+const ar = (n) => String(n).replace(/\d/g, (d) => AR_D[d]);
+
+function emptyGrid() { return Array.from({ length: 8 }, () => Array.from({ length: 8 }, () => ({ p: null, low: false }))); }
+function startGrid() {
+  const g = emptyGrid();
+  const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+  for (let c = 0; c < 8; c++) {
+    g[0][c].p = 'b' + back[c]; g[1][c].p = 'bP'; g[6][c].p = 'wP'; g[7][c].p = 'w' + back[c];
+  }
+  return g;
+}
+function fenToGrid(fen) {
+  const g = emptyGrid();
+  const rows = fen.split(' ')[0].split('/');
+  rows.forEach((row, r) => {
+    let c = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { c += Number(ch); continue; }
+      g[r][c].p = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase();
+      c++;
+    }
+  });
+  return g;
+}
+
+function validateFen(fen) {
+  const errs = [];
+  let g;
+  const rows = fen.split(' ')[0].split('/');
+  const count = (ch) => (fen.split(' ')[0].match(new RegExp(ch, 'g')) || []).length;
+  if (count('K') !== 1) errs.push(count('K') === 0 ? 'مفيش ملك أبيض على الرقعة.' : 'فيه أكتر من ملك أبيض.');
+  if (count('k') !== 1) errs.push(count('k') === 0 ? 'مفيش ملك أسود على الرقعة.' : 'فيه أكتر من ملك أسود.');
+  if (/P/.test(rows[0] + rows[7]) || /p/.test(rows[0] + rows[7])) errs.push('فيه بيدق في الصف الأول أو الأخير، وده مستحيل.');
+  if (count('P') > 8) errs.push('أكتر من ٨ بيادق بيضا.');
+  if (count('p') > 8) errs.push('أكتر من ٨ بيادق سودا.');
+  if (!errs.length) {
+    try {
+      g = new Chess(fen);
+      const turn = g.turn;
+      if (g.inCheck(turn ^ 1)) errs.push('الملك اللي مش دوره في كش، وده موضع مستحيل. غيّر الدور أو صحّح القطع.');
+      else if (!g.hasLegalMoves()) errs.push(g.inCheck(turn) ? 'الموضع ده مات أصلًا، مفيش حاجة تتحلّل.' : 'الموضع ده تعادل (ستيل مات)، مفيش نقلات.');
+    } catch (e) { errs.push('الموضع مش مفهوم.'); }
+  }
+  return errs;
+}
+
+function mountImageImport(host, hooks) {
+  const state = {
+    canvas: null, rect: null, grid: null, scanned: null, turn: 'w', brush: null, rotated: false,
+    castle: { K: true, Q: true, k: true, q: true }, castleAuto: true,
+  };
+
+  host.innerHTML = `
+    <div class="pi">
+      <div class="pi-drop" id="piDrop" tabindex="0" role="button" aria-label="رفع صورة رقعة">
+        <b>حلّل من صورة رقعة</b>
+        <span class="sh-small sh-muted">اسحب لقطة شاشة هنا، أو اختارها، أو الصقها (Ctrl+V). بنقرأ القطع من الصورة وانت بتراجعها قبل التحليل.</span>
+        <div class="sh-row" style="gap:.4rem;flex-wrap:wrap;justify-content:center">
+          <button class="sh-btn sh-btn-primary" id="piPick" type="button">اختار صورة</button>
+          <button class="sh-btn" id="piPaste" type="button">الصق من الحافظة</button>
+          <button class="sh-btn" id="piManual" type="button">رقعة فاضية (إدخال يدوي)</button>
+        </div>
+        <input type="file" id="piFile" accept="image/*" hidden>
+      </div>
+      <p class="sh-small pi-msg" id="piMsg" role="status"></p>
+      <div class="pi-stage" id="piStage" hidden>
+        <div class="pi-stage-h"><b>الصورة</b><span class="sh-small sh-muted">الإطار الأخضر هو الرقعة اللي اتقرت. لو مش مظبوط، ارسم بإصبعك أو الماوس مربع حوالين الرقعة بالظبط وهنقرأ تاني.</span></div>
+        <div class="pi-crop" id="piCrop"></div>
+      </div>
+      <div class="pi-edit" id="piEdit" hidden>
+        <div class="pi-edit-h"><b>الموضع اللي اتقرا</b><span class="sh-small sh-muted">القراءة من الصورة تخمين. الخانات اللي حواليها برتقالي مش متأكد منها. راجع كل خانة وصحّح قبل التحليل.</span></div>
+        <div class="pi-edit-body">
+          <div class="pi-board-col">
+            <div class="pi-board" id="piBoard" dir="ltr"></div>
+            <div class="pi-pal" id="piPal" dir="ltr"></div>
+            <p class="sh-small sh-muted" id="piBrushHint" style="margin:.3rem 0 0">اختار قطعة من الشريط وبعدين دوس على الخانات اللي تحطها فيها. الممحاة بتفضّي الخانة.</p>
+          </div>
+          <div class="pi-side">
+            <fieldset class="pi-fs"><legend>الدور على مين</legend>
+              <label><input type="radio" name="piTurn" value="w" checked> الأبيض</label>
+              <label><input type="radio" name="piTurn" value="b"> الأسود</label>
+            </fieldset>
+            <fieldset class="pi-fs"><legend>التبييت المتاح</legend>
+              <label><input type="checkbox" data-cs="K"> أبيض قصير</label>
+              <label><input type="checkbox" data-cs="Q"> أبيض طويل</label>
+              <label><input type="checkbox" data-cs="k"> أسود قصير</label>
+              <label><input type="checkbox" data-cs="q"> أسود طويل</label>
+              <span class="sh-small sh-muted">متعلّمة تلقائي لو الملك والرخ في مكانهم. عدّلها لو اللعبة اتبدّلت.</span>
+            </fieldset>
+            <div class="sh-row" style="gap:.4rem;flex-wrap:wrap">
+              <button class="sh-btn sh-btn-sm" id="piFlip" type="button">الصورة كانت الأسود تحت (لفّ الرقعة)</button>
+              <button class="sh-btn sh-btn-sm" id="piReset" type="button">رجّع اللي اتقرا</button>
+              <button class="sh-btn sh-btn-sm" id="piStart" type="button">الوضع الابتدائي</button>
+              <button class="sh-btn sh-btn-sm" id="piClear" type="button">فضّي الرقعة</button>
+            </div>
+            <label class="pi-fen-l">FEN
+              <input class="sh-input" id="piFen" dir="ltr" spellcheck="false">
+            </label>
+            <label class="pi-ok"><input type="checkbox" id="piOk"> راجعت الرقعة وهي مطابقة للصورة</label>
+            <div class="pi-err sh-small" id="piErr" role="alert"></div>
+            <button class="sh-btn sh-btn-primary" id="piGo" type="button" disabled>حلّل الموضع ده</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const $ = (s) => host.querySelector(s);
+  const msg = $('#piMsg'), stage = $('#piStage'), crop = $('#piCrop'), edit = $('#piEdit');
+  const boardEl = $('#piBoard'), palEl = $('#piPal'), errEl = $('#piErr'), fenEl = $('#piFen'), okEl = $('#piOk'), goBtn = $('#piGo');
+
+  const setMsg = (t, tone) => { msg.textContent = t || ''; msg.className = 'sh-small pi-msg' + (tone ? ' ' + tone : ''); };
+
+  /* ---------- المحرر ---------- */
+  function renderPalette() {
+    const items = [];
+    for (const col of ['w', 'b']) for (const t of 'KQRBNP') items.push([col + t, `${col === 'w' ? 'أبيض' : 'أسود'} ${NAME_AR[t]}`]);
+    items.push(['erase', 'ممحاة']);
+    palEl.innerHTML = items.map(([k, label]) => `<button type="button" class="pi-pb${state.brush === k ? ' on' : ''}" data-b="${k}" aria-label="${label}" title="${label}">${k === 'erase' ? '<span>×</span>' : pieceSVG(TYPE_NUM[k[1]], k[0])}</button>`).join('');
+  }
+  function castleRights() {
+    const s = ['K', 'Q', 'k', 'q'].filter((k) => state.castle[k]).join('');
+    return s;
+  }
+  function currentFen() { return gridToFen(state.grid, state.turn, castleRights()); }
+  function syncCastleUi() {
+    const sug = suggestCastling(state.grid);
+    host.querySelectorAll('[data-cs]').forEach((cb) => {
+      const k = cb.dataset.cs;
+      const possible = sug.includes(k);
+      cb.disabled = !possible;
+      if (!possible) state.castle[k] = false;
+      else if (state.castleAuto) state.castle[k] = true;
+      cb.checked = !!state.castle[k];
+    });
+  }
+  function renderBoard() {
+    boardEl.innerHTML = state.grid.map((row, r) => row.map((s, c) => {
+      const dark = (r + c) % 2 === 1;
+      const file = 'abcdefgh'[c], rank = 8 - r;
+      return `<button type="button" class="pi-sq ${dark ? 'dk' : 'lt'}${s.low ? ' low' : ''}" data-r="${r}" data-c="${c}" aria-label="${file}${rank}${s.p ? ' ' + NAME_AR[s.p[1]] + (s.p[0] === 'w' ? ' أبيض' : ' أسود') : ' فاضية'}">${s.p ? pieceSVG(TYPE_NUM[s.p[1]], s.p[0]) : ''}${c === 0 ? `<i class="pi-rk">${rank}</i>` : ''}${r === 7 ? `<i class="pi-fl">${file}</i>` : ''}</button>`;
+    }).join('')).join('');
+  }
+  function refresh() {
+    syncCastleUi();
+    renderBoard();
+    renderPalette();
+    const fen = currentFen();
+    fenEl.value = fen;
+    const errs = validateFen(fen);
+    errEl.innerHTML = errs.length ? errs.map((e) => `<div>${e}</div>`).join('') : '';
+    goBtn.disabled = !!errs.length || !okEl.checked;
+    goBtn.title = errs.length ? 'صحّح الموضع الأول' : (okEl.checked ? '' : 'علّم «راجعت الرقعة» الأول');
+  }
+  function showEditor() { edit.hidden = false; okEl.checked = false; refresh(); }
+
+  boardEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.pi-sq');
+    if (!b) return;
+    if (!state.brush) { $('#piBrushHint').classList.add('flash'); setTimeout(() => $('#piBrushHint').classList.remove('flash'), 900); return; }
+    const r = Number(b.dataset.r), c = Number(b.dataset.c);
+    state.grid[r][c] = { p: state.brush === 'erase' ? null : state.brush, low: false };
+    okEl.checked = false;
+    refresh();
+  });
+  palEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.pi-pb');
+    if (!b) return;
+    state.brush = state.brush === b.dataset.b ? null : b.dataset.b;
+    renderPalette();
+  });
+  host.querySelectorAll('input[name=piTurn]').forEach((r) => r.addEventListener('change', () => { state.turn = r.value; okEl.checked = false; refresh(); }));
+  host.querySelectorAll('[data-cs]').forEach((cb) => cb.addEventListener('change', () => { state.castleAuto = false; state.castle[cb.dataset.cs] = cb.checked; okEl.checked = false; refresh(); }));
+  okEl.addEventListener('change', refresh);
+  $('#piFlip').addEventListener('click', () => { state.grid = rotate180(state.grid); okEl.checked = false; refresh(); });
+  $('#piReset').addEventListener('click', () => { if (state.scanned) { state.grid = JSON.parse(JSON.stringify(state.scanned)); okEl.checked = false; refresh(); } });
+  $('#piStart').addEventListener('click', () => { state.grid = startGrid(); state.turn = 'w'; state.castleAuto = true; host.querySelector('input[name=piTurn][value=w]').checked = true; okEl.checked = false; refresh(); });
+  $('#piClear').addEventListener('click', () => { state.grid = emptyGrid(); okEl.checked = false; state.castleAuto = true; refresh(); });
+  fenEl.addEventListener('change', () => {
+    const t = fenEl.value.trim();
+    if (!/^([prnbqkPRNBQK1-8]+\/){7}[prnbqkPRNBQK1-8]+(\s|$)/.test(t)) { errEl.textContent = 'الـ FEN ده مش مفهوم.'; return; }
+    state.grid = fenToGrid(t);
+    const parts = t.split(/\s+/);
+    state.turn = parts[1] === 'b' ? 'b' : 'w';
+    host.querySelector(`input[name=piTurn][value=${state.turn}]`).checked = true;
+    const cs = parts[2] || '-';
+    state.castleAuto = false;
+    ['K', 'Q', 'k', 'q'].forEach((k) => { state.castle[k] = cs.includes(k); });
+    okEl.checked = false;
+    refresh();
+  });
+  goBtn.addEventListener('click', () => {
+    const fen = currentFen();
+    const errs = validateFen(fen);
+    if (errs.length || !okEl.checked) { refresh(); return; }
+    hooks.onAnalyse(fen);
+  });
+
+  /* ---------- الصورة ---------- */
+  function drawCrop() {
+    crop.innerHTML = '';
+    const cv = state.canvas;
+    const wrap = document.createElement('div');
+    wrap.className = 'pi-crop-in';
+    cv.className = 'pi-cv';
+    wrap.appendChild(cv);
+    const box = document.createElement('div');
+    box.className = 'pi-box';
+    wrap.appendChild(box);
+    crop.appendChild(wrap);
+    const place = () => {
+      const r = state.rect;
+      box.style.left = (r.x / cv.width * 100) + '%';
+      box.style.top = (r.y / cv.height * 100) + '%';
+      box.style.width = (r.size / cv.width * 100) + '%';
+      box.style.height = (r.size / cv.height * 100) + '%';
+    };
+    place();
+    let start = null;
+    const pt = (e) => {
+      const b = cv.getBoundingClientRect();
+      return { x: (e.clientX - b.left) / b.width * cv.width, y: (e.clientY - b.top) / b.height * cv.height };
+    };
+    cv.addEventListener('pointerdown', (e) => { start = pt(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+    cv.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const p = pt(e);
+      const size = Math.max(Math.abs(p.x - start.x), Math.abs(p.y - start.y));
+      const x = p.x >= start.x ? start.x : start.x - size;
+      const y = p.y >= start.y ? start.y : start.y - size;
+      state.rect = { x: Math.max(0, x), y: Math.max(0, y), size: Math.min(size, cv.width, cv.height) };
+      place();
+    });
+    cv.addEventListener('pointerup', async () => {
+      if (!start) return;
+      start = null;
+      if (state.rect.size < 80) { setMsg('المربع صغير أوي. ارسم مربع حوالين الرقعة كلها.', 'bad'); return; }
+      await rescan();
+    });
+  }
+
+  async function rescan() {
+    setMsg('بنقرأ الرقعة…');
+    try {
+      let grid = await scanBoard(state.canvas, state.rect);
+      if (!guessWhiteAtBottom(grid)) { grid = rotate180(grid); state.rotated = true; } else state.rotated = false;
+      state.grid = grid;
+      state.scanned = JSON.parse(JSON.stringify(grid));
+      state.castleAuto = true;
+      const n = grid.flat().filter((s) => s.p).length;
+      const low = grid.flat().filter((s) => s.low).length;
+      setMsg(`قرينا ${ar(n)} قطعة${low ? '، و' + ar(low) + ' خانة مش متأكدين منها (برتقالي)' : ''}.${state.rotated ? ' الصورة باين إن الأسود فيها تحت، فلفّينا الرقعة.' : ''} راجع الرقعة تحت قبل التحليل.`, low ? 'warn' : 'ok');
+      showEditor();
+      edit.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } catch (err) {
+      setMsg('معرفتش أقرا الرقعة من الصورة دي (' + (err.message || err) + '). ارسم مربع حواليها أو استخدم الإدخال اليدوي.', 'bad');
+    }
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { setMsg('الملف ده مش صورة.', 'bad'); return; }
+    setMsg('بنحمّل الصورة…');
+    try {
+      const { img, url } = await loadImageFile(file);
+      state.canvas = imageToCanvas(img);
+      URL.revokeObjectURL(url);
+      const det = detectBoard(state.canvas);
+      if (det) { state.rect = det; setMsg('لقينا الرقعة تلقائي.'); }
+      else {
+        const s = Math.min(state.canvas.width, state.canvas.height);
+        state.rect = { x: Math.round((state.canvas.width - s) / 2), y: Math.round((state.canvas.height - s) / 2), size: s };
+        setMsg('معرفناش نحدد الرقعة تلقائي. لو الإطار مش على الرقعة، ارسم مربع حواليها وهنقرأ تاني.', 'warn');
+      }
+      stage.hidden = false;
+      drawCrop();
+      await rescan();
+    } catch (err) {
+      setMsg(String(err.message || err), 'bad');
+    }
+  }
+
+  const fileIn = $('#piFile');
+  $('#piPick').addEventListener('click', () => fileIn.click());
+  $('#piDrop').addEventListener('click', (e) => { if (e.target.id === 'piDrop') fileIn.click(); });
+  fileIn.addEventListener('change', () => { handleFile(fileIn.files[0]); fileIn.value = ''; });
+  $('#piPaste').addEventListener('click', async () => {
+    try {
+      const items = await navigator.clipboard.read();
+      for (const it of items) {
+        const t = it.types.find((x) => x.startsWith('image/'));
+        if (t) { handleFile(new File([await it.getType(t)], 'paste.png', { type: t })); return; }
+      }
+      setMsg('الحافظة مفيهاش صورة. انسخ الصورة الأول أو اضغط Ctrl+V هنا.', 'warn');
+    } catch (e) {
+      setMsg('المتصفح مش راضي يقرا الحافظة. اضغط Ctrl+V (أو لصق) في أي مكان في الصفحة، أو اختار الصورة من الجهاز.', 'warn');
+    }
+  });
+  $('#piManual').addEventListener('click', () => {
+    state.grid = emptyGrid(); state.scanned = null; state.castleAuto = true;
+    setMsg('رقعة فاضية: حط القطع بإيدك من الشريط.');
+    showEditor();
+    edit.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  const dz = $('#piDrop');
+  ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; handleFile(f); });
+  dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+
+  const onPaste = (e) => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const it of items) {
+      if (it.kind === 'file' && it.type.startsWith('image/')) { handleFile(it.getAsFile()); e.preventDefault(); return; }
+    }
+  };
+  document.addEventListener('paste', onPaste);
+  state.grid = emptyGrid();
+  return { destroy() { document.removeEventListener('paste', onPaste); } };
+}
+
+return { validateFen, mountImageImport };
+})();
+
 __m["page-analyze.js"] = (function(){
 /* التحليل: لينك أو PGN → مراجعة المباراة على رقعة حيّة بمحرك Stockfish */
 const { Board } = __m["board.js"];
@@ -16866,6 +17935,9 @@ const { analyse, engineReady, toWhiteCp, stopEngine } = __m["sf.js"];
 const { store } = __m["store.js"];
 const { toast } = __m["ui.js"];
 const { icon } = __m["icons.js"];
+const { mountImageImport } = __m["posedit.js"];
+const { coachMove, coachPosition, pvSan, evalPhrase } = __m["livecoach.js"];
+const { fetchChesscomGame } = __m["chesscom.js"];
 
 function fmtEv(c) {
   if (Math.abs(c) >= 9000) return (c > 0 ? '+#' : '-#') + Math.max(1, Math.round((10000 - Math.abs(c)) / 10));
@@ -16928,12 +18000,12 @@ function render(root, ctx) {
 
   root.innerHTML = `
     <h1>تحليل المباراة</h1>
-    <p class="sh-muted">حلّل مباراة كاملة على رقعة حيّة: تقييم كل نقلة بمحرك Stockfish جوه المتصفح، وتصنيف كل نقلة، وأفضل نقلة كانت إيه — مع سهم على الرقعة.</p>
+    <p class="sh-muted">حلّل مباراة كاملة على رقعة حيّة، ومعاك مدرب بيشرح كل نقلة. تقييم بمحرك Stockfish جوه المتصفح، وتصنيف كل نقلة، وأفضل نقلة كانت إيه مع سهم على الرقعة. المباراة تيجي من لينك Lichess أو chess.com، أو PGN، أو صورة رقعة.</p>
 
     <div class="sh-card">
       <label class="sh-small sh-muted">لينك المباراة</label>
       <div class="sh-row" style="gap:.4rem;margin:.25rem 0 .7rem">
-        <input class="sh-input" id="linkIn" style="flex:1" placeholder="https://lichess.org/xxxxxxxx" value="${presetLink ? 'https://lichess.org/' + presetLink : ''}">
+        <input class="sh-input" id="linkIn" style="flex:1" placeholder="لينك من Lichess أو chess.com" value="${presetLink ? 'https://lichess.org/' + presetLink : ''}">
         <button class="sh-btn sh-btn-primary" id="linkBtn">${icon('search')} حلّل اللينك</button>
       </div>
       <details id="pgnBox" ${preset ? 'open' : ''}>
@@ -16956,8 +18028,10 @@ function render(root, ctx) {
         </select>
         <span class="sh-small sh-muted" id="engState">المحرك: لسه</span>
       </div>
-      <p class="sh-small sh-muted" id="linkNote" style="margin:.6rem 0 0"></p>
+      <div class="sh-small sh-muted" id="linkNote" style="margin:.6rem 0 0" role="status"></div>
     </div>
+
+    <div class="sh-card" id="imgCard" style="margin-top:1rem"></div>
 
     <div id="results"></div>`;
 
@@ -16968,6 +18042,8 @@ function render(root, ctx) {
   const depthSel = root.querySelector('#depthSel');
   const results = root.querySelector('#results');
   const state = { cancelled: false, rows: [], idx: 0, timer: null, pgn: '', board: null };
+
+  const imp = mountImageImport(root.querySelector('#imgCard'), { onAnalyse: (fen) => analysePositionFen(fen) });
 
   engineReady()
     .then(() => { engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; })
@@ -17030,28 +18106,45 @@ function render(root, ctx) {
     }
     if (link.kind === 'chesscom') {
       const url = link.url || ('https://www.chess.com/game/live/' + link.id);
-      results.innerHTML = `
-        <div class="sh-card" style="margin-top:1rem">
-          <div class="sh-between" style="margin-bottom:.4rem">
-            <b>لينك chess.com</b><span class="sh-chip">خطوة واحدة زيادة</span>
-          </div>
-          <p class="sh-small" style="margin:.2rem 0 .5rem">chess.com مش بيسمح لأي موقع تاني يقرا مباراة من اللينك — ده حاجز عندهم مش مشكلة في الموقع، وجربناه في متصفح حقيقي واترفض. الخطوات دي بتاخد ٣ لمسات:</p>
-          <ol class="sh-small sh-muted" style="padding-inline-start:1.1rem;line-height:1.9;margin:0 0 .6rem">
-            <li>افتح المباراة من الزرار اللي تحت.</li>
-            <li>دوس <b>Share</b> ← <b>PGN</b> ← <b>Copy</b>.</li>
-            <li>ارجع هنا، دوس «الصق من الحافظة»، وبعدين «حلّل النص».</li>
-          </ol>
-          <div class="sh-row" style="gap:.4rem">
-            <a class="sh-btn sh-btn-primary" href="${url}" target="_blank" rel="noopener">افتح المباراة على chess.com</a>
-            <button class="sh-btn sh-btn-ghost" id="openPgn">${icon('book')} الصق PGN</button>
-          </div>
-        </div>`;
-      const b = results.querySelector('#openPgn');
-      if (b) b.addEventListener('click', () => {
-        root.querySelector('#pgnBox').open = true;
-        pgnEl.focus();
-        pgnEl.scrollIntoView({ block: 'center' });
-      });
+      results.innerHTML = '';
+      const logHtml = (att) => att.map((a) => `<li class="${a.ok ? 'ok' : 'bad'}">${a.ok ? '✓' : '✕'} ${a.route} (${a.kind === 'live' ? 'لايف' : 'يومي'}): ${a.ok ? 'اشتغل في ' + AR((a.ms / 1000).toFixed(1)).replace('.', '٫') + ' ثانية' : a.why}</li>`).join('');
+      noteEl.innerHTML = '<b>بنجيب المباراة من chess.com…</b><ul class="cc-log" id="ccLog"></ul>';
+      try {
+        const got = await fetchChesscomGame(link.id, (att) => { const ul = noteEl.querySelector('#ccLog'); if (ul) ul.innerHTML = logHtml(att); });
+        noteEl.innerHTML = `<b>جبناها من chess.com عن طريق ${got.route}</b> (${AR(got.plies)} نصف نقلة).<ul class="cc-log">${logHtml(got.attempts)}</ul>`;
+        pgnEl.value = got.pgn;
+        runAnalysis(got.pgn);
+      } catch (err) {
+        const att = (err && err.attempts) || [];
+        noteEl.innerHTML = '';
+        results.innerHTML = `
+          <div class="sh-card" style="margin-top:1rem">
+            <div class="sh-between" style="margin-bottom:.4rem">
+              <b>معرفناش نسحب المباراة من لينك chess.com</b><span class="sh-chip">خطوة زيادة</span>
+            </div>
+            <p class="sh-small" style="margin:.2rem 0 .4rem">chess.com بيمنع المواقع التانية من قراءة المباريات مباشرة، فجربنا الوسطاء العامة واحد واحد وده اللي حصل:</p>
+            <ul class="cc-log">${logHtml(att)}</ul>
+            <p class="sh-small" style="margin:.5rem 0 .4rem">الطريقة اللي بتشتغل دايمًا، ٣ لمسات:</p>
+            <ol class="sh-small sh-muted" style="padding-inline-start:1.1rem;line-height:1.9;margin:0 0 .6rem">
+              <li>افتح المباراة من الزرار اللي تحت.</li>
+              <li>دوس <b>Share</b> ← <b>PGN</b> ← <b>Copy</b>.</li>
+              <li>ارجع هنا، دوس «الصق من الحافظة»، وبعدين «حلّل النص».</li>
+            </ol>
+            <div class="sh-row" style="gap:.4rem;flex-wrap:wrap">
+              <button class="sh-btn" id="ccRetry">جرّب تاني</button>
+              <a class="sh-btn sh-btn-primary" href="${url}" target="_blank" rel="noopener">افتح المباراة على chess.com</a>
+              <button class="sh-btn" id="openPgn">الصق PGN</button>
+            </div>
+          </div>`;
+        const b = results.querySelector('#openPgn');
+        if (b) b.addEventListener('click', () => {
+          root.querySelector('#pgnBox').open = true;
+          pgnEl.focus();
+          pgnEl.scrollIntoView({ block: 'center' });
+        });
+        const rt = results.querySelector('#ccRetry');
+        if (rt) rt.addEventListener('click', () => resolveLink(link));
+      }
       return;
     }
     noteEl.textContent = 'اللينك ده مش من Lichess ولا chess.com. الصق الـ PGN من الموقع اللي لعبت عليه.';
@@ -17085,6 +18178,7 @@ function render(root, ctx) {
     const fens = moves.map((m) => m.fenBefore).concat([parsed.finalFen]);
     const evals = [];
     const bests = [];
+    const pvs = [];
     for (let i = 0; i < fens.length; i++) {
       if (state.cancelled) return;
       const g = new Chess(fens[i]);
@@ -17098,6 +18192,7 @@ function render(root, ctx) {
       const cp = res ? toWhiteCp(res.score, turnWhite) : 0;
       evals.push(cp);
       bests.push(res ? res.best : null);
+      pvs.push(res ? res.pv : []);
       const pct = Math.round(((i + 1) / fens.length) * 100);
       const bar = document.getElementById('progBar');
       const txt = document.getElementById('progText');
@@ -17108,10 +18203,10 @@ function render(root, ctx) {
     }
     if (state.cancelled) return;
     engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
-    build(parsed, evals, bests, depth);
+    build(parsed, evals, bests, depth, pvs);
   }
 
-  function build(parsed, evals, bests, depth) {
+  function build(parsed, evals, bests, depth, pvs) {
     const moves = parsed.moves;
     const rows = moves.map((item, i) => {
       const g = new Chess(item.fenBefore);
@@ -17153,6 +18248,12 @@ function render(root, ctx) {
         key,
         cls,
         explain: describeMove(g, item.move),
+        evalBefore: before,
+        pvBefore: pvs[i] || [],
+        replyUci: bests[i + 1] || null,
+        fenBefore: item.fenBefore,
+        mv: item.move,
+        depth,
         fen: after2Fen(item, parsed),
       };
     });
@@ -17195,8 +18296,9 @@ function render(root, ctx) {
               <span class="sh-chip" id="visEval">—</span>
             </div>
             <div id="visMove" style="font-size:1.25rem;font-weight:800;margin-bottom:.25rem">—</div>
-            <p class="sh-small" id="visExplain" style="margin:.1rem 0 .45rem;line-height:1.8">—</p>
-            <p class="sh-small" id="visBest" style="margin:0 0 .6rem;color:var(--brand-2)"></p>
+            <div class="an-coach" id="visCoach" aria-live="polite"></div>
+            <p class="sh-small" id="visExplain" hidden></p>
+            <p class="sh-small" id="visBest" hidden></p>
             <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="firstBtn">⏮</button>
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">◀</button>
@@ -17279,6 +18381,16 @@ function render(root, ctx) {
     const visExplain = results.querySelector('#visExplain');
     const visBest = results.querySelector('#visBest');
 
+    const coachEl = results.querySelector('#visCoach');
+    function renderCoach(r) {
+      let lines;
+      try {
+        lines = coachMove({ fenBefore: r.fenBefore, move: r.mv, key: r.key, loss: r.loss, evalBefore: r.evalBefore, evalAfter: r.eval, bestUci: r.bestUci, pvBefore: r.pvBefore, replyUci: r.replyUci, depth: r.depth });
+      } catch (e) { lines = [{ tone: 'info', text: r.explain }]; }
+      coachEl.innerHTML = `<div class="co-h"><span class="co-dot"></span><b>المدرب</b><span class="sh-small sh-muted">بيشرح النقلة دي</span></div>` +
+        lines.map((l) => `<p class="co-l co-${l.tone}">${l.text}</p>`).join('');
+    }
+
     function show(i) {
       if (!rows.length) return;
       state.idx = Math.max(0, Math.min(rows.length - 1, i));
@@ -17294,6 +18406,7 @@ function render(root, ctx) {
       visMove.textContent = r.arSan;
       visExplain.textContent = r.explain;
       visBest.textContent = r.bestArSan && r.bestUci !== r.uci ? 'الأفضل كان: ' + r.bestArSan : '';
+      renderCoach(r);
       results.querySelectorAll('tr[data-row]').forEach((tr) => tr.classList.toggle('an-on', Number(tr.dataset.row) === state.idx));
     }
 
@@ -17339,6 +18452,76 @@ function render(root, ctx) {
     results.scrollIntoView({ block: 'start' });
   }
 
+  async function analysePositionFen(fen) {
+    state.cancelled = false;
+    const depth = Number(depthSel.value) || 12;
+    results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>المحرك بيحلّل الموضع…</b><div class="sh-bar" style="margin-top:.6rem"><span style="width:60%"></span></div></div>`;
+    let res;
+    try {
+      await engineReady();
+      engEl.textContent = 'المحرك: بيحلّل…';
+      res = await analyse(fen, { depth: Math.max(depth, 14) });
+      engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
+    } catch (e) {
+      results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>المحرك مش راضي يشتغل في المتصفح ده</b><p class="sh-small sh-muted" style="margin:.4rem 0 0">جرّب تحديث الصفحة أو متصفح تاني.</p></div>`;
+      return;
+    }
+    if (state.cancelled) return;
+    const g0 = new Chess(fen);
+    const evalWhite = toWhiteCp(res.score, g0.turn === WHITE);
+    const seq = [{ fen, from: null, to: null, label: 'الموضع الحالي' }];
+    const gg = new Chess(fen);
+    (res.pv || []).slice(0, 8).forEach((u) => {
+      const m = gg.moveFromUci(u);
+      if (!m) return;
+      const sn = arabicSan(gg.moveToSan(m), typeOf(m.piece));
+      gg.makeMove(m);
+      seq.push({ fen: gg.fen(), from: m.from, to: m.to, label: sn });
+    });
+    const best = res.best ? g0.moveFromUci(res.best) : null;
+    const lines = coachPosition({ fen, evalWhite, bestUci: res.best, pv: res.pv, depth: res.depth || depth });
+    results.innerHTML = `
+      <div class="sh-card" style="margin-top:1rem">
+        <div class="sh-between" style="margin-bottom:.6rem">
+          <b>تحليل الموضع</b>
+          <div class="sh-row" style="gap:.35rem"><span class="sh-chip">عمق ${AR(res.depth || depth)}</span><span class="sh-chip" id="pvEval">${fmtEv(evalWhite)}</span></div>
+        </div>
+        <div class="an-vis">
+          <div><div id="liveBoard"></div></div>
+          <div class="an-vis-side">
+            <div class="an-coach" aria-live="polite">
+              <div class="co-h"><span class="co-dot"></span><b>المدرب</b><span class="sh-small sh-muted">شرح الموضع</span></div>
+              ${lines.map((l) => `<p class="co-l co-${l.tone}">${l.text}</p>`).join('')}
+            </div>
+            <div class="sh-small" id="pvLine" style="margin:.4rem 0"></div>
+            <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
+              <button class="sh-btn sh-btn-sm" id="pvPrev">◀ رجوع</button>
+              <button class="sh-btn sh-btn-sm" id="pvNext">الخط الأفضل ▶</button>
+              <button class="sh-btn sh-btn-sm" id="flipBtn">اقلب</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const board = new Board(results.querySelector('#liveBoard'), { game: new Chess(fen), interactive: false, playerColor: 'none', showCoords: true });
+    state.board = board;
+    let k = 0;
+    const line = results.querySelector('#pvLine');
+    const showStep = (i) => {
+      k = Math.max(0, Math.min(seq.length - 1, i));
+      board.setPosition(seq[k].fen);
+      if (k === 0) board.setArrows(best ? [{ from: best.from, to: best.to, color: '#4F8A2E' }] : []);
+      else board.setArrows([{ from: seq[k].from, to: seq[k].to, color: '#4F8A2E' }]);
+      line.textContent = k === 0 ? 'السهم الأخضر هو أحسن نقلة. دوس «الخط الأفضل» عشان تشوف المحرك شايف إيه بعدها.' : `الخط الأفضل: النقلة ${AR(k)} من ${AR(seq.length - 1)} — ${seq[k].label}`;
+    };
+    results.querySelector('#pvPrev').addEventListener('click', () => showStep(k - 1));
+    results.querySelector('#pvNext').addEventListener('click', () => showStep(k + 1));
+    results.querySelector('#flipBtn').addEventListener('click', () => { board.flip(); showStep(k); });
+    state.onKey = (e) => { if (e.key === 'ArrowLeft') showStep(k + 1); else if (e.key === 'ArrowRight') showStep(k - 1); };
+    document.addEventListener('keydown', state.onKey);
+    showStep(0);
+    results.scrollIntoView({ block: 'start' });
+  }
+
   function evalGraph(rows) {
     const n = rows.length;
     if (!n) return '';
@@ -17364,6 +18547,7 @@ function render(root, ctx) {
     state.cancelled = true;
     clearInterval(state.timer);
     if (state.onKey) document.removeEventListener('keydown', state.onKey);
+    if (imp && imp.destroy) imp.destroy();
     stopEngine();
   };
 }
