@@ -122,6 +122,34 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'tactics-path',
+    title: 'التكتيك بيمشي ورا أنماط',
+    level: 'متوسط',
+    tag: 'لما تحس إنك بتغلط في التكتيك',
+    blurb: 'التكتيك مش حفظ مسائل. تلات أنماط بس بتغطي أغلب المباريات، والمسار ده بيدرّبك عليهم بالترتيب.',
+    minutes: 45,
+    units: [
+      {
+        title: 'الأنماط التلاتة',
+        note: 'القرص، الهجوم المكشوف، والشوكة.',
+        items: [
+          { t: 'book', id: 'tactics' },
+          { t: 'puzzle', id: 'p6' },
+          { t: 'quiz', id: 'q3' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'نفس الأنماط في أوضاع مختلفة.',
+        items: [
+          { t: 'puzzle', id: 'p8' },
+          { t: 'puzzle', id: 'p9' },
+          { t: 'puzzle', id: 'p12' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
