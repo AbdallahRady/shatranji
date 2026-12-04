@@ -1140,3 +1140,26 @@ body::before {
 .qz-wronglist { text-align: right; margin-top: .8rem; border-top: 1px solid var(--line); }
 .qz-wrongrow { display: flex; flex-direction: column; gap: .15rem; padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
 .qz-wrongrow span { color: var(--gold); }
+
+/* ===== تجديد الشكل: تفاصيل مطبوعة ===== */
+.sh-topbar { border-top: 3px solid var(--wine); }
+.sh-section-title::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--line); margin-inline-start: .4rem; }
+main h1:not(.tb-h1)::after,
+.sh-page-h::after { content: ''; display: block; width: 46px; height: 3px; background: var(--brand); margin-top: .55rem; }
+.cr-card, .cr-unit, .sh-book, .sh-lesson, .sh-daily { position: relative; }
+.cr-card::before, .cr-unit::before, .sh-book::before, .sh-lesson::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: 0; width: 9px; height: 9px;
+  border-top: 1px solid var(--brand); border-inline-start: 1px solid var(--brand); opacity: .55;
+}
+.tb-index a { position: relative; }
+.tb-index a::after { content: '←'; opacity: 0; color: var(--brand); transition: opacity .14s ease, transform .14s ease; transform: translateX(4px); }
+.tb-index a:hover::after { opacity: 1; transform: translateX(0); }
+.tb-stage .sh-board { box-shadow: 0 0 0 1px var(--line-2), 0 22px 44px -34px #000; }
+.tb-marquee { border-top: 1px solid var(--line-2); }
+.cr-item:hover .cr-title { color: var(--brand); }
+
+/* فلاتر التمارين */
+.pz-filter { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.pz-f { background: transparent; border: 1px solid var(--line-2); color: var(--muted); font: inherit; font-size: .76rem; font-weight: 700; padding: .22rem .5rem; cursor: pointer; letter-spacing: .04em; }
+.pz-f:hover { border-color: var(--brand); color: var(--brand); }
+.pz-f.is-on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }

@@ -8,6 +8,14 @@ import { toast, arabicNumber } from '../ui.js';
 import { dailyPuzzle, dailyIndex, markDailySolved, isDailySolvedToday, dailyState, ar } from '../daily.js';
 import { icon } from '../icons.js';
 
+const wrongMap = () => store.get('pzWrong', {}) || {};
+function setWrong(id, on) {
+  const w = wrongMap();
+  if (on) w[id] = true; else delete w[id];
+  store.set('pzWrong', w);
+  return Object.keys(w).length;
+}
+
 export function render(root, ctx) {
   const done = store.get('puzzles', {}) || {};
   const doneCount = Object.keys(done).length;
@@ -58,11 +66,22 @@ export function render(root, ctx) {
         <div class="sh-card" style="margin-top:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
             <b class="sh-small">كل التمارين</b>
-            <button class="sh-btn sh-btn-primary sh-btn-sm" id="roundBtn">${icon('target')} جولة سريعة</button>
+            <div class="sh-row" style="gap:.35rem">
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="wrongBtn">راجع غلطاتك</button>
+              <button class="sh-btn sh-btn-primary sh-btn-sm" id="roundBtn">${icon('target')} جولة سريعة</button>
+            </div>
           </div>
-          <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
-            ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" title="${p.title}">${i + 1}</button>`).join('')}
+          <div class="pz-filter">
+            <button class="pz-f is-on" data-lv="0">الكل</button>
+            <button class="pz-f" data-lv="1">سهل</button>
+            <button class="pz-f" data-lv="2">متوسط</button>
+            <button class="pz-f" data-lv="3">صعب</button>
+            <button class="pz-f" data-lv="x" id="onlyWrong">اللي غلطت فيه</button>
           </div>
+          <div class="sh-row" style="gap:.35rem;flex-wrap:wrap" id="pzGrid">
+            ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" data-lvl="${p.level}" data-theme="${p.theme}" title="${p.title}">${i + 1}</button>`).join('')}
+          </div>
+          <div class="sh-small sh-muted" id="pzCount" style="margin-top:.5rem"></div>
         </div>
       </div>
 
@@ -110,7 +129,11 @@ export function render(root, ctx) {
       explain: p.explain || {},
       success: p.type === 'mate2' ? 'السلسلة كاملة صح.' : 'تمام، ده الحل.',
       done: p.title,
+      onAttempt: (ok) => {
+        if (!ok) { setWrong(p.id, true); paintFilter(); }
+      },
       onSolved: () => {
+        setWrong(p.id, false);
         if (p.id === dailyPuzzle().id) {
           markDailySolved();
           paintDaily();
@@ -159,6 +182,7 @@ export function render(root, ctx) {
       const p = PUZZLES[Number(b.dataset.jump)];
       b.className = 'sh-btn sh-btn-sm ' + (d[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost');
     });
+    paintFilter();
   }
 
   root.querySelector('#nextBtn').addEventListener('click', () => go(index + 1));
@@ -185,10 +209,65 @@ export function render(root, ctx) {
     });
   });
 
+  let filterLv = 0;
+  let filterWrong = false;
+  function paintFilter() {
+    const w = wrongMap();
+    let shown = 0;
+    root.querySelectorAll('[data-jump]').forEach((b) => {
+      const p = PUZZLES[Number(b.dataset.jump)];
+      const ok = (!filterLv || p.level === filterLv) && (!filterWrong || w[p.id]);
+      b.hidden = !ok;
+      if (ok) shown++;
+    });
+    const c = root.querySelector('#pzCount');
+    if (c) c.textContent = `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
+    const wb = root.querySelector('#wrongBtn');
+    if (wb) {
+      const n = Object.keys(w).length;
+      wb.textContent = n ? `راجع غلطاتك (${arabicNumber(n)})` : 'مفيش غلطات';
+      wb.disabled = !n;
+    }
+  }
+  root.querySelectorAll('.pz-f[data-lv]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.lv;
+      if (v === 'x') {
+        filterWrong = !filterWrong;
+        if (filterWrong) filterLv = 0;
+        btn.classList.toggle('is-on', filterWrong);
+        root.querySelectorAll('.pz-f[data-lv]:not(#onlyWrong)').forEach((b) => b.classList.toggle('is-on', filterWrong ? b.dataset.lv === '0' : b.dataset.lv === String(filterLv)));
+      }
+      else {
+        filterLv = Number(v); filterWrong = false;
+        root.querySelectorAll('.pz-f[data-lv]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        root.querySelector('#onlyWrong').classList.remove('is-on');
+      }
+      paintFilter();
+    });
+  });
+  root.querySelector('#wrongBtn').addEventListener('click', () => {
+    const w = wrongMap();
+    const items = PUZZLES.filter((p) => w[p.id]);
+    if (!items.length) { toast('مفيش غلطات محفوظة. كمّل تمارين.', 'info'); return; }
+    startDrill({
+      title: 'مراجعة الغلطات',
+      setId: 'puzzles',
+      note: 'التمارين اللي غلطت فيها. لو حليتها، بتخرج من القايمة.',
+      items: items.map((p) => ({
+        fen: p.fen, line: p.solution, alternatives: p.alternatives || [],
+        prompt: p.hint, hint: p.hint, explain: p.explain || {},
+        success: 'تمام.', done: p.title,
+      })),
+      onFinish: () => { paintFilter(); refreshChips(); go(index); },
+    });
+  });
+
   root.querySelector('#dailyBtn').addEventListener('click', () => go(dailyIndex()));
   const wantP = ctx && ctx.params && ctx.params.get('p');
   const wantIdx = wantP ? PUZZLES.findIndex((x) => x.id === wantP) : -1;
   go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
   paintDaily();
+  paintFilter();
   return null;
 }

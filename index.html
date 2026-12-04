@@ -1157,6 +1157,29 @@ body::before {
 .qz-wrongrow { display: flex; flex-direction: column; gap: .15rem; padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
 .qz-wrongrow span { color: var(--gold); }
 
+/* ===== تجديد الشكل: تفاصيل مطبوعة ===== */
+.sh-topbar { border-top: 3px solid var(--wine); }
+.sh-section-title::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--line); margin-inline-start: .4rem; }
+main h1:not(.tb-h1)::after,
+.sh-page-h::after { content: ''; display: block; width: 46px; height: 3px; background: var(--brand); margin-top: .55rem; }
+.cr-card, .cr-unit, .sh-book, .sh-lesson, .sh-daily { position: relative; }
+.cr-card::before, .cr-unit::before, .sh-book::before, .sh-lesson::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: 0; width: 9px; height: 9px;
+  border-top: 1px solid var(--brand); border-inline-start: 1px solid var(--brand); opacity: .55;
+}
+.tb-index a { position: relative; }
+.tb-index a::after { content: '←'; opacity: 0; color: var(--brand); transition: opacity .14s ease, transform .14s ease; transform: translateX(4px); }
+.tb-index a:hover::after { opacity: 1; transform: translateX(0); }
+.tb-stage .sh-board { box-shadow: 0 0 0 1px var(--line-2), 0 22px 44px -34px #000; }
+.tb-marquee { border-top: 1px solid var(--line-2); }
+.cr-item:hover .cr-title { color: var(--brand); }
+
+/* فلاتر التمارين */
+.pz-filter { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.pz-f { background: transparent; border: 1px solid var(--line-2); color: var(--muted); font: inherit; font-size: .76rem; font-weight: 700; padding: .22rem .5rem; cursor: pointer; letter-spacing: .04em; }
+.pz-f:hover { border-color: var(--brand); color: var(--brand); }
+.pz-f.is-on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
 </style>
 </head>
 <body>
@@ -8485,6 +8508,14 @@ const { toast, arabicNumber } = __m["ui.js"];
 const { dailyPuzzle, dailyIndex, markDailySolved, isDailySolvedToday, dailyState, ar } = __m["daily.js"];
 const { icon } = __m["icons.js"];
 
+const wrongMap = () => store.get('pzWrong', {}) || {};
+function setWrong(id, on) {
+  const w = wrongMap();
+  if (on) w[id] = true; else delete w[id];
+  store.set('pzWrong', w);
+  return Object.keys(w).length;
+}
+
 function render(root, ctx) {
   const done = store.get('puzzles', {}) || {};
   const doneCount = Object.keys(done).length;
@@ -8535,11 +8566,22 @@ function render(root, ctx) {
         <div class="sh-card" style="margin-top:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
             <b class="sh-small">كل التمارين</b>
-            <button class="sh-btn sh-btn-primary sh-btn-sm" id="roundBtn">${icon('target')} جولة سريعة</button>
+            <div class="sh-row" style="gap:.35rem">
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="wrongBtn">راجع غلطاتك</button>
+              <button class="sh-btn sh-btn-primary sh-btn-sm" id="roundBtn">${icon('target')} جولة سريعة</button>
+            </div>
           </div>
-          <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
-            ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" title="${p.title}">${i + 1}</button>`).join('')}
+          <div class="pz-filter">
+            <button class="pz-f is-on" data-lv="0">الكل</button>
+            <button class="pz-f" data-lv="1">سهل</button>
+            <button class="pz-f" data-lv="2">متوسط</button>
+            <button class="pz-f" data-lv="3">صعب</button>
+            <button class="pz-f" data-lv="x" id="onlyWrong">اللي غلطت فيه</button>
           </div>
+          <div class="sh-row" style="gap:.35rem;flex-wrap:wrap" id="pzGrid">
+            ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" data-lvl="${p.level}" data-theme="${p.theme}" title="${p.title}">${i + 1}</button>`).join('')}
+          </div>
+          <div class="sh-small sh-muted" id="pzCount" style="margin-top:.5rem"></div>
         </div>
       </div>
 
@@ -8587,7 +8629,11 @@ function render(root, ctx) {
       explain: p.explain || {},
       success: p.type === 'mate2' ? 'السلسلة كاملة صح.' : 'تمام، ده الحل.',
       done: p.title,
+      onAttempt: (ok) => {
+        if (!ok) { setWrong(p.id, true); paintFilter(); }
+      },
       onSolved: () => {
+        setWrong(p.id, false);
         if (p.id === dailyPuzzle().id) {
           markDailySolved();
           paintDaily();
@@ -8636,6 +8682,7 @@ function render(root, ctx) {
       const p = PUZZLES[Number(b.dataset.jump)];
       b.className = 'sh-btn sh-btn-sm ' + (d[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost');
     });
+    paintFilter();
   }
 
   root.querySelector('#nextBtn').addEventListener('click', () => go(index + 1));
@@ -8662,11 +8709,66 @@ function render(root, ctx) {
     });
   });
 
+  let filterLv = 0;
+  let filterWrong = false;
+  function paintFilter() {
+    const w = wrongMap();
+    let shown = 0;
+    root.querySelectorAll('[data-jump]').forEach((b) => {
+      const p = PUZZLES[Number(b.dataset.jump)];
+      const ok = (!filterLv || p.level === filterLv) && (!filterWrong || w[p.id]);
+      b.hidden = !ok;
+      if (ok) shown++;
+    });
+    const c = root.querySelector('#pzCount');
+    if (c) c.textContent = `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
+    const wb = root.querySelector('#wrongBtn');
+    if (wb) {
+      const n = Object.keys(w).length;
+      wb.textContent = n ? `راجع غلطاتك (${arabicNumber(n)})` : 'مفيش غلطات';
+      wb.disabled = !n;
+    }
+  }
+  root.querySelectorAll('.pz-f[data-lv]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.lv;
+      if (v === 'x') {
+        filterWrong = !filterWrong;
+        if (filterWrong) filterLv = 0;
+        btn.classList.toggle('is-on', filterWrong);
+        root.querySelectorAll('.pz-f[data-lv]:not(#onlyWrong)').forEach((b) => b.classList.toggle('is-on', filterWrong ? b.dataset.lv === '0' : b.dataset.lv === String(filterLv)));
+      }
+      else {
+        filterLv = Number(v); filterWrong = false;
+        root.querySelectorAll('.pz-f[data-lv]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        root.querySelector('#onlyWrong').classList.remove('is-on');
+      }
+      paintFilter();
+    });
+  });
+  root.querySelector('#wrongBtn').addEventListener('click', () => {
+    const w = wrongMap();
+    const items = PUZZLES.filter((p) => w[p.id]);
+    if (!items.length) { toast('مفيش غلطات محفوظة. كمّل تمارين.', 'info'); return; }
+    startDrill({
+      title: 'مراجعة الغلطات',
+      setId: 'puzzles',
+      note: 'التمارين اللي غلطت فيها. لو حليتها، بتخرج من القايمة.',
+      items: items.map((p) => ({
+        fen: p.fen, line: p.solution, alternatives: p.alternatives || [],
+        prompt: p.hint, hint: p.hint, explain: p.explain || {},
+        success: 'تمام.', done: p.title,
+      })),
+      onFinish: () => { paintFilter(); refreshChips(); go(index); },
+    });
+  });
+
   root.querySelector('#dailyBtn').addEventListener('click', () => go(dailyIndex()));
   const wantP = ctx && ctx.params && ctx.params.get('p');
   const wantIdx = wantP ? PUZZLES.findIndex((x) => x.id === wantP) : -1;
   go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
   paintDaily();
+  paintFilter();
   return null;
 }
 
