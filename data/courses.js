@@ -938,6 +938,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'bishop-tricks-path',
+    title: 'الفيل',
+    level: 'متوسط',
+    tag: 'قطر واحد بيكفي',
+    blurb: 'الفيل بيشتغل على قطر واحد، والقطر ده بيوصل لأماكن كتير. المسار ده بيوريك شوكة الفيل، تهديدين على نفس القطر، والفيل وهو بيحمي الوزير في المات.',
+    minutes: 22,
+    units: [
+      {
+        title: 'دفتر الفيل',
+        note: 'الشوكة، التهديد المزدوج، والحماية.',
+        items: [
+          { t: 'book', id: 'bishopbook' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'تثبيت وتكتيك على الأقطار.',
+        items: [
+          { t: 'puzzle', id: 'p32' },
+          { t: 'puzzle', id: 'p20' },
+          { t: 'puzzle', id: 'p23' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز القواعد وكويز التكتيك.',
+        items: [
+          { t: 'quiz', id: 'q1' },
+          { t: 'quiz', id: 'q3' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];

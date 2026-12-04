@@ -20,10 +20,12 @@ import * as quiz from './pages/quiz.js';
 import * as search from './pages/search.js';
 import * as review from './pages/review.js';
 import * as exam from './pages/exam.js';
+import * as room from './pages/room.js';
 
 const ROUTES = [
   { path: '/', title: 'الرئيسية', page: home },
   { path: '/play', title: 'العب', page: play },
+  { path: '/room', title: 'غرفة', page: room },
   { path: '/courses', title: 'الكورسات', page: courses },
   { path: '/lessons', title: 'الدروس', page: lessons },
   { path: '/puzzles', title: 'التمارين', page: puzzles },
@@ -65,6 +67,7 @@ function route() {
     (path.startsWith('/lesson/') ? { page: lessons, path: '/lessons' } : null) ||
     (path.startsWith('/course/') ? { page: courses, path: '/courses' } : null) ||
     (path.startsWith('/quiz/') ? { page: quiz, path: '/courses' } : null) ||
+    (path.startsWith('/room/') ? { page: room, path: '/room' } : null) ||
     (path.startsWith('/book/') ? { page: { render: learn.libraryPage }, path: '/library' } : null) ||
     (path.startsWith('/opening/') ? { page: { render: learn.openingsPage }, path: '/openings' } : null) ||
     { page: home, path: '/' };
