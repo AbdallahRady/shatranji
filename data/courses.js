@@ -137,6 +137,7 @@ export const COURSES = [
         title: 'الأنماط التلاتة',
         note: 'القرص، الهجوم المكشوف، والشوكة.',
         items: [
+          { t: 'lesson', id: 'pin' },
           { t: 'book', id: 'tactics' },
           { t: 'puzzle', id: 'p6' },
           { t: 'quiz', id: 'q3' },
