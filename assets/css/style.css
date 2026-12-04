@@ -1572,3 +1572,7 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .tr-walk li { padding: .15rem 0; }
 .tr-walk li bdi { font-weight: 700; margin-inline-end: .35rem; }
 .tr-walk li.opp { opacity: .8; }
+
+/* حروف وأرقام اللوحة: تباين أوضح على كل ألوان اللوحة */
+.sq .coord { color: color-mix(in srgb, var(--sq-dark, #7c9d68) 50%, #000); opacity: 1; }
+.sq.dark .coord { color: color-mix(in srgb, var(--sq-dark, #7c9d68) 15%, #000); opacity: 1; }
