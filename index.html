@@ -12710,6 +12710,7 @@ function render(root, ctx) {
             <b class="sh-small">كل التمارين</b>
             <div class="sh-row" style="gap:.35rem">
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="wrongBtn">راجع غلطاتك</button>
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="filterRoundBtn">${icon('refresh')} <span id="frLabel">جولة على الظاهر</span></button>
               <button class="sh-btn sh-btn-primary sh-btn-sm" id="roundBtn">${icon('target')} جولة سريعة</button>
             </div>
           </div>
@@ -12908,6 +12909,10 @@ function render(root, ctx) {
     });
     const c = root.querySelector('#pzCount');
     if (c) c.textContent = `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${filterTheme ? ` · ${filterTheme}` : ''}${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
+    const fl = root.querySelector('#frLabel');
+    const fb = root.querySelector('#filterRoundBtn');
+    if (fl) fl.textContent = `جولة على الظاهر (${arabicNumber(shown)})`;
+    if (fb) fb.disabled = shown === 0;
     const wb = root.querySelector('#wrongBtn');
     if (wb) {
       const n = Object.keys(w).length;
@@ -12939,6 +12944,28 @@ function render(root, ctx) {
       paintFilter();
     });
   });
+  root.querySelector('#filterRoundBtn').addEventListener('click', () => {
+    const list = visibleList();
+    if (!list.length) { toast('مفيش تمارين بالفلاتر دي.', 'info'); return; }
+    const bits = [filterTheme || 'كل الأنواع'];
+    if (filterLv) bits.push(['', 'سهل', 'متوسط', 'صعب'][filterLv]);
+    if (filterWrong) bits.push('غلطاتك');
+    startDrill({
+      title: `جولة: ${bits.join(' · ')}`,
+      setId: 'puzzles',
+      note: 'المسائل الظاهرة بس، بالفلتر اللي انت مختاره.',
+      items: list.map((i) => {
+        const p = PUZZLES[i];
+        return {
+          fen: p.fen, line: p.solution, alternatives: p.alternatives || [],
+          prompt: p.hint, hint: p.hint, explain: p.explain || {},
+          success: 'تمام.', done: p.title,
+        };
+      }),
+      onFinish: () => { paintFilter(); refreshChips(); go(index); },
+    });
+  });
+
   root.querySelector('#wrongBtn').addEventListener('click', () => {
     const w = wrongMap();
     const items = PUZZLES.filter((p) => w[p.id]);
