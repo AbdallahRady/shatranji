@@ -1590,6 +1590,10 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .sq .coord { color: color-mix(in srgb, var(--sq-dark, #7c9d68) 50%, #000); opacity: 1; }
 .sq.dark .coord { color: color-mix(in srgb, var(--sq-dark, #7c9d68) 15%, #000); opacity: 1; }
 
+/* فلاتر مفعّلة: تباين أعلى في الوضع الفاتح */
+:root[data-theme='light'] .pz-f.is-on, :root:not([data-theme='dark']) .pz-f.is-on { color: var(--brand-2); }
+:root[data-theme='light'] .lib-levels .sh-chip.on, :root:not([data-theme='dark']) .lib-levels .sh-chip.on { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+
 </style>
 </head>
 <body>
