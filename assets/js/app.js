@@ -5,6 +5,7 @@ import { toast } from './ui.js';
 import { icon } from './icons.js';
 import { Chess } from './engine.js';
 import { Board } from './board.js';
+import { voStart } from './voice.js';
 
 import * as home from './pages/home.js';
 import * as play from './pages/play.js';
@@ -132,6 +133,7 @@ document.getElementById('xpBtn').addEventListener('click', () => {
 });
 
 window.addEventListener('hashchange', route);
+voStart();
 window.addEventListener('sh:xp', updateXp);
 window.addEventListener('sh:sound', applySound);
 

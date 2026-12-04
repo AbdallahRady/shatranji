@@ -1,0 +1,154 @@
+/* قراءة الشرح بصوت عربي: بتستخدم صوت المتصفح نفسه (من غير مفتاح ولا تكلفة). الاختيار بيتحفظ مع إعدادات الرقعة. */
+import { getPrefs, setPref } from './boardprefs.js';
+import { icon } from './icons.js';
+
+const TARGETS = '.tr-fb, .an-coach, #teacherBox, #coachText, .st-text, .st-lead, .tbox-inner';
+const RATES = { 0.8: 'بطيئة', 1: 'عادية', 1.2: 'سريعة' };
+
+const synth = () => (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ? window.speechSynthesis : null;
+const norm = (l) => String(l || '').replace('_', '-').toLowerCase();
+const isAr = (v) => /^ar(-|$)/.test(norm(v.lang));
+
+export function voArabicVoices() {
+  const s = synth(); if (!s) return [];
+  const all = (s.getVoices() || []).filter(isAr);
+  const rank = (v) => { const l = norm(v.lang); return l === 'ar-eg' ? 0 : l === 'ar-sa' ? 1 : 2; };
+  return all.map((v, i) => [v, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
+}
+
+export function voPickVoice() {
+  const list = voArabicVoices(); if (!list.length) return null;
+  const want = getPrefs().voice;
+  return (want && want !== 'auto' && list.find((v) => v.name === want)) || list[0];
+}
+
+/* نص مناسب للقراءة: رموز الكش والمات بتتقرا بالعربي، والأسطر بتتحول لجمل */
+export function voCleanText(t) {
+  return String(t || '')
+    .replace(/([A-Za-z0-9=]+)#/g, '$1 كش مات')
+    .replace(/([A-Za-z0-9=]+)\+/g, '$1 كش')
+    .replace(/[\u2014\u2013]/g, '، ')
+    .replace(/[⏮◀▶]/g, ' ')
+    .replace(/\s*\n+\s*/g, '. ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function chunks(text) {
+  const parts = text.split(/(?<=[.!؟?،:])\s+/).filter(Boolean), out = []; let cur = '';
+  for (const p of parts) { if ((cur + ' ' + p).length > 180 && cur) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }
+  if (cur) out.push(cur); return out;
+}
+
+let token = 0, activeBar = null;
+export function voStop() {
+  token++; const s = synth(); try { s && s.cancel(); } catch (e) { /* ignore */ }
+  if (activeBar) { setBusy(activeBar, false); activeBar = null; }
+}
+
+function setBusy(bar, on) {
+  const b = bar.querySelector('.vo-play'); if (!b) return;
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  b.querySelector('.vo-lbl').textContent = on ? 'إيقاف القراءة' : 'اسمع الشرح';
+}
+const say = (bar, msg) => { const m = bar.querySelector('.vo-msg'); if (m) { m.textContent = msg || ''; m.hidden = !msg; } };
+
+export function voSpeak(bar, text) {
+  say(bar, '');
+  const s = synth();
+  if (!s) { say(bar, 'المتصفح ده مش بيدعم القراءة بالصوت.'); return false; }
+  const voice = voPickVoice();
+  if (!voice) { say(bar, 'مفيش صوت عربي على الجهاز ده، فمش هقرأ بصوت أجنبي. ضيف صوت عربي من إعدادات الجهاز (القراءة الصوتية) وجرّب تاني.'); return false; }
+  const clean = voCleanText(text);
+  if (!clean) return false;
+  voStop();
+  const my = token; activeBar = bar; setBusy(bar, true);
+  const q = chunks(clean); const rate = Number(getPrefs().rate) || 1;
+  const next = () => {
+    if (my !== token) return;
+    const part = q.shift();
+    if (!part) { setBusy(bar, false); if (activeBar === bar) activeBar = null; return; }
+    let u;
+    try { u = new window.SpeechSynthesisUtterance(part); } catch (e) { voStop(); return; }
+    u.voice = voice; u.lang = voice.lang || 'ar'; u.rate = rate;
+    u.onend = next;
+    u.onerror = (ev) => { if (my !== token) return; const err = ev && ev.error; if (err === 'canceled' || err === 'interrupted') return; voStop(); if (err === 'not-allowed') say(bar, 'المتصفح منع الصوت. اضغط الزرار تاني.'); };
+    try { s.speak(u); } catch (e) { voStop(); }
+  };
+  try { s.resume && s.resume(); } catch (e) { /* ignore */ }
+  next(); return true;
+}
+
+function voiceOptions() {
+  const p = getPrefs();
+  const list = voArabicVoices();
+  return list.length
+    ? [`<option value="auto"${(!p.voice || p.voice === 'auto') ? ' selected' : ''}>تلقائي</option>`].concat(list.map((v) => `<option value="${v.name.replace(/"/g, '&quot;')}"${p.voice === v.name ? ' selected' : ''}>${v.name} (${v.lang})</option>`)).join('')
+    : '<option value="auto">مفيش أصوات عربية</option>';
+}
+
+function barHTML() {
+  const p = getPrefs();
+  const opts = voiceOptions();
+  const rates = Object.entries(RATES).map(([k, n]) => `<option value="${k}"${Number(p.rate || 1) === Number(k) ? ' selected' : ''}>${n}</option>`).join('');
+  return `<button type="button" class="sh-btn sh-btn-ghost sh-btn-sm vo-play" aria-pressed="false">${icon('sound')} <span class="vo-lbl">اسمع الشرح</span></button>
+    <details class="vo-set"><summary>إعدادات الصوت</summary>
+      <label class="sh-small">الصوت <select class="vo-voice">${opts}</select></label>
+      <label class="sh-small">السرعة <select class="vo-rate">${rates}</select></label>
+    </details>
+    <p class="sh-small vo-msg" role="status" hidden></p>`;
+}
+
+const readable = (target) => voCleanText(target.innerText || target.textContent || '').length > 12;
+
+function ensureBar(target) {
+  let bar = target.nextElementSibling && target.nextElementSibling.classList.contains('vo-bar') ? target.nextElementSibling : null;
+  if (!bar) {
+    bar = document.createElement('div'); bar.className = 'vo-bar'; bar.innerHTML = barHTML();
+    target.insertAdjacentElement('afterend', bar);
+    bar.querySelector('.vo-play').addEventListener('click', () => {
+      if (activeBar === bar) { voStop(); return; }
+      voSpeak(bar, (bar.previousElementSibling ? (bar.previousElementSibling.innerText || bar.previousElementSibling.textContent) : '').replace(/^\s*\d{1,2}\s*\n/, ''));
+    });
+    const det = bar.querySelector('details');
+    det.addEventListener('toggle', () => { if (det.open) bar.querySelector('.vo-voice').innerHTML = voiceOptions(); });
+    bar.querySelector('.vo-voice').addEventListener('change', (e) => { setPref('voice', e.target.value); voStop(); });
+    bar.querySelector('.vo-rate').addEventListener('change', (e) => { setPref('rate', Number(e.target.value)); });
+  }
+  bar.hidden = !(readable(target) && getComputedStyle(target).display !== 'none');
+  return bar;
+}
+
+function sweep() {
+  const root = document.getElementById('app'); if (!root) return;
+  root.querySelectorAll(TARGETS).forEach((t) => {
+    if (t.closest('.vo-bar')) return;
+    if (t.matches('.st-lead') && t.closest('.st-text')) return;
+    if (t.matches('.tbox-inner') && t.closest('#teacherBox')) return;
+    if (t.querySelector('.an-coach, .tr-fb') ) return;
+    ensureBar(t);
+  });
+}
+
+function refreshSelects() {
+  const p = getPrefs();
+  document.querySelectorAll('.vo-bar').forEach((bar) => {
+    const v = bar.querySelector('.vo-voice'), r = bar.querySelector('.vo-rate');
+    if (v && v.value !== (p.voice || 'auto') && [...v.options].some((o) => o.value === (p.voice || 'auto'))) v.value = p.voice || 'auto';
+    if (r) r.value = String(Number(p.rate || 1));
+  });
+}
+
+let started = false, raf = 0;
+export function voStart() {
+  if (started || typeof document === 'undefined') return; started = true;
+  const root = document.getElementById('app'); if (!root) return;
+  const kick = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; try { sweep(); } catch (e) { /* ignore */ } }); };
+  new MutationObserver(kick).observe(root, { childList: true, subtree: true, characterData: true });
+  window.addEventListener('hashchange', () => voStop());
+  window.addEventListener('pagehide', () => voStop());
+  window.addEventListener('sh:boardprefs', refreshSelects);
+  const s = synth();
+  if (s && s.addEventListener) s.addEventListener('voiceschanged', () => { document.querySelectorAll('.vo-bar').forEach((b) => b.remove()); kick(); });
+  kick();
+}

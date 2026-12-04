@@ -9,7 +9,7 @@ export const THEMES = {
 export const SPEEDS = { fast: { name: 'سريعة', k: 0.65 }, normal: { name: 'عادية', k: 1 }, slow: { name: 'بطيئة', k: 1.7 }, off: { name: 'من غير حركة', k: 0 } };
 export const SETS = { classic: 'كلاسيك', flat: 'مسطّح' };
 
-const defaults = { theme: 'green', coords: true, speed: 'normal', set: 'classic' };
+const defaults = { theme: 'green', coords: true, speed: 'normal', set: 'classic', voice: 'auto', rate: 1 };
 let prefs = Object.assign({}, defaults);
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ignore */ }
 
