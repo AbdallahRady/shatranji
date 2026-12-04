@@ -843,6 +843,25 @@ a.sh-card:hover { border-color: var(--brand); transform: none; }
 .sh-book-cover .ico { width: 3rem; height: 3rem; }
 .big .ico { width: 2.4rem; height: 2.4rem; color: var(--brand); }
 
+
+/* كمّل من حيث وقفت + شريط الأرقام */
+.tb-resume { margin-top: 1.2rem; display: grid; gap: .5rem; }
+.tb-resume small { color: var(--muted); font-size: .78rem; }
+.tb-resume-card { display: grid; grid-template-columns: 1fr auto; gap: .15rem .8rem; padding: .75rem .9rem; border: 1px solid var(--line-2); background: var(--card-2); color: inherit; text-decoration: none !important; }
+.tb-resume-card:hover { border-color: var(--brand); }
+.tb-resume-kind { grid-column: 1; color: var(--brand); font-size: .76rem; font-weight: 700; }
+.tb-resume-card b { grid-column: 1; font-size: .98rem; line-height: 1.35; }
+.tb-resume-meta { grid-column: 1; color: var(--muted); font-size: .78rem; }
+.tb-resume-go { grid-column: 2; grid-row: 1 / span 3; align-self: center; color: var(--brand); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.tb-stats { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.tb-stats span { color: var(--muted); font-size: .8rem; }
+.tb-stats b { color: var(--fg); font-weight: 800; }
+.tb-due { margin-top: 1rem; display: grid; gap: .4rem; }
+.tb-due small { color: var(--muted); font-size: .78rem; }
+.tb-due a { display: grid; gap: .1rem; padding: .55rem .7rem; border-inline-start: 2px solid var(--brand); background: var(--card-2); color: inherit; text-decoration: none !important; }
+.tb-due a b { font-size: .9rem; }
+.tb-due a span { color: var(--muted); font-size: .76rem; }
+
 /* ===== الرئيسية: كثافة موقع شطرنج حقيقي ===== */
 .tb-glow { display: none !important; }
 .tb-home { display: grid; grid-template-columns: minmax(0, 560px) minmax(300px, 1fr); gap: 2rem; align-items: start; padding: 1.4rem 0 2rem; }
@@ -9883,11 +9902,55 @@ const { icon } = __m["icons.js"];
 const { COURSES } = __m["data-courses.js"];
 const { dailyPuzzle, dailyState, isDailySolvedToday, ar } = __m["daily.js"];
 const { roundInfo } = __m["training.js"];
+const { QUIZZES } = __m["data-quizzes.js"];
 
 const DEMO = ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3', 'Qxf3', 'dxe5',
   'Bc4', 'Nf6', 'Qb3', 'Qe7', 'Nc3', 'c6', 'Bg5', 'b5', 'Nxb5', 'cxb5',
   'Bxb5+', 'Nbd7', 'O-O-O', 'Rd8', 'Rxd7', 'Rxd7', 'Rd1', 'Qe6', 'Bxd7+', 'Nxd7',
   'Qb8+', 'Nxb8', 'Rd8#'];
+
+/* كمّل من حيث وقفت: نفس منطق الكورسات بس محلي، عشان الصفحات ما تستوردش من بعضها */
+const bookOf = (id) => BOOKS.find((b) => b.id === id) || null;
+function itDone(it) {
+  if (it.t === 'lesson') return store.isDone('lessons', it.id);
+  if (it.t === 'puzzle') return store.isDone('puzzles', it.id);
+  if (it.t === 'quiz') return store.isDone('quizzes', it.id);
+  if (it.t === 'book') {
+    const b = bookOf(it.id);
+    if (!b) return false;
+    return Object.keys((store.get('books', {}) || {})[it.id] || {}).length >= b.chapters.length;
+  }
+  return it.t === 'link';
+}
+function itHref(it) {
+  if (it.t === 'lesson') return `#/lesson/${it.id}`;
+  if (it.t === 'puzzle') return `#/puzzles?p=${it.id}`;
+  if (it.t === 'quiz') return `#/quiz/${it.id}`;
+  if (it.t === 'book') return `#/book/${it.id}`;
+  return it.href || '#/';
+}
+function itTitle(it) {
+  if (it.t === 'lesson') return (LESSONS.find((l) => l.id === it.id) || {}).title || it.id;
+  if (it.t === 'puzzle') return (PUZZLES.find((p) => p.id === it.id) || {}).title || it.id;
+  if (it.t === 'quiz') return (QUIZZES.find((q) => q.id === it.id) || {}).title || 'كويز';
+  if (it.t === 'book') { const b = bookOf(it.id); return b ? b.title : it.id; }
+  return it.title || '';
+}
+function resumeInfo() {
+  /* عناصر «خطوة» مش إنجاز حقيقي، فبنستبعدها من العدّ هنا عشان الكارت ما يقولش «خلصت ٢» لحد لسه ما بدأش */
+  let best = null;
+  let fallback = null;
+  for (const c of COURSES) {
+    const items = c.units.flatMap((u) => u.items).filter((it) => it.t !== 'link');
+    if (!items.length) continue;
+    const done = items.filter(itDone).length;
+    const nxt = items.find((it) => !itDone(it));
+    if (!nxt) continue;
+    if (!fallback) fallback = { c, nxt, done, total: items.length };
+    if (done > 0 && (!best || done > best.done)) best = { c, nxt, done, total: items.length };
+  }
+  return best || fallback;
+}
 
 function render(root, ctx) {
   const doneLessons = Object.keys(store.get('lessons', {}) || {}).length;
@@ -9897,13 +9960,13 @@ function render(root, ctx) {
   const nextLesson = LESSONS.find((l) => !(store.get('lessons', {}) || {})[l.id]) || LESSONS[0];
   const pct = Math.min(100, Math.round(((doneLessons + donePuzzles) / (LESSONS.length + PUZZLES.length)) * 100));
   const idx = [
-    ['#/courses', 'الكورسات', `${COURSES.length} مسارات من الصفر للمتقدم`],
-    ['#/play', 'العب', `${BOTS.length} بوتات من ${BOTS[0].elo} إلى ${BOTS[BOTS.length - 1].elo}`],
-    ['#/lessons', 'الدروس', `${LESSONS.length} درس على الرقعة`],
-    ['#/puzzles', 'التمارين', `${PUZZLES.length} مسألة`],
+    ['#/courses', 'الكورسات', `${ar(COURSES.length)} مسارات من الصفر للمتقدم`],
+    ['#/play', 'العب', `${ar(BOTS.length)} بوتات من ${ar(BOTS[0].elo)} إلى ${ar(BOTS[BOTS.length - 1].elo)}`],
+    ['#/lessons', 'الدروس', `${ar(LESSONS.length)} درس على الرقعة`],
+    ['#/puzzles', 'التمارين', `${ar(PUZZLES.length)} مسألة`],
     ['#/openings', 'الافتتاحيات', 'ثماني افتتاحيات بخطط'],
     ['#/analyze', 'التحليل', 'الصق PGN وشوف الغلطات'],
-    ['#/library', 'المكتبة', `${BOOKS.length} كتب مشروحة بالعربي`],
+    ['#/library', 'المكتبة', `${ar(BOOKS.length)} كتب مشروحة بالعربي`],
     ['#/engine', 'المحرك', 'التقييم والبحث بالتفصيل'],
   ];
   // المراجعة: مجموعات التكرار اللي دورها النهاردة
@@ -9925,6 +9988,8 @@ function render(root, ctx) {
   const daily = dailyPuzzle();
   const dstate = dailyState();
   const dailyDone = isDailySolvedToday();
+  const resume = resumeInfo();
+  const chaptersTotal = BOOKS.reduce((a, b) => a + b.chapters.length, 0);
   root.innerHTML = `
   <div class="tb-home">
     <section class="tb-main">
@@ -9952,11 +10017,21 @@ function render(root, ctx) {
           <span class="sh-chip">سلسلة ${ar(dstate.streak || 0)} يوم</span>
         </div>
       </div>
+      ${resume ? `<div class="tb-resume">
+        <small>كمّل من حيث وقفت</small>
+        <a class="tb-resume-card" href="${itHref(resume.nxt)}">
+          <span class="tb-resume-kind">${resume.c.title}</span>
+          <b>${itTitle(resume.nxt)}</b>
+          <span class="tb-resume-meta">${resume.done ? `${ar(resume.done)} من ${ar(resume.total)} خلصت` : `${ar(resume.total)} عنصر — ابدأ دلوقتي`}</span>
+          <span class="tb-resume-go">${resume.done ? 'كمّل ←' : 'ابدأ ←'}</span>
+        </a>
+        <div class="sh-bar"><span style="width:${Math.round((resume.done / resume.total) * 100)}%"></span></div>
+      </div>` : ''}
       <div class="tb-next">
         <small>الدرس الجاي</small>
         <a href="#/lesson/${nextLesson.id}">${nextLesson.title}</a>
         <div class="sh-bar"><span style="width:${pct}%"></span></div>
-        <small>${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين · ${xp} نقطة</small>
+        <small>${ar(doneLessons)} من ${ar(LESSONS.length)} درس · ${ar(donePuzzles)} من ${ar(PUZZLES.length)} تمرين · ${ar(xp)} نقطة</small>
       </div>
       ${dueItems.length ? `<div class="tb-due">
         <small>مستني مراجعة</small>
@@ -9965,6 +10040,13 @@ function render(root, ctx) {
       <nav class="tb-index">
         ${idx.map((r) => `<a href="${r[0]}"><b>${r[1]}</b><span>${r[2]}</span></a>`).join('')}
       </nav>
+      <div class="tb-stats">
+        <span><b>${ar(COURSES.length)}</b> مسار</span>
+        <span><b>${ar(BOOKS.length)}</b> كتاب</span>
+        <span><b>${ar(chaptersTotal)}</b> فصل</span>
+        <span><b>${ar(LESSONS.length)}</b> درس</span>
+        <span><b>${ar(PUZZLES.length)}</b> مسألة</span>
+      </div>
     </aside>
   </div>
   `;

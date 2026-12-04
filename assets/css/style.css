@@ -827,6 +827,25 @@ a.sh-card:hover { border-color: var(--brand); transform: none; }
 .sh-book-cover .ico { width: 3rem; height: 3rem; }
 .big .ico { width: 2.4rem; height: 2.4rem; color: var(--brand); }
 
+
+/* كمّل من حيث وقفت + شريط الأرقام */
+.tb-resume { margin-top: 1.2rem; display: grid; gap: .5rem; }
+.tb-resume small { color: var(--muted); font-size: .78rem; }
+.tb-resume-card { display: grid; grid-template-columns: 1fr auto; gap: .15rem .8rem; padding: .75rem .9rem; border: 1px solid var(--line-2); background: var(--card-2); color: inherit; text-decoration: none !important; }
+.tb-resume-card:hover { border-color: var(--brand); }
+.tb-resume-kind { grid-column: 1; color: var(--brand); font-size: .76rem; font-weight: 700; }
+.tb-resume-card b { grid-column: 1; font-size: .98rem; line-height: 1.35; }
+.tb-resume-meta { grid-column: 1; color: var(--muted); font-size: .78rem; }
+.tb-resume-go { grid-column: 2; grid-row: 1 / span 3; align-self: center; color: var(--brand); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.tb-stats { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.tb-stats span { color: var(--muted); font-size: .8rem; }
+.tb-stats b { color: var(--fg); font-weight: 800; }
+.tb-due { margin-top: 1rem; display: grid; gap: .4rem; }
+.tb-due small { color: var(--muted); font-size: .78rem; }
+.tb-due a { display: grid; gap: .1rem; padding: .55rem .7rem; border-inline-start: 2px solid var(--brand); background: var(--card-2); color: inherit; text-decoration: none !important; }
+.tb-due a b { font-size: .9rem; }
+.tb-due a span { color: var(--muted); font-size: .76rem; }
+
 /* ===== الرئيسية: كثافة موقع شطرنج حقيقي ===== */
 .tb-glow { display: none !important; }
 .tb-home { display: grid; grid-template-columns: minmax(0, 560px) minmax(300px, 1fr); gap: 2rem; align-items: start; padding: 1.4rem 0 2rem; }
