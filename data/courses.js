@@ -597,6 +597,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'passed-path',
+    title: 'البيدق الحر',
+    level: 'متوسط',
+    tag: 'بيدق واحد بيحسم النهاية',
+    blurb: 'البيدق الحر هو اللي بيكسب النهايات. المسار ده بيوريك تقدّمه، تقفل بيدق الخصم، وتحط الرخ في المكان الصح.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر البيدق الحر',
+        note: 'التقدّم، السد، والرخ.',
+        items: [
+          { t: 'book', id: 'passed' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'بيادق وترقية.',
+        items: [
+          { t: 'puzzle', id: 'p9' },
+          { t: 'puzzle', id: 'p24' },
+          { t: 'puzzle', id: 'p25' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز القطع والقواعد.',
+        items: [
+          { t: 'quiz', id: 'q2' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
