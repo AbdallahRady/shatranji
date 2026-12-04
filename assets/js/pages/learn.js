@@ -4,7 +4,7 @@ import { Chess } from '../engine.js';
 import { stepsHTML, mountTries, quizHTML, mountQuiz } from '../pages/lessons.js';
 import { plate, ornament } from '../art.js';
 const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
-import { BOOKS, LIBRARY_NOTE, bookById } from '../../../data/library.js';
+import { BOOKS, bookById } from '../../../data/library.js';
 import { OPENINGS, OPENING_PATH } from '../../../data/openings.js';
 import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
@@ -27,7 +27,7 @@ function libraryList(root) {
   root.innerHTML = `
     <h1>المكتبة</h1>
     <p class="sh-muted">
-      الكتب القديمة من <b>الملك العام (Project Gutenberg)</b>، وكل كتاب بيشرحه مدرب بالعربي بكلامنا. أما الكتب الحديثة المحمية بحقوق النشر فبنقدّم عنها سلسلة أصلية مُستوحاة منها ومكتوب عليها المصدر، من غير ما ننقل منها أي نص أو موقع.
+      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. اختار اللي يناسب مستواك وابدأ.
     </p>
     <div class="sh-grid sh-grid-2">
       ${BOOKS.map((b) => {
@@ -49,13 +49,7 @@ function libraryList(root) {
         </a>`;
       }).join('')}
     </div>
-    <div class="sh-card" style="margin-top:1.2rem">
-      <b>عن المصادر والرخص</b>
-      <p class="sh-small sh-muted" style="margin:.4rem 0 0">${LIBRARY_NOTE}</p>
-      <ul class="sh-small sh-muted" style="margin:.5rem 0 0">
-        ${BOOKS.filter((b) => b.source.url).map((b) => `<li>${b.title} — <a href="${b.source.url}" target="_blank" rel="noopener">${b.source.name}</a> — ${b.source.license}</li>`).join('')}
-      </ul>
-    </div>`;
+`;
   return null;
 }
 
@@ -76,9 +70,7 @@ function bookView(root, id) {
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name} — بيشرح الكتاب ده</b><p>${c.quote}</p></div>
         </div>
-        <p class="sh-small sh-muted" style="margin-top:.7rem">
-          المصدر: <a href="${book.source.url}" target="_blank" rel="noopener">${book.source.name}</a> — ${book.source.license}
-        </p>
+        ${book.inspiredBy ? `<p class="sh-small sh-muted" style="margin-top:.7rem">${book.inspiredBy}</p>` : ''}
       </div>
     </div>
 
@@ -145,9 +137,7 @@ function chapterView(root, bookId, chapterId) {
           </div>
         </div>
         ${next ? `<a class="sh-btn sh-btn-ghost" style="margin-top:.7rem;width:100%" href="#/book/${book.id}/${next.id}">الفصل التالي: ${next.title} ${icon('arrowLeft')}</a>` : `<a class="sh-btn sh-btn-primary" style="margin-top:.7rem;width:100%" href="#/library">خلصت الكتاب ${icon('trophy')}</a>`}
-        <div class="sh-small sh-muted" style="margin-top:.7rem">
-          المصدر: <a href="${book.source.url}" target="_blank" rel="noopener">${book.source.name}</a><br>${book.source.license}
-        </div>
+
       </div>
     </div>`;
 

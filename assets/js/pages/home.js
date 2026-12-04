@@ -27,7 +27,7 @@ export function render(root, ctx) {
     ['#/puzzles', 'التمارين', `${PUZZLES.length} مسألة`],
     ['#/openings', 'الافتتاحيات', 'ثماني افتتاحيات بخطط'],
     ['#/analyze', 'التحليل', 'الصق PGN وشوف الغلطات'],
-    ['#/library', 'المكتبة', `${BOOKS.length} كتب، الترخيص مكتوب على كل كتاب`],
+    ['#/library', 'المكتبة', `${BOOKS.length} كتب مشروحة بالعربي`],
     ['#/engine', 'المحرك', 'التقييم والبحث بالتفصيل'],
   ];
   root.innerHTML = `
