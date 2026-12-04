@@ -528,6 +528,41 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'doublecheck-path',
+    title: 'الكش المزدوج',
+    level: 'متقدم',
+    tag: 'لما كش واحد مش كفاية',
+    blurb: 'الكش المزدوج مش بيتصد: الخصم بيحرك الملك بس. المسار ده بيوريك إزاي تعمله، وإزاي تكسب بيه مادة، وإمتى يبقى مات.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر الكش المزدوج',
+        note: 'الفكرة، المكسب، والمات.',
+        items: [
+          { t: 'book', id: 'doublecheck' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'شوكات وكش مكشوف.',
+        items: [
+          { t: 'puzzle', id: 'p17' },
+          { t: 'puzzle', id: 'p19' },
+          { t: 'puzzle', id: 'p20' },
+          { t: 'puzzle', id: 'p21' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التكتيك والقطع.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
