@@ -1622,3 +1622,7 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
   .sh-nav a { flex: none; padding: .6rem .7rem; font-size: .95rem; border-radius: var(--radius-sm); box-shadow: none !important; }
   .sh-nav a.active { background: var(--brand-soft); color: var(--text); }
 }
+
+/* sticky side board needs a page that is not its own scroller; clip instead of hidden */
+html, body { overflow-x: clip; }
+@media (min-width: 801px) { .st { grid-template-rows: auto 1fr; } }
