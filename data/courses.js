@@ -631,6 +631,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'promo-path',
+    title: 'الترقية',
+    level: 'مبتدئ',
+    tag: 'بيدق واحد بيبقى وزير',
+    blurb: 'الترقية هي اللي بتحوّل بيدق ضعيف لوزير. المسار ده بيوريك الترقية، إزاي تكسب سباق الترقية، وإزاي توقف بيدق الخصم قبل ما يرقّي.',
+    minutes: 28,
+    units: [
+      {
+        title: 'دفتر الترقية',
+        note: 'الترقية، السباق، والوقف.',
+        items: [
+          { t: 'book', id: 'promo' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'بيادق وترقية.',
+        items: [
+          { t: 'puzzle', id: 'p12' },
+          { t: 'puzzle', id: 'p27' },
+          { t: 'puzzle', id: 'p9' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز النهايات والقواعد.',
+        items: [
+          { t: 'quiz', id: 'q4' },
+          { t: 'quiz', id: 'q2' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
