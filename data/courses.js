@@ -801,6 +801,41 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'fork-path',
+    title: 'الشوكة',
+    level: 'مبتدئ',
+    tag: 'قطعة واحدة تهدد قطعتين',
+    blurb: 'الشوكة أرخص طريقة تكسب بيها قطع. المسار ده بياخدك من شوكة الحصان لشوكة البيدق والوزير، وبعدها تطبق على مسائل حقيقية.',
+    minutes: 24,
+    units: [
+      {
+        title: 'دفتر الشوكة',
+        note: 'الحصان، البيدق، والوزير.',
+        items: [
+          { t: 'book', id: 'forkbook' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'شوكات جاهزة على الرقعة.',
+        items: [
+          { t: 'puzzle', id: 'p6' },
+          { t: 'puzzle', id: 'p17' },
+          { t: 'puzzle', id: 'p18' },
+          { t: 'puzzle', id: 'p19' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التكتيك وكويز القواعد.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q1' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
