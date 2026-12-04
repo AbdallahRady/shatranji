@@ -39,7 +39,7 @@ function libraryList(root) {
   const card = (b) => {
     const c = coach(b.coach);
     const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
-    return `<a class="sh-book" data-book="${b.id}" data-hay="${hay(b).replace(/"/g, '')}" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
+    return `<a class="sh-book" data-book="${b.id}" data-lvl="${b.level}" data-hay="${hay(b).replace(/"/g, '')}" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
       <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
       <div class="sh-book-info">
         <h3>${b.title}</h3>
@@ -63,6 +63,9 @@ function libraryList(root) {
       <input class="sh-input" id="libSearch" type="search" placeholder="دوّر على كتاب أو موضوع… مثال: الحصان، التبادل، التثبيت" />
       <span class="sh-small sh-muted" id="libCount"></span>
     </div>
+    <div class="lib-levels" id="libLevels">
+      ${['الكل', 'مبتدئ', 'متوسط', 'متقدم'].map((L, i) => `<button class="sh-chip${i === 0 ? ' on' : ''}" type="button" data-lvl="${i === 0 ? 'all' : L}">${L}</button>`).join('')}
+    </div>
     <div id="libChapters"></div>
     ${groups.map((g) => `
       <section class="lib-series" data-series="${g.name}">
@@ -78,12 +81,25 @@ function libraryList(root) {
   const countEl = root.querySelector('#libCount');
   const emptyEl = root.querySelector('#libEmpty');
   const chEl = root.querySelector('#libChapters');
+  let lvl = 'all';
+  try { lvl = localStorage.getItem('shatranji.libLvl') || 'all'; } catch (e) { lvl = 'all'; }
+  if (!['all', 'مبتدئ', 'متوسط', 'متقدم'].includes(lvl)) lvl = 'all';
+  const markLvl = () => root.querySelectorAll('#libLevels [data-lvl]').forEach((x) => x.classList.toggle('on', x.dataset.lvl === lvl));
+  markLvl();
+  root.querySelectorAll('#libLevels [data-lvl]').forEach((btn) => btn.addEventListener('click', () => {
+    lvl = btn.dataset.lvl;
+    try { localStorage.setItem('shatranji.libLvl', lvl); } catch (e) { /* التخزين مش متاح */ }
+    markLvl();
+    filter();
+  }));
   const escQ = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function filter() {
     const q = (input.value || '').trim().toLowerCase();
     let shown = 0;
     root.querySelectorAll('[data-book]').forEach((el) => {
-      const ok = !q || (el.dataset.hay || '').includes(q);
+      const okQ = !q || (el.dataset.hay || '').includes(q);
+      const okL = lvl === 'all' || (el.dataset.lvl || '').startsWith(lvl);
+      const ok = okQ && okL;
       el.hidden = !ok;
       if (ok) shown++;
     });
@@ -92,12 +108,14 @@ function libraryList(root) {
       sec.hidden = shownInSec === 0;
       const chip = sec.querySelector('.sh-chip');
       const total = Number(chip.dataset.total || 0);
-      chip.textContent = q
+      const filtering = Boolean(q) || lvl !== 'all';
+      chip.textContent = filtering
         ? `${shownInSec} من ${total} ${total === 1 ? 'كتاب' : 'كتب'}`
         : `${total} ${total === 1 ? 'كتاب' : 'كتب'}`;
     });
-    countEl.textContent = q ? `${shown} من ${BOOKS.length} كتاب` : `${BOOKS.length} كتاب في ${groups.length} سلاسل`;
-    emptyEl.hidden = !(q && shown === 0);
+    const lvlTxt = lvl === 'all' ? '' : ` · ${lvl}`;
+    countEl.textContent = (q || lvl !== 'all') ? `${shown} من ${BOOKS.length} كتاب${lvlTxt}` : `${BOOKS.length} كتاب في ${groups.length} سلاسل`;
+    emptyEl.hidden = !((q || lvl !== 'all') && shown === 0);
     if (q) {
       const hits = [];
       BOOKS.forEach((b) => b.chapters.forEach((ch) => {

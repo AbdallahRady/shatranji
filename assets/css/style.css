@@ -1183,6 +1183,9 @@ main h1:not(.tb-h1)::after,
 
 .lib-search { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .8rem 0 1rem; }
 .lib-search .sh-input { flex: 1; min-width: 200px; }
+.lib-levels { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.lib-levels .sh-chip { cursor: pointer; background: transparent; }
+.lib-levels .sh-chip.on { background: var(--gold, #e9a03c); color: #14100d; border-color: var(--gold, #e9a03c); }
 .pz-n { font-size: .68em; opacity: .6; font-variant-numeric: tabular-nums; }
 .pz-filter .pz-f.is-on .pz-n { opacity: .85; }
 .pz-f { background: transparent; border: 1px solid var(--line-2); color: var(--muted); font: inherit; font-size: .76rem; font-weight: 700; padding: .22rem .5rem; cursor: pointer; letter-spacing: .04em; }
