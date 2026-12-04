@@ -139,6 +139,7 @@ export const COURSES = [
         note: 'القرص، الهجوم المكشوف، والشوكة.',
         items: [
           { t: 'lesson', id: 'pin' },
+          { t: 'lesson', id: 'backrank' },
           { t: 'book', id: 'tactics' },
           { t: 'puzzle', id: 'p6' },
           { t: 'quiz', id: 'q3' },
