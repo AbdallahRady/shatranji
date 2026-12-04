@@ -767,6 +767,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'discovered-path',
+    title: 'الكش المكشوف',
+    level: 'متوسط',
+    tag: 'قطعة تتحرك وقطعة تعمل كش',
+    blurb: 'الكش المكشوف بيخليك تعمل تهديدين في نقلة واحدة. المسار ده بيوريك الفكرة، الكش المكشوف بالحصان، وإزاي تكسب قطعة بيه.',
+    minutes: 26,
+    units: [
+      {
+        title: 'دفتر الكش المكشوف',
+        note: 'الفكرة، الحصان، والضربة.',
+        items: [
+          { t: 'book', id: 'discovered' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'تكتيك وكش.',
+        items: [
+          { t: 'puzzle', id: 'p3' },
+          { t: 'puzzle', id: 'p14' },
+          { t: 'puzzle', id: 'p31' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التكتيك.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q6' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
