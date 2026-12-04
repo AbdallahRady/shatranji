@@ -81,6 +81,7 @@ export function createTrainer(host, spec) {
   const board = new Board(host.querySelector('.tr-board'), {
     game,
     playerColor: startSide,
+    orientation: startSide,
     showCoords: !!spec.coords,
     onMove: (move) => onPlayerMove(move),
   });

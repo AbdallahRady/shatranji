@@ -1,5 +1,7 @@
 /* تمارين ومسائل: كل مسألة ليها حل واحد بنتحقق منه بالمحرك */
-export const PUZZLES = [
+import { GEN_PUZZLES } from '../data/puzzles_gen.js';
+
+const BASE_PUZZLES = [
   { id: 'p1', title: 'الحاجز الأخير', theme: 'كش مات', level: 1, fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', solution: ['Ra8#'], hint: 'ملك الخصم محبوس ورا بيادقه. الرخ عايز الصف الأخير.', type: 'mate1' },
   { id: 'p2', title: 'الوزير والملك', theme: 'كش مات', level: 1, fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', solution: ['Qd8#'], hint: 'ملكك بيغطي مربعات الهروب. الوزير يخلص على الصف الثامن.', type: 'mate1' },
   { id: 'p3', title: 'رخ على الحرف', theme: 'كش مات', level: 1, fen: '7k/5K2/8/8/8/8/8/R7 w - - 0 1', solution: ['Rh1#'], hint: 'ملكك على f7 سد كل مربعات الهروب. الرخ يخلص على عمود h.', type: 'mate1' },
@@ -33,3 +35,5 @@ export const PUZZLES = [
   { id: 'p28', title: 'البيدق بياكل المربوط', theme: 'تثبيت', level: 2, fen: 'r1bqkb1r/ppp2ppp/2n2n2/1B1Pp3/4P3/8/PPP2PPP/RNBQK1NR w kq - 0 1', solution: ['dxc6'], hint: 'الحصان المربوط قدام ملكه مش قادر يتحرك. البيدق بياخده، ولو ردّ بيدق هيبقى كسبان قطعة ببيدق.', type: 'win' },
   { id: 'p29', title: 'بيدق على المربوط', theme: 'تثبيت', level: 2, fen: 'q1bk3r/ppp2ppp/5n2/4P1B1/8/8/PPPP1PPP/RN1QK2R w KQ - 0 1', solution: ['exf6'], hint: 'الحصان مربوط على الملك ومش قادر يتحرك. البيدق بياخده، ولو ردّ بيدق هيبقى كسبان قطعة ببيدق.', type: 'win' },
 ];
+
+export const PUZZLES = BASE_PUZZLES.concat(GEN_PUZZLES);
