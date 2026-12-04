@@ -10,37 +10,17 @@ import { icon } from '../icons.js';
 import { mountImageImport } from '../posedit.js';
 import { coachMove, coachPosition, pvSan, evalPhrase } from '../livecoach.js';
 import { fetchChesscomGame } from '../chesscom.js';
+import { CLS, winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, evalGame } from '../gamestats.js';
 
 function fmtEv(c) {
+  if (Math.abs(c) >= 9995) return c > 0 ? '+#' : '-#';
   if (Math.abs(c) >= 9000) return (c > 0 ? '+#' : '-#') + Math.max(1, Math.round((10000 - Math.abs(c)) / 10));
   const e = c / 100;
   return (e > 0 ? '+' : '') + e.toFixed(1);
 }
 const VAL = { 1: 100, 2: 320, 3: 330, 4: 500, 5: 900, 6: 0 };
 
-const CLS = {
-  brilliant: { label: 'جريئة', icon: '!!', color: 'best' },
-  best: { label: 'أفضل نقلة', icon: '★', color: 'best' },
-  excellent: { label: 'ممتاز', icon: '✓', color: 'ok' },
-  good: { label: 'جيد', icon: '·', color: 'ok' },
-  inaccuracy: { label: 'غير دقيق', icon: '?!', color: 'warn' },
-  mistake: { label: 'خطأ', icon: '?', color: 'bad' },
-  blunder: { label: 'خطأ فادح', icon: '??', color: 'blunder' },
-};
-
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-
-function classifyMove(uci, bestUci, loss, sacrifice) {
-  if (uci && uci === bestUci) {
-    if (sacrifice) return 'brilliant';
-    return 'best';
-  }
-  if (loss < 30) return 'excellent';
-  if (loss < 80) return 'good';
-  if (loss < 150) return 'inaccuracy';
-  if (loss < 300) return 'mistake';
-  return 'blunder';
-}
 
 function materialFor(game, color) {
   let sum = 0;
@@ -247,32 +227,21 @@ export function render(root, ctx) {
     }
     engEl.textContent = 'المحرك: بيحلّل…';
 
-    const fens = moves.map((m) => m.fenBefore).concat([parsed.finalFen]);
-    const evals = [];
-    const bests = [];
-    const pvs = [];
-    for (let i = 0; i < fens.length; i++) {
-      if (state.cancelled) return;
-      const g = new Chess(fens[i]);
-      const turnWhite = g.turn === WHITE;
-      let res = null;
-      try {
-        res = await analyse(fens[i], { depth });
-      } catch (e) {
-        res = null;
-      }
-      const cp = res ? toWhiteCp(res.score, turnWhite) : 0;
-      evals.push(cp);
-      bests.push(res ? res.best : null);
-      pvs.push(res ? res.pv : []);
-      const pct = Math.round(((i + 1) / fens.length) * 100);
-      const bar = document.getElementById('progBar');
-      const txt = document.getElementById('progText');
-      const line = document.getElementById('progLine');
-      if (bar) bar.style.width = pct + '%';
-      if (txt) txt.textContent = AR(pct) + '٪';
-      if (line) line.textContent = 'بيحلّل الموضع ' + AR(i + 1) + ' من ' + AR(fens.length);
-    }
+    const ev = await evalGame(parsed, depth, {
+      pgn: text,
+      cancelled: () => state.cancelled,
+      onProgress: (done, all) => {
+        const pct = Math.round((done / all) * 100);
+        const bar = document.getElementById('progBar');
+        const txt = document.getElementById('progText');
+        const line = document.getElementById('progLine');
+        if (bar) bar.style.width = pct + '%';
+        if (txt) txt.textContent = AR(pct) + '٪';
+        if (line) line.textContent = 'بيحلّل الموضع ' + AR(done) + ' من ' + AR(all);
+      },
+    });
+    if (!ev) return;
+    const { evals, bests, pvs } = ev;
     if (state.cancelled) return;
     engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
     build(parsed, evals, bests, depth, pvs);
@@ -288,22 +257,14 @@ export function render(root, ctx) {
       const before = evals[i];
       const after = evals[i + 1];
       const loss = Math.max(0, Math.round(mover === WHITE ? before - after : after - before));
-      // هل النقلة دي تضحية؟ (بتدي مادة ولسه الأفضل)
-      let sacrifice = false;
-      if (uci === bestUci) {
-        const matBefore = materialFor(g, mover) - materialFor(g, mover === WHITE ? 1 : 0);
-        const after2 = g.clone();
-        after2.makeMove(item.move);
-        const matAfter = materialFor(after2, mover) - materialFor(after2, mover === WHITE ? 1 : 0);
-        sacrifice = matBefore - matAfter >= 150 && Math.abs(after) < 700;
-      }
-      const key = classifyMove(uci, bestUci, loss, sacrifice);
+      const { lossW, key } = judgePly(item.fenBefore, item.move, bestUci, before, after);
       const cls = CLS[key];
       const bestMove = bestUci ? g.moveFromUci(bestUci) : null;
       const bestSan = bestMove ? g.moveToSan(bestMove) : null;
       return {
         i,
-        number: Math.floor(i / 2) + 1,
+        number: g.fullmove,
+        lossW,
         color: mover === WHITE ? 'w' : 'b',
         san: item.san,
         arSan: arabicSan(item.san, item.pieceType),
@@ -333,13 +294,9 @@ export function render(root, ctx) {
     function after2Fen(item, p) { const gg = new Chess(item.fenBefore); gg.makeMove(item.move); return gg.fen(); }
 
     state.rows = rows;
-    const acc = (list) => {
-      if (!list.length) return 100;
-      const loss = list.reduce((a, r) => a + Math.min(300, r.loss), 0);
-      return Math.max(0, Math.min(100, Math.round(100 - loss / (list.length * 3))));
-    };
-    const accW = acc(rows.filter((r) => r.color === 'w'));
-    const accB = acc(rows.filter((r) => r.color === 'b'));
+    const sum = summarizeGame(rows);
+    const accW = sum.w.acc;
+    const accB = sum.b.acc;
     const bad = rows.filter((r) => r.key === 'blunder' || r.key === 'mistake');
     const counts = {
       brilliant: rows.filter((r) => r.key === 'brilliant').length,
@@ -384,19 +341,7 @@ export function render(root, ctx) {
       </div>
 
       <div class="sh-card" style="margin-top:1rem">
-        <div class="sh-grid sh-grid-3">
-          <div style="text-align:center"><b style="font-size:1.4rem">${AR(accW)}٪</b><div class="sh-small sh-muted">دقة الأبيض</div></div>
-          <div style="text-align:center"><b style="font-size:1.4rem">${AR(accB)}٪</b><div class="sh-small sh-muted">دقة الأسود</div></div>
-          <div>
-            <div class="sh-small sh-muted">${AR(rows.length)} نقلة</div>
-            <p class="sh-small" style="margin:.3rem 0 0">
-              <span class="cls-blunder">${AR(counts.blunder)}</span> خطأ فادح ·
-              <span class="cls-bad">${AR(counts.mistake)}</span> خطأ ·
-              <span class="cls-warn">${AR(counts.inaccuracy)}</span> غير دقيق
-              ${counts.brilliant ? ` · <span class="cls-best">${AR(counts.brilliant)}</span> جريئة` : ''}
-            </p>
-          </div>
-        </div>
+        ${summaryHTML(sum)}
       </div>
 
       <div class="sh-card" style="margin-top:1rem">
@@ -606,9 +551,9 @@ export function render(root, ctx) {
     });
     const area = `0,${h / 2} ${pts.join(' ')} ${w},${h / 2}`;
     return `<svg class="sh-eval-graph" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      <polygon points="${area}" fill="rgba(233,160,60,.18)" />
-      <polyline points="${pts.join(' ')}" fill="none" stroke="#e9a03c" stroke-width="2" />
-      <line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4" />
+      <polygon points="${area}" fill="rgba(129,182,76,.22)" />
+      <polyline points="${pts.join(' ')}" fill="none" stroke="#4F8A2E" stroke-width="2" />
+      <line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="rgba(120,130,120,.5)" stroke-dasharray="4 4" />
     </svg>`;
   }
 

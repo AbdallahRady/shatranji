@@ -96,18 +96,19 @@ export function coachMove(ctx) {
   const best = sanOf(g, ctx.bestUci);
   const same = !!ctx.bestUci && ctx.bestUci === uciOf(ctx.move);
   const lost = ctx.loss;
+  const bad = ['inaccuracy', 'mistake', 'blunder'].includes(ctx.key);
 
   if (same) {
     lines.push({ tone: 'good', text: `${myAr} هي نقلة المحرك الأولى. ${ctx.key === 'brilliant' ? 'وفيها تضحية بمادة، بس التقييم بعدها لسه في صالحك.' : 'مفيش أحسن منها في الموضع ده.'}` });
-  } else if (lost < 30) {
+  } else if (ctx.key === 'excellent') {
     lines.push({ tone: 'good', text: `${myAr} نقلة ممتازة، الفرق بينها وبين أحسن نقلة يكاد ما يتحسبش.` });
-  } else if (lost < 80) {
+  } else if (ctx.key === 'good') {
     lines.push({ tone: 'info', text: `${myAr} نقلة كويسة. الأفضل شوية كان ${best ? best.ar : 'غيرها'}، بس الفرق صغير.` });
   } else {
-    lines.push({ tone: lost >= 300 ? 'bad' : 'warn', text: (Math.abs(ctx.evalAfter) >= 9000 || Math.abs(ctx.evalBefore) >= 9000) && lost > 1500 ? `${myAr} غيّرت نتيجة الموضع بالكامل.` : `${myAr} خسّرتك حوالي ${ar((lost / 100).toFixed(1)).replace('.', '٫')} بيدق من التقييم.` });
+    lines.push({ tone: ctx.key === 'blunder' ? 'bad' : 'warn', text: (Math.abs(ctx.evalAfter) >= 9000 || Math.abs(ctx.evalBefore) >= 9000) && lost > 1500 ? `${myAr} غيّرت نتيجة الموضع بالكامل.` : `${myAr} خسّرتك حوالي ${ar((lost / 100).toFixed(1)).replace('.', '٫')} بيدق من التقييم.` });
   }
 
-  if (lost >= 80) {
+  if (bad) {
     const reply = sanOf(after, ctx.replyUci);
     if (reply) {
       let why;
@@ -134,12 +135,12 @@ export function coachMove(ctx) {
       if (th.length) gain.push('بيهدد ' + names(th).join(' و'));
       lines.push({ tone: 'good', text: `كان الأحسن ${best.ar}${gain.length ? ' (' + gain.join('، ') + ')' : ''}. الخط اللي المحرك شايفه: ${pvSan(ctx.fenBefore, ctx.pvBefore, 5)}.` });
     }
-  } else if (!same && best && lost >= 30) {
+  } else if (!same && best && ctx.key === 'good') {
     lines.push({ tone: 'info', text: `خط المحرك: ${pvSan(ctx.fenBefore, ctx.pvBefore, 4)}.` });
   }
 
   const hits = threatened(after, opp).slice(0, 2);
-  if (hits.length && lost < 80) lines.push({ tone: 'good', text: 'النقلة دي بتهدد ' + names(hits).join(' و') + '.' });
+  if (hits.length && !bad) lines.push({ tone: 'good', text: 'النقلة دي بتهدد ' + names(hits).join(' و') + '.' });
   if (after.inCheck()) lines.push({ tone: 'info', text: `كش على ${side(opp)}.` });
   lines.push({ tone: 'meta', text: `التقييم من Stockfish ١٦ بعمق ${ar(ctx.depth || 12)}.` });
   return lines;

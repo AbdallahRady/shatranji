@@ -1,13 +1,18 @@
 /* صفحة اللعب: بورد + بوت + ساعة + قائمة نقلات + مدرب */
 import { Board } from '../board.js';
-import { Chess, START_FEN, WHITE, BLACK, searchBestMove, typeOf, colorOf } from '../engine.js';
+import { Chess, START_FEN, WHITE, BLACK, searchBestMove, typeOf, colorOf, sqName } from '../engine.js';
 import { icon, em } from '../icons.js';
 import { BOTS } from '../../../data/bots.js';
-import { describeMove, summarize } from '../coach.js';
+import { describeMove } from '../coach.js';
 import { store } from '../store.js';
 import { toast, modal } from '../ui.js';
 import { sounds } from '../sounds.js';
 import { classifyMove } from '../quality.js';
+import { botMove, botPick, analyse, toWhiteCp } from '../sf.js';
+import { coachMove, coachPosition, threatened, evalPhrase } from '../livecoach.js';
+import { judgePly, evalGame, lightRows, summarizeGame, summaryHTML, CLS } from '../gamestats.js';
+import { parsePgn } from '../analysis.js';
+import { pieceName } from '../coach.js';
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -38,6 +43,8 @@ export function render(root, ctx) {
     prevFen: START_FEN,
     coachText: 'أهلاً بيك. أنا هنا أشرح كل نقلة تلعبها. ابدأ لما تحب.',
     started: false,
+    teacher: !!BOTS[2].teacher,
+    tPos: null,
   };
 
   root.innerHTML = `
@@ -67,8 +74,12 @@ export function render(root, ctx) {
           <button class="sh-btn sh-btn-primary" id="newBtn" style="flex:1">مباراة جديدة</button>
           <button class="sh-btn sh-btn-ghost" id="sideBtn" title="ابدأ بالأسود">${icon('dice')}</button>
         </div>
+        <label class="sh-check" style="margin-top:.7rem"><input type="checkbox" id="teacherChk" ${state.teacher ? 'checked' : ''}> <span>وضع المدرب: يحذّرني قبل الغلطة ويشرح كل نقلة</span></label>
         <p class="sh-small sh-muted" id="botDesc" style="margin:.6rem 0 0">${state.bot.desc}</p>
+        <p class="sh-small sh-muted" style="margin:.3rem 0 0">إيلو البوت تقريبي. القوة محدودة بإعدادات Stockfish، مش مقاسة على لاعبين حقيقيين.</p>
       </div>
+
+      <div class="sh-card tbox" id="teacherBox" style="display:none"></div>
 
       <div class="sh-card" style="padding:.6rem">
         <div class="sh-between" style="margin-bottom:.4rem">
@@ -121,6 +132,7 @@ export function render(root, ctx) {
     orientation: state.playerColor,
     playerColor: state.playerColor,
     onMove: (move) => handleMove(move),
+    guard: (move, commit) => teacherGuard(move, commit),
   });
 
   function playerLabel(color, isBot) {
@@ -224,13 +236,126 @@ export function render(root, ctx) {
     }, 0);
   }
 
+
+  /* ===== المدرب ===== */
+  const teacherBox = root.querySelector('#teacherBox');
+  const ARN = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const myCol = () => (state.playerColor === 'w' ? WHITE : BLACK);
+  const turnWhiteOf = (fen) => fen.split(' ')[1] === 'w';
+
+  function showTeacher(title, lines, extra = '') {
+    if (!state.teacher) { teacherBox.style.display = 'none'; return; }
+    teacherBox.style.display = '';
+    teacherBox.innerHTML = `<div class="co-h"><span class="co-dot"></span><b>مدرب اللعب</b><span class="sh-small sh-muted">${title}</span></div>` +
+      lines.map((l) => `<p class="co-l co-${l.tone}">${l.text}</p>`).join('') + extra;
+  }
+
+  /* تحليل الموضع الحالي قبل دور اللاعب: بيتخزّن عشان نقارن بيه نقلته */
+  function prepTeacher() {
+    if (!state.teacher || state.over) { state.tPos = null; return; }
+    const g = state.game;
+    if (g.turn !== myCol()) return;
+    const fen = g.fen();
+    showTeacher('بيراجع الموضع…', [{ tone: 'meta', text: 'بنحلّل الموضع بـ Stockfish…' }]);
+    const p = analyse(fen, { depth: 12 }).then((res) => ({ fen, res, white: toWhiteCp(res.score, turnWhiteOf(fen)) }));
+    state.tPos = p;
+    p.then((pos) => { if (state.tPos === p && !state.over) showTeacher('فكرة الموضع', positionIdea(fen, pos)); }).catch(() => showTeacher('', [{ tone: 'warn', text: 'المحرك مش شغال دلوقتي. كمّل لعب عادي.' }]));
+  }
+
+  /* شرح فكرة الموضع من قواعد على الرقعة وتقييم المحرك. من غير ما نكشف أحسن نقلة (دي في التلميح) */
+  function positionIdea(fen, pos) {
+    const g = new Chess(fen);
+    const me = g.turn;
+    const lines = [];
+    const mineWhite = me === WHITE;
+    const ev = pos.white * (mineWhite ? 1 : -1);
+    const a = Math.abs(ev) / 100;
+    const verdict = Math.abs(pos.white) >= 9000 ? evalPhrase(pos.white) : (a < 0.3 ? 'الموضع متعادل تقريبًا' : ev > 0 ? `إنت أحسن بحوالي ${ARN(a.toFixed(1)).replace('.', '٫')} بيدق` : `الخصم أحسن بحوالي ${ARN(a.toFixed(1)).replace('.', '٫')} بيدق`);
+    lines.push({ tone: ev < -80 ? 'warn' : 'info', text: `تقييم المحرك: ${verdict}.` });
+    const threats = threatened(g, me).slice(0, 2);
+    if (threats.length) lines.push({ tone: 'bad', text: 'انتبه، الخصم بيهدد: ' + threats.map((x) => `${pieceName(x.piece)} على ${sqNameOf(x.sq)}${x.defended ? ' (محمي بس متهاجم بقطعة أرخص)' : ' (من غير حماية)'}`).join('، ') + '.' });
+    const chances = threatened(g, me ^ 1).slice(0, 2);
+    if (chances.length) lines.push({ tone: 'good', text: 'تقدر تهاجم: ' + chances.map((x) => `${pieceName(x.piece)} على ${sqNameOf(x.sq)}`).join('، ') + '.' });
+    if (g.inCheck()) lines.push({ tone: 'warn', text: 'ملكك في كش. لازم تتعامل معاه الأول.' });
+    const n = g.fullmove || 1;
+    if (n <= 10 && !threats.length) {
+      const back = mineWhite ? 0 : 7;
+      let undev = 0;
+      for (let f = 0; f < 8; f++) { const pc = g.board[back * 16 + f]; if (pc && colorOf(pc) === me && (typeOf(pc) === 2 || typeOf(pc) === 3)) undev++; }
+      if (undev >= 2) lines.push({ tone: 'info', text: `لسه ${undev === 2 ? 'قطعتين خفاف' : ARN(undev) + ' قطع خفيفة'} في مكانهم. التطوير بدري أحسن من نقلات جانبية.` });
+    }
+    if (!lines.some((l) => l.tone === 'bad' || l.tone === 'good') && lines.length < 3) lines.push({ tone: 'info', text: 'مفيش تهديد مباشر. اختار خطة وفكر في رد الخصم قبل ما تلعب.' });
+    lines.push({ tone: 'meta', text: `من Stockfish ١٦ بعمق ${ARN(pos.res.depth || 12)}. اضغط «تلميح» لو عايز النقلة الأحسن.` });
+    return lines;
+  }
+  const sqNameOf = (sq) => sqName(sq);
+
+  /* حارس النقلة: بيراجعها قبل ما تتنفّذ. لو خطأ أو خطأ فادح بيوقفك ويشرح */
+  function teacherGuard(move, commit) {
+    if (!state.teacher) { commit(true); return; }
+    const fenBefore = state.game.fen();
+    const g2 = state.game.clone();
+    g2.makeMove(move);
+    const fenAfter = g2.fen();
+    showTeacher('بيراجع نقلتك…', [{ tone: 'meta', text: 'ثانية، بنراجع النقلة قبل ما تتنفذ…' }]);
+    const posP = state.tPos && state.tPos.then ? state.tPos : analyse(fenBefore, { depth: 12 }).then((res) => ({ fen: fenBefore, res, white: toWhiteCp(res.score, turnWhiteOf(fenBefore)) }));
+    Promise.all([posP, analyse(fenAfter, { depth: 12 })]).then(([pos, after]) => {
+      if (pos.fen !== fenBefore) throw new Error('stale');
+      const afterWhite = toWhiteCp(after.score, turnWhiteOf(fenAfter));
+      const j = judgePly(fenBefore, move, pos.res.best, pos.white, afterWhite);
+      const rec = { fenBefore, move, key: j.key, loss: Math.max(0, Math.round(j.mover === WHITE ? pos.white - afterWhite : afterWhite - pos.white)), evalBefore: pos.white, evalAfter: afterWhite, bestUci: pos.res.best, pvBefore: pos.res.pv, replyUci: after.best, depth: pos.res.depth || 12 };
+      state.tJudge = rec;
+      if (j.key !== 'mistake' && j.key !== 'blunder') { commit(true); return; }
+      const lines = coachMove(rec).filter((l) => l.tone !== 'meta');
+      const mm = modal(`
+        <h2 style="margin-bottom:.4rem">استنى، النقلة دي ${CLS[j.key].label}</h2>
+        <div class="tbox-inner">${lines.map((l) => `<p class="co-l co-${l.tone}">${l.text}</p>`).join('')}</div>
+        <div class="sh-row" style="margin-top:1rem">
+          <button class="sh-btn sh-btn-primary" id="tgChange">غيّر النقلة</button>
+          <button class="sh-btn sh-btn-ghost" id="tgGo">العبها برضو</button>
+        </div>`);
+      mm.el.querySelector('#tgChange').addEventListener('click', () => { mm.close(); state.tJudge = null; showTeacher('فكرة الموضع', positionIdea(fenBefore, pos)); commit(false); });
+      mm.el.querySelector('#tgGo').addEventListener('click', () => { mm.close(); commit(true); });
+    }).catch(() => { commit(true); });
+  }
+
+  /* تعليق المدرب بعد النقلة */
+  function teacherAfterMove() {
+    const rec = state.tJudge;
+    state.tJudge = null;
+    if (!state.teacher || !rec) return;
+    const lines = coachMove(rec);
+    showTeacher('على نقلتك', lines);
+  }
+
+  /* خطر الخصم بعد نقلته */
+  function teacherOpponentMoved() {
+    if (!state.teacher || state.over) return;
+    const g = state.game;
+    const th = threatened(g, myCol()).slice(0, 2);
+    state.pendingThreat = th.length ? 'الخصم لعب وبقى بيهدد: ' + th.map((x) => `${pieceName(x.piece)} على ${sqNameOf(x.sq)}`).join('، ') + '.' : '';
+  }
+
   function handleMove(move) {
     const fenBefore = state.prevFen || START_FEN;
     state.prevFen = state.game.fen();
     const mine = colorOf(move.piece) === (state.playerColor === 'w' ? WHITE : BLACK);
     updateMoves(move);
     updateStatus();
-    if (mine && move.san) judgeMove(fenBefore, move.san, move.to, state.sans.length - 1);
+    if (mine && move.san) {
+      if (state.teacher && state.tJudge) {
+        const k = state.tJudge.key, c = CLS[k];
+        const cm = { brilliant: ['q-brilliant', '!!'], best: ['q-best', '★'], excellent: ['q-excellent', '✓'], good: ['q-good', '·'], inaccuracy: ['q-inaccuracy', '?!'], mistake: ['q-mistake', '?'], blunder: ['q-blunder', '??'] }[k];
+        const q = { cls: cm[0], short: cm[1], label: c.label, key: k, loss: state.tJudge.loss };
+        state.quals[state.sans.length - 1] = q; state.lastQual = q;
+        state.board.clearBadges(); state.board.setBadge(move.to, q);
+        const qChip = root.querySelector('#qualChip');
+        if (qChip) { qChip.className = 'sh-chip ' + q.cls; qChip.textContent = q.label; qChip.style.display = ''; }
+        updateMoves(null);
+        teacherAfterMove();
+      } else judgeMove(fenBefore, move.san, move.to, state.sans.length - 1);
+    }
+    if (!mine) { teacherOpponentMoved(); setTimeout(prepTeacher, 0); }
     const st = state.game.status();
     if (st.over) {
       endGame(st.reason, st.result);
@@ -242,9 +367,24 @@ export function render(root, ctx) {
   }
 
   function cancelBot() {
+    state.botTok = (state.botTok || 0) + 1;
     clearTimeout(state.botTimer);
     state.botTimer = null;
     state.thinking = false;
+  }
+
+  /* نقلة البوت: Stockfish بقوة محدودة. لو المحرك مردّش في ١٠ ثواني بنرجع للمحرك الصغير بتاع الموقع */
+  async function pickBotMove(fen) {
+    const g = state.game;
+    if (state.bot.sf) {
+      try {
+        const r = await Promise.race([state.bot.sf.pick ? botPick(fen, state.bot.sf) : botMove(fen, state.bot.sf), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 10000))]);
+        const mv = r && r.best ? g.moveFromUci(r.best) : null;
+        if (mv) return mv;
+      } catch (e) { /* نكمل بالمحرك الاحتياطي */ }
+    }
+    const res = searchBestMove(g, { depth: state.bot.depth || 2, noise: state.bot.noise || 0, timeMs: state.bot.timeMs || 300 });
+    return res.move;
   }
 
   function scheduleBot() {
@@ -257,19 +397,19 @@ export function render(root, ctx) {
     const n = state.game.legalMoves().length;
     const delay = Math.min(2500, 800 + Math.random() * 900 + Math.max(0, n - 20) * 22);
     const fenAtStart = state.game.fen();
+    const tok = state.botTok = (state.botTok || 0) + 1;
     state.botTimer = setTimeout(() => {
       state.botTimer = null;
       if (state.over || state.game.fen() !== fenAtStart) { state.thinking = false; updateStatus(); return; }
-      const res = searchBestMove(state.game, {
-        depth: state.bot.depth,
-        noise: state.bot.noise,
-        timeMs: state.bot.timeMs,
+      pickBotMove(fenAtStart).then((mv) => {
+        if (tok !== state.botTok) return;
+        state.thinking = false;
+        if (state.over || state.game.fen() !== fenAtStart) { updateStatus(); return; }
+        if (!mv) { updateStatus(); return; }
+        const before = state.game.clone();
+        state.board.play(mv);
+        coachEl.textContent = `${state.bot.name}: ${describeMove(before, mv)}`;
       });
-      state.thinking = false;
-      if (!res.move) { updateStatus(); return; }
-      const before = state.game.clone();
-      state.board.play(res.move);
-      coachEl.textContent = `${state.bot.name}: ${describeMove(before, res.move)}`;
     }, delay);
   }
 
@@ -316,27 +456,43 @@ export function render(root, ctx) {
     store.saveGame(record);
 
     const title = playerResult === 'win' ? 'كسبت!' : playerResult === 'draw' ? 'تعادل' : 'خسرت';
-    const rev = reviewMine();
     const m = modal(`
       <h2 style="margin-bottom:.2rem">${title}</h2>
       <p class="sh-muted">${RESULT_TEXT[reason] || reason} · ضد ${state.bot.name}</p>
-      ${rev.total ? `<div class="rev-box">
-        <div class="sh-between"><b class="sh-small">مراجعة سريعة لنقلاتك</b><span class="sh-chip">${rev.total === 1 ? 'نقلة واحدة' : rev.total === 2 ? 'نقلتين' : rev.total + ' نقلات'}</span></div>
-        <div class="rev-rows">
-          <div><span>ممتازة أو جيدة</span><b>${rev.good}</b></div>
-          <div><span>غير دقيقة</span><b>${rev.inaccuracy}</b></div>
-          <div><span>خطأ</span><b>${rev.mistake}</b></div>
-          <div><span>خطأ فادح</span><b>${rev.blunder}</b></div>
-        </div>
-        ${rev.worst ? `<p class="sh-small sh-muted" style="margin:.5rem 0 0">أكبر غلطة: نقلة ${rev.worst.n} — ${rev.worst.san} (${rev.worst.label}).</p>` : '<p class="sh-small sh-muted" style="margin:.5rem 0 0">مفيش غلطات كبيرة. مباراة نظيفة.</p>'}
-      </div>` : ''}
+      <div id="accHost" class="acc-host"><p class="sh-small sh-muted" id="accMsg">بنحسب دقة المباراة بـ Stockfish…</p><div class="sh-bar"><span id="accBar" style="width:0%"></span></div></div>
       <div class="sh-row" style="margin-top:1rem">
         <button class="sh-btn sh-btn-primary" id="againBtn">مباراة جديدة</button>
-        <button class="sh-btn sh-btn-ghost" id="analyzeBtn">حلّل المباراة</button>
+        <a class="sh-btn sh-btn-ghost" id="analyzeBtn" href="#/analyze?p=${encodeURIComponent(record.pgn)}">افتح التحليل الكامل</a>
       </div>
     `);
+    fillAccuracy(m, record.pgn);
     m.el.querySelector('#againBtn').addEventListener('click', () => { m.close(); newGame(); });
-    m.el.querySelector('#analyzeBtn').addEventListener('click', () => { m.close(); location.hash = '#/analyze'; });
+    m.el.querySelector('#analyzeBtn').addEventListener('click', () => { m.close(); });
+  }
+
+  /* دقة المباراة: نفس التحليل ونفس الحسابات بتاعة صفحة التحليل (gamestats.js)، ونفس العمق ١٢ */
+  async function fillAccuracy(m, pgn) {
+    const host = m.el.querySelector('#accHost');
+    let parsed;
+    try { parsed = parsePgn(pgn); } catch (e) { parsed = null; }
+    if (!parsed || parsed.moves.length < 2) { host.innerHTML = '<p class="sh-small sh-muted">المباراة قصيرة قوي، مفيش دقة تتحسب.</p>'; return; }
+    try {
+      const ev = await evalGame(parsed, 12, {
+        pgn,
+        cancelled: () => !host.isConnected,
+        onProgress: (d, all) => {
+          const bar = m.el.querySelector('#accBar'); const msg = m.el.querySelector('#accMsg');
+          if (bar) bar.style.width = Math.round((d / all) * 100) + '%';
+          if (msg) msg.textContent = `بنحسب دقة المباراة… موضع ${ARN(d)} من ${ARN(all)}`;
+        },
+      });
+      if (!ev || !host.isConnected) return;
+      const sum = summarizeGame(lightRows(parsed, ev));
+      const mineKey = state.playerColor;
+      host.innerHTML = summaryHTML(sum, { w: mineKey === 'w' ? 'إنت' : state.bot.name, b: mineKey === 'b' ? 'إنت' : state.bot.name }, mineKey);
+    } catch (e) {
+      host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة. تقدر تجرب من «افتح التحليل الكامل».</p>';
+    }
   }
 
   function buildPgn() {
@@ -387,7 +543,7 @@ export function render(root, ctx) {
     updateStatus();
     coachEl.textContent = 'مباراة جديدة. ركّز في المركز وطوّر قطعك.';
     startClock();
-    if (state.playerColor === 'b') scheduleBot();
+    if (state.playerColor === 'b') scheduleBot(); else prepTeacher();
   }
 
   /* الأحداث */
@@ -395,8 +551,14 @@ export function render(root, ctx) {
     state.bot = BOTS.find((b) => b.id === e.target.value) || BOTS[0];
     root.querySelector('#botElo').textContent = state.bot.elo;
     root.querySelector('#botDesc').textContent = state.bot.desc;
+    if (state.bot.teacher) { state.teacher = true; root.querySelector('#teacherChk').checked = true; }
     refreshPlayers();
+    prepTeacher();
     toast(`البوت: ${state.bot.name}`, 'info', 1600);
+  });
+  root.querySelector('#teacherChk').addEventListener('change', (e) => {
+    state.teacher = e.target.checked;
+    if (state.teacher) prepTeacher(); else { state.tPos = null; teacherBox.style.display = 'none'; }
   });
   root.querySelector('#newBtn').addEventListener('click', () => newGame());
   root.querySelector('#sideBtn').addEventListener('click', () => newGame('random'));
@@ -425,16 +587,23 @@ export function render(root, ctx) {
     updateMoves(null);
     updateStatus();
     coachEl.textContent = 'رجّعنا نقلة. فكر تاني قبل ما تلعب.';
-    if (state.game.turn !== target) scheduleBot();
+    if (state.game.turn !== target) scheduleBot(); else prepTeacher();
   });
-  root.querySelector('#hintBtn').addEventListener('click', () => {
-    if (state.over) return;
-    const res = searchBestMove(state.game, { depth: 2, timeMs: 900 });
-    if (res.move) {
-      state.board.showHint(res.move);
-      coachEl.textContent = `أنا شايف ${state.game.moveToSan(res.move)}. فكر ليه قبل ما تلعبها.`;
+  root.querySelector('#hintBtn').addEventListener('click', async () => {
+    if (state.over || state.game.turn !== myCol()) return;
+    const fen = state.game.fen();
+    coachEl.textContent = 'بنسأل Stockfish عن أحسن نقلة…';
+    try {
+      const res = await analyse(fen, { depth: 12 });
+      if (state.game.fen() !== fen) return;
+      const mv = res.best ? state.game.moveFromUci(res.best) : null;
+      if (!mv) return;
+      state.board.showHint(mv);
+      const lines = coachPosition({ fen, evalWhite: toWhiteCp(res.score, turnWhiteOf(fen)), bestUci: res.best, pv: res.pv, depth: res.depth || 12 });
+      coachEl.textContent = `أنا شايف ${state.game.moveToSan(mv)}. فكر ليه قبل ما تلعبها.`;
+      if (state.teacher) showTeacher('تلميح', lines);
       sounds.click();
-    }
+    } catch (e) { coachEl.textContent = 'المحرك مش جاهز دلوقتي، جرّب كمان شوية.'; }
   });
   root.querySelector('#resignBtn').addEventListener('click', () => {
     if (state.over) return;
@@ -445,6 +614,7 @@ export function render(root, ctx) {
   updateClocks();
   updateStatus();
   startClock();
+  prepTeacher();
 
   return () => {
     clearInterval(state.tick);

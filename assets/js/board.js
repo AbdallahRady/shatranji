@@ -14,6 +14,7 @@ export class Board {
     this.interactive = opts.interactive !== false;
     this.showCoords = opts.showCoords !== false;
     this.onMove = opts.onMove || (() => {});
+    this.guard = opts.guard || null;
     this.onIllegal = opts.onIllegal || (() => {});
     this.selected = null;
     this.moves = [];
@@ -326,6 +327,12 @@ export class Board {
   }
 
   play(move) {
+    /* حارس اختياري: بيسمح للمدرب يراجع نقلة اللاعب قبل ما تتنفذ */
+    if (this.guard && !move._ok && this.playerColor !== 'both' && colorOf(move.piece) === (this.playerColor === 'w' ? WHITE : BLACK)) {
+      this.selected = null; this.moves = []; this.render();
+      this.guard(move, (go) => { if (go) { move._ok = true; this.play(move); } });
+      return;
+    }
     const g = this.game;
     const wasCapture = !!move.captured;
     move.san = g.moveToSan(move);

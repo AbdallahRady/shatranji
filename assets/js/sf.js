@@ -47,10 +47,16 @@ function boot() {
         return;
       }
       if (line.startsWith('info') && current) {
+        if (/ (lowerbound|upperbound)/.test(line)) return;
         const cp = line.match(/score cp (-?\d+)/);
         const mate = line.match(/score mate (-?\d+)/);
         const d = line.match(/ depth (\d+)/);
         const pv = line.match(/ pv (.+)$/);
+        const mp = line.match(/ multipv (\d+)/);
+        if ((cp || mate) && mp && current.multi) {
+          current.multi[Number(mp[1])] = { score: mate ? { mate: Number(mate[1]) } : { cp: Number(cp[1]) }, pv: pv ? pv[1].trim().split(/\s+/) : [], depth: d ? Number(d[1]) : 0 };
+          if (Number(mp[1]) !== 1) return;
+        }
         if (cp || mate) {
           current.score = mate ? { mate: Number(mate[1]) } : { cp: Number(cp[1]) };
           current.depth = d ? Number(d[1]) : current.depth;
@@ -67,6 +73,7 @@ function boot() {
           score: job.score || { cp: 0 },
           pv: job.pv || [],
           depth: job.depth || 0,
+          multi: job.multi ? Object.keys(job.multi).sort((a, b) => a - b).map((k) => job.multi[k]) : null,
         });
       }
     };
@@ -79,13 +86,13 @@ export function engineReady() {
   return boot().catch((e) => { booting = null; throw e; });
 }
 
-function run(fen, depth) {
+function run(fen, depth, movetime, multi) {
   return new Promise((resolve, reject) => {
     if (!worker) { reject(new Error('المحرك مش جاهز')); return; }
     const id = ++seq;
-    current = { id, resolve, score: null, depth: 0, pv: [] };
+    current = { id, resolve, score: null, depth: 0, pv: [], multi: multi ? {} : null };
     worker.postMessage('position fen ' + fen);
-    worker.postMessage('go depth ' + depth);
+    worker.postMessage(movetime ? `go depth ${depth} movetime ${movetime}` : 'go depth ' + depth);
   });
 }
 
@@ -113,4 +120,58 @@ export function toWhiteCp(score, turnWhite) {
     return v * sign;
   }
   return (score.cp || 0) * sign;
+}
+
+
+/* نقلة بوت بقوة محددة. المستويات الضعيفة بـ Skill Level، ومن ١٣٢٠ فوق بـ UCI_Elo.
+   cfg: { skill?: 0..20, elo?: 1320..3190, depth, movetime }. بيرجّع الإعدادات للوضع الكامل بعد النقلة. */
+export function botMove(fen, cfg) {
+  const p = chain.then(() => engineReady()).then(async () => {
+    const send = (o, v) => worker.postMessage(`setoption name ${o} value ${v}`);
+    if (cfg.elo) { send('UCI_LimitStrength', 'true'); send('UCI_Elo', cfg.elo); send('Skill Level', 20); }
+    else { send('UCI_LimitStrength', 'false'); send('Skill Level', cfg.skill == null ? 20 : cfg.skill); }
+    if (cfg.multi) send('MultiPV', cfg.multi);
+    try {
+      return await run(fen, cfg.depth || 20, cfg.movetime || 0, !!cfg.multi);
+    } finally {
+      send('UCI_LimitStrength', 'false'); send('Skill Level', 20);
+      if (cfg.multi) send('MultiPV', 1);
+    }
+  });
+  chain = p.catch(() => {});
+  return p;
+}
+
+const wp = (sc) => {
+  const cp = sc.mate != null ? (sc.mate > 0 ? 10000 : -10000) : sc.cp;
+  if (cp >= 9000) return 100;
+  if (cp <= -9000) return 0;
+  const c = Math.max(-1000, Math.min(1000, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
+};
+
+/* بوت مبتدئ/متعلم: Stockfish بيدّي أحسن كذا نقلة بتقييمها، واحنا بنختار منهم بخطأ محسوب.
+   tol: أكبر خسارة نسبة فوز (٪) مسموحة في الاختيار العادي. blunderP: احتمال إنه يختار نقلة أضعف، لحد blunderW.
+   مفيش نقلة بتخسّر المباراة بالكامل إلا لو كل النقلات كده. */
+export function botPick(fen, cfg, rnd = Math.random) {
+  return botMove(fen, { multi: cfg.multi, depth: cfg.depth, skill: 20 }).then((r) => {
+    const c = (r.multi || []).filter((x) => x && x.pv && x.pv[0]);
+    if (!c.length) return { best: r.best, why: 'only' };
+    const w0 = wp(c[0].score);
+    const list = c.map((x, i) => ({ uci: x.pv[0], loss: w0 - wp(x.score), i }));
+    const safe = list.filter((x) => wp(c[x.i].score) > 8 || x.i === 0);
+    const pool = safe.length ? safe : list;
+    let pick;
+    const worse = pool.filter((x) => x.i > 0 && x.loss <= cfg.blunderW);
+    if (worse.length && rnd() < cfg.blunderP) { pick = worse[Math.floor(rnd() * worse.length)]; pick.kind = 'slip'; }
+    else {
+      const ok = pool.filter((x) => x.loss <= cfg.tol);
+      const wts = ok.map((x) => Math.exp(-x.loss / Math.max(1, cfg.tol / 2)));
+      let t = rnd() * wts.reduce((a, b) => a + b, 0);
+      pick = ok[0];
+      for (let k = 0; k < ok.length; k++) { t -= wts[k]; if (t <= 0) { pick = ok[k]; break; } }
+      pick.kind = pick.i === 0 ? 'best' : 'ok';
+    }
+    return { best: pick.uci, why: pick.kind, loss: pick.loss };
+  });
 }

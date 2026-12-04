@@ -1475,3 +1475,22 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .cr-item.done .cr-mark, .cr-item.here .cr-mark { color: var(--wine); }
 :root[data-theme='dark'] .cr-item.done .cr-mark, :root[data-theme='dark'] .cr-item.here .cr-mark { color: var(--accent); }
 .sh-nav { overflow-x: auto; scroll-behavior: smooth; }
+
+/* ===== دقة المباراة (مشتركة) ===== */
+.gs-box { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.gs-col { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .7rem .8rem; text-align: center; background: var(--card); }
+.gs-col.me { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.gs-name { font-weight: 700; margin-bottom: .2rem; }
+.gs-acc { display: flex; flex-direction: column; align-items: center; line-height: 1.2; margin-bottom: .4rem; }
+.gs-acc b { font-size: 1.9rem; color: var(--text); }
+.gs-acc span { font-size: .8rem; color: var(--muted); }
+.gs-counts { display: flex; flex-direction: column; gap: .15rem; font-size: .85rem; margin-bottom: .3rem; }
+.gs-counts i { font-style: normal; font-weight: 700; margin-inline-end: .3rem; }
+.gs-note { margin: .5rem 0 0; }
+
+/* ===== المدرب في المباراة ===== */
+.tbox { padding: .8rem .9rem; }
+.tbox-inner { max-height: 50vh; overflow: auto; }
+.acc-host { margin-top: .8rem; }
+.sh-check { display: flex; gap: .5rem; align-items: flex-start; font-size: .9rem; cursor: pointer; }
+.sh-check input { margin-top: .3rem; accent-color: var(--accent); }
