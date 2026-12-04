@@ -2,7 +2,7 @@
 import { Board } from '../board.js';
 import { Chess } from '../engine.js';
 import { stepsHTML, mountTries, quizHTML, mountQuiz } from '../pages/lessons.js';
-import { plate, ornament } from '../art.js';
+import { plate, ornament, diagram } from '../art.js';
 import { createTrainer } from '../trainer.js';
 import { startDrill, itemsFromChapter } from '../drill.js';
 import { roundInfo, fmtTime } from '../training.js';
@@ -216,6 +216,27 @@ function chapterView(root, bookId, chapterId) {
 
 /* ============================ الافتتاحيات ============================ */
 
+
+/* رسم مصغّر لآخر نقلة في الافتتاحية */
+function openingFig(o) {
+  const g = new Chess();
+  for (let i = 0; i < o.moves.length - 1; i++) {
+    const mv = g.sanToMove(o.moves[i]);
+    if (!mv) break;
+    g.makeMove(mv);
+  }
+  const last = g.sanToMove(o.moves[o.moves.length - 1]);
+  const arrows = [];
+  const marks = [];
+  if (last) {
+    const from = 'abcdefgh'[last.from & 7] + ((last.from >> 4) + 1);
+    const to = 'abcdefgh'[last.to & 7] + ((last.to >> 4) + 1);
+    arrows.push([from, to]);
+    marks.push({ sq: to, t: 'ring' });
+  }
+  return diagram({ fen: o.fen, arrows, marks, coords: false, cap: '' });
+}
+
 export function openingsPage(root, ctx) {
   const m = ctx.path.match(/^\/opening\/([\w-]+)$/);
   if (m) return openingView(root, m[1]);
@@ -228,13 +249,16 @@ function openingsList(root) {
     <p class="sh-muted">مش حفظ نقلات. كل افتتاحية هنا ليها 3 أفكار وخطط واضحة، وفيه مدرّب تشغّل عليه الافتتاحية من ذاكرتك.</p>
     <div class="sh-grid sh-grid-2">
       ${OPENINGS.map((o) => `
-        <a class="sh-card" href="#/opening/${o.id}" style="text-decoration:none;color:inherit">
-          <div class="sh-between">
-            <h3 style="margin:0">${o.name}</h3>
-            <span class="sh-chip">${o.level}</span>
+        <a class="sh-card op-card" href="#/opening/${o.id}" style="text-decoration:none;color:inherit">
+          <div class="op-fig">${openingFig(o)}</div>
+          <div class="op-body">
+            <div class="sh-between">
+              <h3 style="margin:0">${o.name}</h3>
+              <span class="sh-chip">${o.level}</span>
+            </div>
+            <p class="sh-small sh-muted" style="margin:.4rem 0">${o.moves.join(' ')}</p>
+            <p class="sh-small" style="margin:0">${o.idea.slice(0, 110)}…</p>
           </div>
-          <p class="sh-small sh-muted" style="margin:.4rem 0">${o.moves.join(' ')}</p>
-          <p class="sh-small" style="margin:0">${o.idea.slice(0, 110)}…</p>
         </a>`).join('')}
     </div>
     <div class="sh-card" style="margin-top:1.2rem">
@@ -277,6 +301,10 @@ function openingView(root, id) {
           </div>
           <div id="opFeedback" class="sh-small" style="margin-top:.6rem;min-height:2.4rem;color:var(--muted)">
             النقلات: ${o.moves.join(' ')}
+          </div>
+          <div class="op-static">
+            ${openingFig(o)}
+            <span class="sh-small sh-muted">الوضع بعد آخر نقلة، والسهم على النقلة الأخيرة.</span>
           </div>
         </div>
       </div>

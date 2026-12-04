@@ -1163,3 +1163,11 @@ main h1:not(.tb-h1)::after,
 .pz-f { background: transparent; border: 1px solid var(--line-2); color: var(--muted); font: inherit; font-size: .76rem; font-weight: 700; padding: .22rem .5rem; cursor: pointer; letter-spacing: .04em; }
 .pz-f:hover { border-color: var(--brand); color: var(--brand); }
 .pz-f.is-on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+/* الافتتاحيات: رسم مصغّر */
+.op-card { display: grid; grid-template-columns: 168px minmax(0,1fr); gap: .9rem; align-items: start; }
+.op-fig .dg { width: 100%; height: auto; display: block; }
+.op-body { min-width: 0; }
+.op-static { margin-top: .7rem; border-top: 1px solid var(--line); padding-top: .6rem; display: flex; gap: .6rem; align-items: center; }
+.op-static .dg { width: 92px; height: auto; }
+@media (max-width: 620px) { .op-card { grid-template-columns: 116px minmax(0,1fr); gap: .6rem; } }
