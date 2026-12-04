@@ -222,6 +222,41 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'calc-path',
+    title: 'الحساب بترتيب',
+    level: 'متقدم',
+    tag: 'لما تتوه في الحساب',
+    blurb: 'الحساب مش موهبة، الحساب ترتيب: ابدأ بالإجباري، اختار مرشحين قليلين، وبعدين قارن. المسار ده بيدربك على التلات خطوات.',
+    minutes: 45,
+    units: [
+      {
+        title: 'دفتر الحساب',
+        note: 'كش وأكل وتهديد، مرشحين، ومقارنة.',
+        items: [
+          { t: 'book', id: 'calc' },
+          { t: 'link', href: '#/analyze', title: 'حلّل مباراة وشوف حسابك', note: 'الصق PGN وشوف فين الحساب وقف' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'مسائل محتاجة حساب مش عين بس.',
+        items: [
+          { t: 'puzzle', id: 'p13' },
+          { t: 'puzzle', id: 'p15' },
+          { t: 'puzzle', id: 'p8' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز المستوى المتقدم.',
+        items: [
+          { t: 'quiz', id: 'q6' },
+          { t: 'quiz', id: 'q5' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
