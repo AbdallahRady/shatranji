@@ -101,7 +101,7 @@ export function startDrill(opts) {
         <div class="drill-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
         <h3>خلصت الجولة</h3>
         <div class="drill-grid">
-          <div><b>${ar(st.solved)} / ${ar(total)}</b><span>محلول</span></div>
+          <div><b>${ar(st.solved)} من ${ar(total)}</b><span>محلول</span></div>
           <div><b>${ar(acc)}٪</b><span>دقة</span></div>
           <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
           <div><b>${ar(st.bestStreak)}</b><span>أطول سلسلة</span></div>

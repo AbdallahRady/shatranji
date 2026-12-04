@@ -1220,3 +1220,22 @@ main h1:not(.tb-h1)::after,
 .rev-rows { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .2rem .8rem; margin-top: .4rem; font-size: .84rem; }
 .rev-rows div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: .15rem 0; }
 .rev-rows b { color: var(--brand); }
+
+/* ---------------- الإنجازات: أقرب إنجاز + شرايط تقدّم ---------------- */
+.ach-next {
+  display: flex; gap: .7rem; align-items: flex-start;
+  margin-top: .7rem; padding: .6rem .7rem;
+  border: 1px solid var(--line-2);
+  background: var(--card-2);
+  position: relative;
+}
+.ach-next::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--brand);
+}
+.ach-next .sh-card-ico { margin: 0; flex: 0 0 auto; }
+.ach-tile .sh-bar { height: 4px; }
+.ach-tile .sh-bar span { background: var(--brand); }
+@media (max-width: 560px) {
+  .ach-next { flex-wrap: wrap; }
+}

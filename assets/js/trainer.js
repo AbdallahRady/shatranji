@@ -101,7 +101,7 @@ export function createTrainer(host, spec) {
   function progress() {
     const total = Math.ceil(line.length / 2);
     const done = Math.floor(state.step / 2);
-    stepEl.textContent = total > 1 ? `${Math.min(done + 1, total)} / ${total}` : '';
+    stepEl.textContent = total > 1 ? `${Math.min(done + 1, total)} من ${total}` : '';
   }
 
   function onPlayerMove(move) {

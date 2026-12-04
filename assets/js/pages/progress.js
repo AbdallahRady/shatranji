@@ -7,28 +7,56 @@ import { ring } from '../ui.js';
 import { icon } from '../icons.js';
 import { allNotes } from '../notes.js';
 
+const cnt = (o) => Object.keys(o || {}).length;
+const chaptersDone = (d) => Object.values(d.books || {}).reduce((a, b) => a + cnt(b), 0);
+const booksComplete = (d) => BOOKS.filter((bk) => cnt((d.books || {})[bk.id]) >= bk.chapters.length).length;
+const gamesPlayed = (d) => (d.games || []).length;
+const gamesWon = (d) => (d.games || []).filter((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')).length;
+const roundsDone = (d) => Object.values(d.train || {}).reduce((a, t) => a + ((t.rounds && t.rounds.n) || 0), 0);
+const dailyStreak = (d) => (d.daily || {}).streak || 0;
+const notesCount = (d) => cnt(d.notes);
+
+/* كل إنجاز ليه هدف ورقم حالي — كده نقدر نقول للاعب باقي كام بالظبط */
 const ACHIEVEMENTS = [
-  { id: 'first_lesson', title: 'أول خطوة', desc: 'خلص أول درس', icon: 'sprout', check: (d) => Object.keys(d.lessons || {}).length >= 1 },
-  { id: 'five_lessons', title: 'طالب مجتهد', desc: 'خلص 5 دروس', icon: 'book', check: (d) => Object.keys(d.lessons || {}).length >= 5 },
-  { id: 'all_lessons', title: 'أساس متين', desc: 'خلص كل الدروس', icon: 'cap', check: (d) => Object.keys(d.lessons || {}).length >= LESSONS.length },
-  { id: 'first_puzzle', title: 'عين تكتيكية', desc: 'حل أول تمرين', icon: 'puzzle', check: (d) => Object.keys(d.puzzles || {}).length >= 1 },
-  { id: 'ten_puzzles', title: 'صائد المسائل', desc: 'حل 10 تمارين', icon: 'target', check: (d) => Object.keys(d.puzzles || {}).length >= 10 },
-  { id: 'first_book', title: 'قارئ', desc: 'خلص أول فصل من كتاب', icon: 'book', check: (d) => Object.values(d.books || {}).some((b) => Object.keys(b).length >= 1) },
-  { id: 'first_game', title: 'أول مباراة', desc: 'العب مباراة كاملة', icon: 'play', check: (d) => (d.games || []).length >= 1 },
-  { id: 'win_game', title: 'أول فوز', desc: 'اكسب مباراة', icon: 'trophy', check: (d) => (d.games || []).some((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')) },
-  { id: 'xp100', title: '100 نقطة', desc: 'اجمع 100 نقطة', icon: 'flame', check: (d) => (d.xp || 0) >= 100 },
-  { id: 'xp500', title: '500 نقطة', desc: 'اجمع 500 نقطة', icon: 'star', check: (d) => (d.xp || 0) >= 500 },
+  { id: 'first_lesson', title: 'أول خطوة', desc: 'خلص أول درس', icon: 'sprout', goal: 1, now: (d) => cnt(d.lessons) },
+  { id: 'five_lessons', title: 'طالب مجتهد', desc: 'خلص 5 دروس', icon: 'book', goal: 5, now: (d) => cnt(d.lessons) },
+  { id: 'all_lessons', title: 'أساس متين', desc: 'خلص كل الدروس', icon: 'cap', goal: LESSONS.length, now: (d) => cnt(d.lessons) },
+  { id: 'first_puzzle', title: 'عين تكتيكية', desc: 'حل أول تمرين', icon: 'puzzle', goal: 1, now: (d) => cnt(d.puzzles) },
+  { id: 'ten_puzzles', title: 'صائد المسائل', desc: 'حل 10 تمارين', icon: 'target', goal: 10, now: (d) => cnt(d.puzzles) },
+  { id: 'fifty_puzzles', title: 'عين الصقر', desc: 'حل 50 تمرين', icon: 'bolt', goal: 50, now: (d) => cnt(d.puzzles) },
+  { id: 'first_book', title: 'قارئ', desc: 'خلص أول فصل من كتاب', icon: 'book', goal: 1, now: chaptersDone },
+  { id: 'book_done', title: 'كتاب كامل', desc: 'خلص كتاب لآخره', icon: 'chart', goal: 1, now: booksComplete },
+  { id: 'books_three', title: 'مكتبة صغيرة', desc: 'خلص 3 كتب كاملة', icon: 'trophy', goal: 3, now: booksComplete },
+  { id: 'first_game', title: 'أول مباراة', desc: 'العب مباراة كاملة', icon: 'play', goal: 1, now: gamesPlayed },
+  { id: 'win_game', title: 'أول فوز', desc: 'اكسب مباراة', icon: 'flag', goal: 1, now: gamesWon },
+  { id: 'ten_games', title: 'لاعب منتظم', desc: 'العب 10 مباريات', icon: 'dice', goal: 10, now: gamesPlayed },
+  { id: 'five_wins', title: 'خمسة فوز', desc: 'اكسب 5 مباريات', icon: 'crown', goal: 5, now: gamesWon },
+  { id: 'drills_ten', title: 'مدمن تدريب', desc: 'خلص 10 جولات تدريب', icon: 'refresh', goal: 10, now: roundsDone },
+  { id: 'notes_five', title: 'دفتر ملاحظات', desc: 'اكتب 5 ملاحظات على دروسك', icon: 'book', goal: 5, now: notesCount },
+  { id: 'daily_three', title: 'روتين يومي', desc: 'حل تمرين النهاردة 3 أيام ورا بعض', icon: 'clock', goal: 3, now: dailyStreak },
+  { id: 'daily_week', title: 'أسبوع كامل', desc: 'حل تمرين النهاردة 7 أيام ورا بعض', icon: 'clock', goal: 7, now: dailyStreak },
+  { id: 'xp100', title: '100 نقطة', desc: 'اجمع 100 نقطة', icon: 'flame', goal: 100, now: (d) => d.xp || 0 },
+  { id: 'xp500', title: '500 نقطة', desc: 'اجمع 500 نقطة', icon: 'star', goal: 500, now: (d) => d.xp || 0 },
+  { id: 'xp1500', title: '1500 نقطة', desc: 'اجمع 1500 نقطة', icon: 'medal', goal: 1500, now: (d) => d.xp || 0 },
 ];
 
 export function render(root, ctx) {
   const data = store.all();
-  const lessonsDone = Object.keys(data.lessons || {}).length;
-  const puzzlesDone = Object.keys(data.puzzles || {}).length;
-  const booksDone = Object.values(data.books || {}).reduce((a, b) => a + Object.keys(b).length, 0);
+  const lessonsDone = cnt(data.lessons);
+  const puzzlesDone = cnt(data.puzzles);
+  const booksDone = chaptersDone(data);
   const chaptersTotal = BOOKS.reduce((a, b) => a + b.chapters.length, 0);
   const games = data.games || [];
-  const wins = games.filter((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')).length;
-  const unlocked = ACHIEVEMENTS.filter((a) => { try { return a.check(data); } catch (e) { return false; } });
+  const wins = gamesWon(data);
+
+  const rows = ACHIEVEMENTS.map((a) => {
+    let n = 0;
+    try { n = a.now(data) || 0; } catch (e) { n = 0; }
+    const done = n >= a.goal;
+    return { ...a, n: Math.min(n, a.goal), done, ratio: Math.min(1, n / a.goal) };
+  });
+  const unlocked = rows.filter((a) => a.done);
+  const next = rows.filter((a) => !a.done).sort((x, y) => y.ratio - x.ratio)[0];
 
   const notes = Object.entries(allNotes()).map(([k, text]) => {
     if (k.startsWith('lesson:')) {
@@ -49,15 +77,15 @@ export function render(root, ctx) {
     <div class="sh-grid sh-grid-4">
       <div class="sh-card" style="text-align:center">
         ${ring(Math.min(100, Math.round((lessonsDone / LESSONS.length) * 100)), 84)}
-        <div class="sh-small sh-muted">الدروس</div><b>${lessonsDone} / ${LESSONS.length}</b>
+        <div class="sh-small sh-muted">الدروس</div><b>${lessonsDone} من ${LESSONS.length}</b>
       </div>
       <div class="sh-card" style="text-align:center">
         ${ring(Math.min(100, Math.round((puzzlesDone / PUZZLES.length) * 100)), 84)}
-        <div class="sh-small sh-muted">التمارين</div><b>${puzzlesDone} / ${PUZZLES.length}</b>
+        <div class="sh-small sh-muted">التمارين</div><b>${puzzlesDone} من ${PUZZLES.length}</b>
       </div>
       <div class="sh-card" style="text-align:center">
         ${ring(Math.min(100, Math.round((booksDone / chaptersTotal) * 100)), 84)}
-        <div class="sh-small sh-muted">فصول الكتب</div><b>${booksDone} / ${chaptersTotal}</b>
+        <div class="sh-small sh-muted">فصول الكتب</div><b>${booksDone} من ${chaptersTotal}</b>
       </div>
       <div class="sh-card" style="text-align:center">
         <div class="sh-card-ico" style="margin:0 auto .4rem">${icon('medal')}</div>
@@ -67,18 +95,29 @@ export function render(root, ctx) {
 
     <div class="sh-card" style="margin-top:1rem">
       <div class="sh-between">
-        <b>الإنجازات (${unlocked.length} / ${ACHIEVEMENTS.length})</b>
+        <b>الإنجازات (${unlocked.length} من ${ACHIEVEMENTS.length})</b>
         <span class="sh-small sh-muted">${games.length} مباراة · ${wins} فوز</span>
       </div>
-      <div class="sh-grid sh-grid-4" style="margin-top:.7rem">
-        ${ACHIEVEMENTS.map((a) => {
-          const has = unlocked.includes(a);
-          return `<div style="text-align:center;opacity:${has ? 1 : 0.4}">
+      ${next ? `
+      <div class="ach-next">
+        <div class="sh-card-ico">${icon(next.icon)}</div>
+        <div style="flex:1">
+          <div class="sh-between" style="gap:.5rem">
+            <b class="sh-small">أقرب إنجاز: ${next.title}</b>
+            <span class="sh-chip">باقي ${next.goal - next.n}</span>
+          </div>
+          <div class="sh-small sh-muted">${next.desc}</div>
+          <div class="sh-bar" style="margin-top:.35rem"><span style="width:${Math.round(next.ratio * 100)}%"></span></div>
+        </div>
+      </div>` : '<p class="sh-small sh-muted" style="margin:.5rem 0 0">خلصت كل الإنجازات. عاش يا بطل.</p>'}
+      <div class="sh-grid sh-grid-4" style="margin-top:.9rem">
+        ${rows.map((a) => `<div class="ach-tile" style="text-align:center;opacity:${a.done ? 1 : 0.45}">
             <div class="sh-card-ico" style="margin:0 auto .4rem">${icon(a.icon)}</div>
             <b class="sh-small">${a.title}</b>
             <div class="sh-small sh-muted">${a.desc}</div>
-          </div>`;
-        }).join('')}
+            ${a.done ? '' : `<div class="sh-bar" style="margin-top:.35rem"><span style="width:${Math.round(a.ratio * 100)}%"></span></div>
+              <div class="sh-small sh-muted">${a.n} من ${a.goal}</div>`}
+          </div>`).join('')}
       </div>
     </div>
 
@@ -91,10 +130,10 @@ export function render(root, ctx) {
           <span class="sh-muted">${new Date(g.date).toLocaleDateString('ar-EG')}</span>
         </div>`).join('')}
       </div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">لسه مفيش مباريات. <a href="#/play">ابدأ مباراة</a>.</p>'}
+    </div>
 
     <div class="sh-card" style="margin-top:1.2rem">
       <div class="sh-between"><b>ملاحظاتي</b><span class="sh-chip">${notes.length}</span></div>
       ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
-    </div>
-  </div>`;
+    </div>`;
 }

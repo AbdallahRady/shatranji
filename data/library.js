@@ -706,5 +706,8 @@ export const BOOKS = [
 import { EXTRA_BOOKS } from '../data/library2.js';
 BOOKS.push(...EXTRA_BOOKS);
 
+import { NOTEBOOKS_3 } from '../data/library3.js';
+BOOKS.push(...NOTEBOOKS_3);
+
 
 export function bookById(id) { return BOOKS.find((b) => b.id === id) || null; }

@@ -1237,6 +1237,25 @@ main h1:not(.tb-h1)::after,
 .rev-rows div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: .15rem 0; }
 .rev-rows b { color: var(--brand); }
 
+/* ---------------- الإنجازات: أقرب إنجاز + شرايط تقدّم ---------------- */
+.ach-next {
+  display: flex; gap: .7rem; align-items: flex-start;
+  margin-top: .7rem; padding: .6rem .7rem;
+  border: 1px solid var(--line-2);
+  background: var(--card-2);
+  position: relative;
+}
+.ach-next::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--brand);
+}
+.ach-next .sh-card-ico { margin: 0; flex: 0 0 auto; }
+.ach-tile .sh-bar { height: 4px; }
+.ach-tile .sh-bar span { background: var(--brand); }
+@media (max-width: 560px) {
+  .ach-next { flex-wrap: wrap; }
+}
+
 </style>
 </head>
 <body>
@@ -1928,7 +1947,7 @@ function render(root, ctx) {
     count.textContent = 'خلصت';
     body.innerHTML = `
       <div class="sh-card qz-result">
-        <div class="qz-score">${arabicNumber(score)} / ${arabicNumber(total)}</div>
+        <div class="qz-score">${arabicNumber(score)} من ${arabicNumber(total)}</div>
         <p class="sh-muted">${score === total ? 'كامل. الأسئلة دي بقت تحت السيطرة.' : score >= total - 1 ? 'قريب جدًا. راجع السؤال اللي فات.' : 'محتاج مراجعة سريعة قبل ما تكمل.'}</p>
         ${wrong.length ? `<div class="qz-wronglist">${wrong.map((wi) => `<div class="qz-wrongrow"><b>${quiz.questions[wi].q}</b><span>${quiz.questions[wi].options[quiz.questions[wi].a]}</span></div>`).join('')}</div>` : ''}
         <div class="sh-row" style="gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
@@ -4756,7 +4775,7 @@ function createTrainer(host, spec) {
   function progress() {
     const total = Math.ceil(line.length / 2);
     const done = Math.floor(state.step / 2);
-    stepEl.textContent = total > 1 ? `${Math.min(done + 1, total)} / ${total}` : '';
+    stepEl.textContent = total > 1 ? `${Math.min(done + 1, total)} من ${total}` : '';
   }
 
   function onPlayerMove(move) {
@@ -5086,7 +5105,7 @@ function renderList(root) {
         <h1 style="margin-bottom:.2rem">الدروس التفاعلية</h1>
         <p class="sh-muted sh-small" style="margin:0">${LESSONS.length} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
       </div>
-      <div class="sh-chip brand">${doneCount} / ${LESSONS.length} مكتمل</div>
+      <div class="sh-chip brand">${doneCount} من ${LESSONS.length} مكتمل</div>
     </div>
     <div class="sh-bar" style="margin-bottom:1.2rem"><span style="width:${(doneCount / LESSONS.length) * 100}%"></span></div>
     <div class="sh-grid sh-grid-3">
@@ -5370,7 +5389,7 @@ function startDrill(opts) {
         <div class="drill-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
         <h3>خلصت الجولة</h3>
         <div class="drill-grid">
-          <div><b>${ar(st.solved)} / ${ar(total)}</b><span>محلول</span></div>
+          <div><b>${ar(st.solved)} من ${ar(total)}</b><span>محلول</span></div>
           <div><b>${ar(acc)}٪</b><span>دقة</span></div>
           <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
           <div><b>${ar(st.bestStreak)}</b><span>أطول سلسلة</span></div>
@@ -5929,6 +5948,249 @@ const EXTRA_BOOKS = [
 ];
 
 return { EXTRA_BOOKS };
+})();
+
+__m["data-library3.js"] = (function(){
+/* كتب المرحلة الثالثة: دفاتر شطرنجي.
+   كل فصل: سؤال، شرح على رسومات، تمرين على رقعة، وكويز. الوضعيات متراجعة بالمحرك. */
+
+const NOTEBOOKS_3 = [
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'endgames',
+    series: 'دفاتر شطرنجي',
+    title: 'دفتر النهايات',
+    titleEn: 'The Endgame Notebook',
+    author: 'إعداد موقع شطرنجي',
+    year: 2026,
+    coach: 'selim',
+    icon: '📕',
+    plate: 'k',
+    level: 'متوسط',
+    pages: 7,
+    about:
+      'كتاب أصلي مكتوب للموقع: تلات مهارات في النهايات بتفرق في نص مبارياتك — المربع، الملك قدام البيدق، والرخ اللي بيقص الطريق. كل فصل شرح قصير وبعده تمرين تنفّذه بإيدك على الرقعة.',
+    why: 'اللي بيضيّع كسبان في النهاية مش بيلعب غلط، هو بس مش عارف ترتيب الخطوات.',
+    chapters: [
+      {
+        id: 'eg1',
+        title: 'المربع: ملكك بيلحق البيدق؟',
+        titleEn: 'Rule of the square',
+        minutes: 7,
+        question: 'البيدق جاي عليك لوحده. إزاي تعرف في ثانية إذا كنت هتلحقه ولا لأ؟',
+        coachLine: 'قبل ما تحسب نقلة نقلة، ارسم مربع واحد. المربع بيجاوبك من نظرة.',
+        summary: 'من مربع البيدق لحد مربع الترقية، ارسم مربع. ملكك جوه المربع؟ يبقى بيلحق البيدق. بره؟ يبقى البيدق بيفوز.',
+        body: [
+          'الحساب نقلة نقلة بيضيّع وقت على الساعة، وكمان بيغلط. القاعدة دي بتديك القرار من نظرة واحدة: يا تجري على البيدق، يا تدور على شغلك التاني في الوقت اللي باقي.',
+          'خد بالك من حاجة: لو البيدق لسه في مكانه الأصلي وبيقدر يمشي خطوتين، المربع بيبدأ من المربع اللي قدامه خطوتين، مش من مكانه.',
+          'القاعدة دي بتظهر في النهايات بس، لكن اللي بيعرفها بياخد قراره أسرع من اللي بيحسب.',
+        ],
+        ideas: [
+          'المربع من مربع البيدق لحد مربع الترقية.',
+          'ملكك جوه = بيلحق. بره = البيدق بيفوز.',
+          'بيدق لسه ما اتحركش؟ خُد المربع من مربع خطوتين.',
+        ],
+        sections: [
+          {
+            h: 'ارسم المربع بنفسك',
+            p: [
+              'البيدق الأسود على b5، والترقية على b1. المربع بيبدأ من b5 ويمتد أربع أعمدة (a لحد d) وأربع صفوف (5 لحد 1).',
+              'أي ملك جوه المستطيل ده بيلحق البيدق. أي ملك بره، البيدق بيوصل.',
+            ],
+            fig: {
+              fen: '7k/8/8/1p6/8/8/8/7K b - - 0 1',
+              marks: [
+                { sq: 'a1', t: 'fill' }, { sq: 'b1', t: 'fill' }, { sq: 'c1', t: 'fill' }, { sq: 'd1', t: 'fill' },
+                { sq: 'a2', t: 'fill' }, { sq: 'b2', t: 'fill' }, { sq: 'c2', t: 'fill' }, { sq: 'd2', t: 'fill' },
+                { sq: 'a3', t: 'fill' }, { sq: 'b3', t: 'fill' }, { sq: 'c3', t: 'fill' }, { sq: 'd3', t: 'fill' },
+                { sq: 'a4', t: 'fill' }, { sq: 'b4', t: 'fill' }, { sq: 'c4', t: 'fill' }, { sq: 'd4', t: 'fill' },
+                { sq: 'a5', t: 'fill' }, { sq: 'b5', t: 'fill' }, { sq: 'c5', t: 'fill' }, { sq: 'd5', t: 'fill' },
+              ],
+              cap: 'ملك الأبيض على h1 بره المربع، فالبيدق بيفوز.',
+            },
+          },
+          {
+            h: 'الملك اللي جوه',
+            p: [
+              'حرّك ملك الأبيض لمربع d4، وده جوه المربع. دلوقتي البيدق مش بيفوز.',
+              'الملك بيقرب في نفس الوقت اللي البيدق فيه بيمشي، ويلحقه قبل الترقية. من غير حسابات: جوه يعني الحق.',
+            ],
+            fig: { fen: '7k/8/8/1p6/3K4/8/8/8 b - - 0 1', cap: 'الملك على d4 جوه المربع، فيلحق البيدق.' },
+          },
+          {
+            h: 'استخدمها في مباراتك',
+            p: [
+              'لما تلاقي بيدق حر جاي عليك، أول حاجة: ارسم المربع. لو ملكك جوه، روح على طول ومتفكرش في حاجة تانية.',
+              'لو ملكك بره، متفضلش تجري وراه. الأسرع إنك تعمل بيدق حر عندك في نفس الوقت، أو تدور على تعادل بالخنق.',
+            ],
+            fig: {
+              fen: '7k/8/8/1p6/8/4K3/8/8 w - - 0 1',
+              marks: [{ sq: 'd3', t: 'fill' }],
+              cap: 'ملكك بره المربع: خطوة واحدة على d3 تدخّله.',
+            },
+            try: {
+              fen: '7k/8/8/1p6/8/4K3/8/8 w - - 0 1',
+              prompt: 'ملكك بره المربع، بس الدور عليك. اعمل النقلة اللي تدخّله.',
+              solution: ['Kd3'],
+              hint: 'المربع هو الأعمدة a-d من الصف الأول للخامس. فين أقرب مربع ليك جواه؟',
+              success: 'Kd3. الملك دخل المربع، ومن هنا البيدق مش هيفوتك.',
+            },
+          },
+        ],
+        quiz: [
+          { q: 'المربع بيمتد من فين لفين؟', o: ['من ملك الخصم لحد البيدق', 'من مربع البيدق لحد مربع الترقية', 'من البيدق لأقرب ملك', 'حول البيدق بس'], a: 1, why: 'المربع بيبدأ من مربع البيدق وبيخلص عند مربع الترقية.' },
+          { q: 'ملكك جوه المربع والدور على الخصم. النتيجة؟', o: ['البيدق بيفوز', 'الملك بيلحق البيدق', 'تعادل بالخنق', 'البيدق بيتحول لوزير'], a: 1, why: 'الملك جوه المربع بيلحق البيدق مهما كان الدور.' },
+        ],
+        diagram: { fen: '7k/8/8/1p6/3K4/8/8/8 b - - 0 1', caption: 'الملك جوه المربع.' },
+        task: {
+          fen: '7k/8/8/1p6/8/4K3/8/8 w - - 0 1',
+          prompt: 'ادخل المربع بالملك.',
+          solution: ['Kd3'],
+          hint: 'خطوة واحدة على عمود d.',
+          success: 'الملك جوه المربع. البيدق مش هيفوتك.',
+        },
+      },
+      {
+        id: 'eg2',
+        title: 'الملك قدام البيدق',
+        titleEn: 'King in front of the pawn',
+        minutes: 8,
+        question: 'معاك ملك وبيدق ضد ملك لوحده. إزاي تمنع التعادل وتوصّل البيدق للترقية؟',
+        coachLine: 'البيدق لوحده ما بيعملش حاجة. اللي بيوصّله هو ملكك، ولازم يبقى قدامه.',
+        summary: 'القاعدة: ملكك يمشي الأول قدام البيدق، والبيدق يمشي وراه. لو البيدق سبق ملكه، البيدق بيتقفل.',
+        body: [
+          'أغلب اللي بيضيّعوا الكسب في النهاية دي بيمشوا البيدق بسرعة. البيدق مش بيحمي نفسه، فأول ما يبقى قدامه مربع مكشوف، ملك الخصم بيقف قدامه ويقفله.',
+          'الترتيب الصح: الملك ياخد مكان قدام البيدق، والبيدق يجي وراه. الملك هو اللي بيطرد ملك الخصم من الطريق.',
+          'على الساعة، فكر في الترتيب مش في السرعة. نقلة ملك صح بتوفر عليك عشر نقلات بيدق.',
+        ],
+        ideas: [
+          'الملك قدام، والبيدق وراه.',
+          'البيدق مش بيحمي نفسه.',
+          'الملك هو اللي بيوسّع الطريق.',
+        ],
+        sections: [
+          {
+            h: 'الوضع اللي بيكسب',
+            p: [
+              'ملكك على e6، بيدقك على e5، وملك الخصم على e8. الصورة واضحة: ملكك قدام البيدق وفي نفس الوقت قافل الطريق على ملك الخصم.',
+              'من هنا الكسب مضمون: الملك بيسدّ ناحية، والبيدق بيعدي، وملك الخصم مش هيلاقي مكان يقف فيه قدام البيدق.',
+            ],
+            fig: { fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1', cap: 'الملك قدام البيدق: الكسب محسوم.' },
+          },
+          {
+            h: 'الوضع اللي بيتعادل',
+            p: [
+              'خد نفس القطع، بس حرّك ملكك ورا البيدق. البيدق على e5 وملكك على e4، وملك الخصم قدامك على e8.',
+              'هنا البيدق مش بيقدر يتقدم من غير ما يتاكل، وملكك مش قادر يعديه. الوضع ده تعادل، ومعاه بتخسر نص نقطة كنت كسبانها.',
+            ],
+            fig: { fen: '4k3/8/8/4P3/4K3/8/8/8 w - - 0 1', cap: 'البيدق قدام ملكه: ملك الخصم واقف في الطريق.' },
+          },
+          {
+            h: 'الترتيب على الرقعة',
+            p: [
+              'في الوضع الكسبان، أول نقلة مش بيدق. أول نقلة ملك: الملك يبعد عن العمود شوية عشان يفتح الطريق للبيدق.',
+              'بعد كده البيدق بيمشي، وملكك بيرجع يقفل الطريق قدامه. الترتيب: ملك، بيدق، ملك.',
+            ],
+            fig: {
+              fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',
+              arrows: [['e6', 'd6']],
+              cap: 'أول نقلة ملك، مش بيدق.',
+            },
+            try: {
+              fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',
+              prompt: 'إيه أول نقلة تبدأ بيها الكسب؟',
+              solution: ['Kd6'],
+              hint: 'متفضلش تزق البيدق. حرّك الملك، وسيب البيدق في مكانه.',
+              success: 'Kd6. الملك وسّع الطريق، والبيدق هيمشي بعد كده على e6.',
+            },
+          },
+        ],
+        quiz: [
+          { q: 'الترتيب الصح في نهاية الملك والبيدق؟', o: ['البيدق يجري الأول', 'الملك قدام والبيدق وراه', 'الملك يبعد عن البيدق', 'البيدق يفضل في مكانه والملك يلف'], a: 1, why: 'الملك هو اللي بيوسّع الطريق، والبيدق بيمشي وراه.' },
+          { q: 'ليه الملك لازم يبقى قدام البيدق؟', o: ['عشان يفتح الطريق ويطرد ملك الخصم', 'عشان يهرب من الكش', 'عشان يكسب وقت', 'مش مهم، أي ترتيب بيكسب'], a: 0, why: 'الملك قدام البيدق بيقفل مربعات ملك الخصم، والبيدق بيعدي من وراه.' },
+        ],
+        diagram: { fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1', caption: 'الملك قدام البيدق.' },
+        task: {
+          fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1',
+          prompt: 'ابدأ الكسب.',
+          solution: ['Kd6'],
+          hint: 'الملك الأول، مش البيدق.',
+          success: 'صح. الملك وسّع الطريق، والبيدق هيعدي.',
+        },
+      },
+      {
+        id: 'eg3',
+        title: 'الرخ بيقص الطريق',
+        titleEn: 'The rook cuts the king off',
+        minutes: 8,
+        question: 'معاك رخ وملك ضد ملك لوحده. إزاي تعمل مات من غير كش ورا كش؟',
+        coachLine: 'الرخ مش بيقتل، الرخ بيمنع. أول ما تقص خط، الصندوق بيصغر لوحده.',
+        summary: 'خطوتين: الرخ يقص خط أفقي قدام الملك، وبعدها ملكك بيزحف لحد ما يقف قدامه، والرخ بيعمل الكش الأخير.',
+        body: [
+          'لو حركت الرخ كش ورا كش، الملك بيلف، وأنت بتضيّع وقت على الساعة. اللي بيكسب الوقت هو القص: خط واحد بس، والملك مش هيعديه.',
+          'الملك هو اللي بيشتغل في الآخر. ملكك بيقرب لحد ما يبقى على بعد مربع واحد من ملك الخصم، وساعتها الكش على الصف أو العمود بيبقى مات.',
+          'لو الملكين على نفس العمود أو نفس الصف، الكش من الناحية الغلط مش بيعمل مات، وبيبقى كش عادي. راجع المكان قبل ما تلعب الكش الأخير.',
+        ],
+        ideas: [
+          'الرخ بيقص خط كامل.',
+          'ملكك بيزحف ويقفل المربعات.',
+          'المات بيبقى على الحرف وملكك قافل مربعات الهروب.',
+        ],
+        sections: [
+          {
+            h: 'القص',
+            p: [
+              'الرخ على a4 بيقفل الصف الرابع كله. الملك الأسود على e5 ما يقدرش ينزل تحته.',
+              'من هنا اشتغل: ملكك بيقرب من فوق، والرخ بيفضل على نفس الخط. مش محتاج تحركه كل نقلة.',
+            ],
+            fig: { fen: '8/8/8/4k3/R7/8/8/7K b - - 0 1', arrows: [['a4', 'h4']], cap: 'الصف الرابع مقفول: الملك الأسود محبوس فوقه.' },
+          },
+          {
+            h: 'الملك بيقرب',
+            p: [
+              'ملكك على h1، والرخ على a4. ملكك بيروح ناحية الملك الأسود شوية شوية، والرخ بيفضل قافل الخط.',
+              'كل ما ملكك يقرب، مساحة الملك الأسود تقل. لما تبقى المساحة مربع واحد، المات بيبقى نقلة واحدة.',
+            ],
+            fig: { fen: '8/8/8/4k3/R7/8/6K1/8 w - - 0 1', cap: 'الملك بيزحف، والرخ بيفضل قافل الخط.' },
+          },
+          {
+            h: 'المات',
+            p: [
+              'في الوضع ده ملكك على e6، وملك الخصم على e8. الرخ محتاج نقلة واحدة بس على الصف الثامن.',
+              'ملكك قافل d7 و e7 و f7، والرخ بيقفل الصف كله. مفيش مربع للملك الأسود.',
+            ],
+            fig: {
+              fen: '4k3/8/4K3/8/8/8/8/7R w - - 0 1',
+              arrows: [['h1', 'h8']],
+              cap: 'الرخ بيطلع على الصف الثامن، وملكك قافل الباقي.',
+            },
+            try: {
+              fen: '4k3/8/4K3/8/8/8/8/7R w - - 0 1',
+              prompt: 'اعمل كش مات في نقلة.',
+              solution: ['Rh8#'],
+              hint: 'الصف الثامن فاضي. الرخ على h1 يطلع عليه.',
+              success: 'Rh8#. ملكك قفل d7 و e7 و f7، والرخ قفل الصف الثامن.',
+            },
+          },
+        ],
+        quiz: [
+          { q: 'أول شغل الرخ في نهاية الرخ والملك؟', o: ['كش ورا كش', 'يقص خط قدام الملك', 'ياخد أي بيدق', 'ييجي جنب الملك'], a: 1, why: 'القص بيحبس الملك في جزء من الرقعة، والكش العشوائي بيضيّع وقت.' },
+          { q: 'إمتى الكش على الصف بيبقى كش مات؟', o: ['لما الملك الخصم يبقى على الحرف وملكك قافل مربعات الهروب', 'لما الرخ يبقى قريب من الملك', 'لما الملكين على عمود واحد', 'في أي وقت'], a: 0, why: 'مات الرخ محتاج الملك على الحرف وملكك قافل مربعات الهروب.' },
+        ],
+        diagram: { fen: '4k3/8/4K3/8/8/8/8/7R w - - 0 1', caption: 'الدور للأبيض.' },
+        task: {
+          fen: '8/8/8/4k3/R7/8/8/7K w - - 0 1',
+          prompt: 'كمّل الخطة: قرّب ملكك خطوة ناحية الملك الأسود.',
+          solution: ['Kg2'],
+          hint: 'الملك على h1. خطوة واحدة على أقرب طريق.',
+          success: 'Kg2. الملك بيقرب، والرخ لسه قافل الصف الرابع.',
+        },
+      },
+    ],
+  },
+];
+
+return { NOTEBOOKS_3 };
 })();
 
 __m["data-library.js"] = (function(){
@@ -6639,6 +6901,9 @@ const BOOKS = [
 
 const { EXTRA_BOOKS } = __m["data-library2.js"];
 BOOKS.push(...EXTRA_BOOKS);
+
+const { NOTEBOOKS_3 } = __m["data-library3.js"];
+BOOKS.push(...NOTEBOOKS_3);
 
 
 function bookById(id) { return BOOKS.find((b) => b.id === id) || null; }
@@ -7987,28 +8252,56 @@ const { ring } = __m["ui.js"];
 const { icon } = __m["icons.js"];
 const { allNotes } = __m["notes.js"];
 
+const cnt = (o) => Object.keys(o || {}).length;
+const chaptersDone = (d) => Object.values(d.books || {}).reduce((a, b) => a + cnt(b), 0);
+const booksComplete = (d) => BOOKS.filter((bk) => cnt((d.books || {})[bk.id]) >= bk.chapters.length).length;
+const gamesPlayed = (d) => (d.games || []).length;
+const gamesWon = (d) => (d.games || []).filter((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')).length;
+const roundsDone = (d) => Object.values(d.train || {}).reduce((a, t) => a + ((t.rounds && t.rounds.n) || 0), 0);
+const dailyStreak = (d) => (d.daily || {}).streak || 0;
+const notesCount = (d) => cnt(d.notes);
+
+/* كل إنجاز ليه هدف ورقم حالي — كده نقدر نقول للاعب باقي كام بالظبط */
 const ACHIEVEMENTS = [
-  { id: 'first_lesson', title: 'أول خطوة', desc: 'خلص أول درس', icon: 'sprout', check: (d) => Object.keys(d.lessons || {}).length >= 1 },
-  { id: 'five_lessons', title: 'طالب مجتهد', desc: 'خلص 5 دروس', icon: 'book', check: (d) => Object.keys(d.lessons || {}).length >= 5 },
-  { id: 'all_lessons', title: 'أساس متين', desc: 'خلص كل الدروس', icon: 'cap', check: (d) => Object.keys(d.lessons || {}).length >= LESSONS.length },
-  { id: 'first_puzzle', title: 'عين تكتيكية', desc: 'حل أول تمرين', icon: 'puzzle', check: (d) => Object.keys(d.puzzles || {}).length >= 1 },
-  { id: 'ten_puzzles', title: 'صائد المسائل', desc: 'حل 10 تمارين', icon: 'target', check: (d) => Object.keys(d.puzzles || {}).length >= 10 },
-  { id: 'first_book', title: 'قارئ', desc: 'خلص أول فصل من كتاب', icon: 'book', check: (d) => Object.values(d.books || {}).some((b) => Object.keys(b).length >= 1) },
-  { id: 'first_game', title: 'أول مباراة', desc: 'العب مباراة كاملة', icon: 'play', check: (d) => (d.games || []).length >= 1 },
-  { id: 'win_game', title: 'أول فوز', desc: 'اكسب مباراة', icon: 'trophy', check: (d) => (d.games || []).some((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')) },
-  { id: 'xp100', title: '100 نقطة', desc: 'اجمع 100 نقطة', icon: 'flame', check: (d) => (d.xp || 0) >= 100 },
-  { id: 'xp500', title: '500 نقطة', desc: 'اجمع 500 نقطة', icon: 'star', check: (d) => (d.xp || 0) >= 500 },
+  { id: 'first_lesson', title: 'أول خطوة', desc: 'خلص أول درس', icon: 'sprout', goal: 1, now: (d) => cnt(d.lessons) },
+  { id: 'five_lessons', title: 'طالب مجتهد', desc: 'خلص 5 دروس', icon: 'book', goal: 5, now: (d) => cnt(d.lessons) },
+  { id: 'all_lessons', title: 'أساس متين', desc: 'خلص كل الدروس', icon: 'cap', goal: LESSONS.length, now: (d) => cnt(d.lessons) },
+  { id: 'first_puzzle', title: 'عين تكتيكية', desc: 'حل أول تمرين', icon: 'puzzle', goal: 1, now: (d) => cnt(d.puzzles) },
+  { id: 'ten_puzzles', title: 'صائد المسائل', desc: 'حل 10 تمارين', icon: 'target', goal: 10, now: (d) => cnt(d.puzzles) },
+  { id: 'fifty_puzzles', title: 'عين الصقر', desc: 'حل 50 تمرين', icon: 'bolt', goal: 50, now: (d) => cnt(d.puzzles) },
+  { id: 'first_book', title: 'قارئ', desc: 'خلص أول فصل من كتاب', icon: 'book', goal: 1, now: chaptersDone },
+  { id: 'book_done', title: 'كتاب كامل', desc: 'خلص كتاب لآخره', icon: 'chart', goal: 1, now: booksComplete },
+  { id: 'books_three', title: 'مكتبة صغيرة', desc: 'خلص 3 كتب كاملة', icon: 'trophy', goal: 3, now: booksComplete },
+  { id: 'first_game', title: 'أول مباراة', desc: 'العب مباراة كاملة', icon: 'play', goal: 1, now: gamesPlayed },
+  { id: 'win_game', title: 'أول فوز', desc: 'اكسب مباراة', icon: 'flag', goal: 1, now: gamesWon },
+  { id: 'ten_games', title: 'لاعب منتظم', desc: 'العب 10 مباريات', icon: 'dice', goal: 10, now: gamesPlayed },
+  { id: 'five_wins', title: 'خمسة فوز', desc: 'اكسب 5 مباريات', icon: 'crown', goal: 5, now: gamesWon },
+  { id: 'drills_ten', title: 'مدمن تدريب', desc: 'خلص 10 جولات تدريب', icon: 'refresh', goal: 10, now: roundsDone },
+  { id: 'notes_five', title: 'دفتر ملاحظات', desc: 'اكتب 5 ملاحظات على دروسك', icon: 'book', goal: 5, now: notesCount },
+  { id: 'daily_three', title: 'روتين يومي', desc: 'حل تمرين النهاردة 3 أيام ورا بعض', icon: 'clock', goal: 3, now: dailyStreak },
+  { id: 'daily_week', title: 'أسبوع كامل', desc: 'حل تمرين النهاردة 7 أيام ورا بعض', icon: 'clock', goal: 7, now: dailyStreak },
+  { id: 'xp100', title: '100 نقطة', desc: 'اجمع 100 نقطة', icon: 'flame', goal: 100, now: (d) => d.xp || 0 },
+  { id: 'xp500', title: '500 نقطة', desc: 'اجمع 500 نقطة', icon: 'star', goal: 500, now: (d) => d.xp || 0 },
+  { id: 'xp1500', title: '1500 نقطة', desc: 'اجمع 1500 نقطة', icon: 'medal', goal: 1500, now: (d) => d.xp || 0 },
 ];
 
 function render(root, ctx) {
   const data = store.all();
-  const lessonsDone = Object.keys(data.lessons || {}).length;
-  const puzzlesDone = Object.keys(data.puzzles || {}).length;
-  const booksDone = Object.values(data.books || {}).reduce((a, b) => a + Object.keys(b).length, 0);
+  const lessonsDone = cnt(data.lessons);
+  const puzzlesDone = cnt(data.puzzles);
+  const booksDone = chaptersDone(data);
   const chaptersTotal = BOOKS.reduce((a, b) => a + b.chapters.length, 0);
   const games = data.games || [];
-  const wins = games.filter((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')).length;
-  const unlocked = ACHIEVEMENTS.filter((a) => { try { return a.check(data); } catch (e) { return false; } });
+  const wins = gamesWon(data);
+
+  const rows = ACHIEVEMENTS.map((a) => {
+    let n = 0;
+    try { n = a.now(data) || 0; } catch (e) { n = 0; }
+    const done = n >= a.goal;
+    return { ...a, n: Math.min(n, a.goal), done, ratio: Math.min(1, n / a.goal) };
+  });
+  const unlocked = rows.filter((a) => a.done);
+  const next = rows.filter((a) => !a.done).sort((x, y) => y.ratio - x.ratio)[0];
 
   const notes = Object.entries(allNotes()).map(([k, text]) => {
     if (k.startsWith('lesson:')) {
@@ -8029,15 +8322,15 @@ function render(root, ctx) {
     <div class="sh-grid sh-grid-4">
       <div class="sh-card" style="text-align:center">
         ${ring(Math.min(100, Math.round((lessonsDone / LESSONS.length) * 100)), 84)}
-        <div class="sh-small sh-muted">الدروس</div><b>${lessonsDone} / ${LESSONS.length}</b>
+        <div class="sh-small sh-muted">الدروس</div><b>${lessonsDone} من ${LESSONS.length}</b>
       </div>
       <div class="sh-card" style="text-align:center">
         ${ring(Math.min(100, Math.round((puzzlesDone / PUZZLES.length) * 100)), 84)}
-        <div class="sh-small sh-muted">التمارين</div><b>${puzzlesDone} / ${PUZZLES.length}</b>
+        <div class="sh-small sh-muted">التمارين</div><b>${puzzlesDone} من ${PUZZLES.length}</b>
       </div>
       <div class="sh-card" style="text-align:center">
         ${ring(Math.min(100, Math.round((booksDone / chaptersTotal) * 100)), 84)}
-        <div class="sh-small sh-muted">فصول الكتب</div><b>${booksDone} / ${chaptersTotal}</b>
+        <div class="sh-small sh-muted">فصول الكتب</div><b>${booksDone} من ${chaptersTotal}</b>
       </div>
       <div class="sh-card" style="text-align:center">
         <div class="sh-card-ico" style="margin:0 auto .4rem">${icon('medal')}</div>
@@ -8047,18 +8340,29 @@ function render(root, ctx) {
 
     <div class="sh-card" style="margin-top:1rem">
       <div class="sh-between">
-        <b>الإنجازات (${unlocked.length} / ${ACHIEVEMENTS.length})</b>
+        <b>الإنجازات (${unlocked.length} من ${ACHIEVEMENTS.length})</b>
         <span class="sh-small sh-muted">${games.length} مباراة · ${wins} فوز</span>
       </div>
-      <div class="sh-grid sh-grid-4" style="margin-top:.7rem">
-        ${ACHIEVEMENTS.map((a) => {
-          const has = unlocked.includes(a);
-          return `<div style="text-align:center;opacity:${has ? 1 : 0.4}">
+      ${next ? `
+      <div class="ach-next">
+        <div class="sh-card-ico">${icon(next.icon)}</div>
+        <div style="flex:1">
+          <div class="sh-between" style="gap:.5rem">
+            <b class="sh-small">أقرب إنجاز: ${next.title}</b>
+            <span class="sh-chip">باقي ${next.goal - next.n}</span>
+          </div>
+          <div class="sh-small sh-muted">${next.desc}</div>
+          <div class="sh-bar" style="margin-top:.35rem"><span style="width:${Math.round(next.ratio * 100)}%"></span></div>
+        </div>
+      </div>` : '<p class="sh-small sh-muted" style="margin:.5rem 0 0">خلصت كل الإنجازات. عاش يا بطل.</p>'}
+      <div class="sh-grid sh-grid-4" style="margin-top:.9rem">
+        ${rows.map((a) => `<div class="ach-tile" style="text-align:center;opacity:${a.done ? 1 : 0.45}">
             <div class="sh-card-ico" style="margin:0 auto .4rem">${icon(a.icon)}</div>
             <b class="sh-small">${a.title}</b>
             <div class="sh-small sh-muted">${a.desc}</div>
-          </div>`;
-        }).join('')}
+            ${a.done ? '' : `<div class="sh-bar" style="margin-top:.35rem"><span style="width:${Math.round(a.ratio * 100)}%"></span></div>
+              <div class="sh-small sh-muted">${a.n} من ${a.goal}</div>`}
+          </div>`).join('')}
       </div>
     </div>
 
@@ -8071,12 +8375,12 @@ function render(root, ctx) {
           <span class="sh-muted">${new Date(g.date).toLocaleDateString('ar-EG')}</span>
         </div>`).join('')}
       </div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">لسه مفيش مباريات. <a href="#/play">ابدأ مباراة</a>.</p>'}
+    </div>
 
     <div class="sh-card" style="margin-top:1.2rem">
       <div class="sh-between"><b>ملاحظاتي</b><span class="sh-chip">${notes.length}</span></div>
       ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
-    </div>
-  </div>`;
+    </div>`;
 }
 
 return { render };

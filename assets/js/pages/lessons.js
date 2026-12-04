@@ -122,7 +122,7 @@ function renderList(root) {
         <h1 style="margin-bottom:.2rem">الدروس التفاعلية</h1>
         <p class="sh-muted sh-small" style="margin:0">${LESSONS.length} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
       </div>
-      <div class="sh-chip brand">${doneCount} / ${LESSONS.length} مكتمل</div>
+      <div class="sh-chip brand">${doneCount} من ${LESSONS.length} مكتمل</div>
     </div>
     <div class="sh-bar" style="margin-bottom:1.2rem"><span style="width:${(doneCount / LESSONS.length) * 100}%"></span></div>
     <div class="sh-grid sh-grid-3">

@@ -80,7 +80,7 @@ export function render(root, ctx) {
     count.textContent = 'خلصت';
     body.innerHTML = `
       <div class="sh-card qz-result">
-        <div class="qz-score">${arabicNumber(score)} / ${arabicNumber(total)}</div>
+        <div class="qz-score">${arabicNumber(score)} من ${arabicNumber(total)}</div>
         <p class="sh-muted">${score === total ? 'كامل. الأسئلة دي بقت تحت السيطرة.' : score >= total - 1 ? 'قريب جدًا. راجع السؤال اللي فات.' : 'محتاج مراجعة سريعة قبل ما تكمل.'}</p>
         ${wrong.length ? `<div class="qz-wronglist">${wrong.map((wi) => `<div class="qz-wrongrow"><b>${quiz.questions[wi].q}</b><span>${quiz.questions[wi].options[quiz.questions[wi].a]}</span></div>`).join('')}</div>` : ''}
         <div class="sh-row" style="gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
