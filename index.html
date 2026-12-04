@@ -1571,6 +1571,8 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 [data-theme="dark"] .tb-tag { background: #2f5a34; color: #eef6e6; }
 [data-theme="dark"] .sh-lesson .meta .deep-tag, [data-theme="dark"] .deep-tag { color: #a3cf78; }
 [data-theme="dark"] .tb-daily-txt small { color: #a3cf78; }
+.lib-levels .sh-chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+[data-theme="dark"] .lib-levels .sh-chip.on { color: #14210f; }
 
 </style>
 </head>
@@ -6908,7 +6910,7 @@ function plate(kind, label) {
     ${bg}
     <rect x="9" y="9" width="282" height="162" fill="none" stroke="var(--brand)" stroke-width="1"/>
     <rect x="14" y="14" width="272" height="152" fill="none" stroke="var(--brand)" stroke-width=".5" stroke-opacity=".6"/>
-    ${uri ? `<image href="${uri}" x="95" y="22" width="130" height="130" filter="url(#wn${id})" transform="translate(6 5)"/><image href="${uri}" x="95" y="22" width="130" height="130"/>` : ''}
+    ${uri ? `<image href="${uri}" x="95" y="22" width="130" height="130"/>` : ''}
     ${label ? `<text x="24" y="40" font-size="22" font-weight="900" fill="var(--brand)" font-family="Cairo,Tajawal,sans-serif">${label}</text>` : ''}
   </svg>`;
 }

@@ -1558,3 +1558,5 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 [data-theme="dark"] .tb-tag { background: #2f5a34; color: #eef6e6; }
 [data-theme="dark"] .sh-lesson .meta .deep-tag, [data-theme="dark"] .deep-tag { color: #a3cf78; }
 [data-theme="dark"] .tb-daily-txt small { color: #a3cf78; }
+.lib-levels .sh-chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+[data-theme="dark"] .lib-levels .sh-chip.on { color: #14210f; }
