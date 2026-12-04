@@ -44,6 +44,7 @@ const ACHIEVEMENTS = [
   { id: 'books_three', title: 'مكتبة صغيرة', desc: 'خلص 3 كتب كاملة', icon: 'trophy', goal: 3, now: booksComplete },
   { id: 'course_done', title: 'مسار كامل', desc: 'خلّص مسار كورس لآخره', icon: 'cap', goal: 1, now: coursesComplete },
   { id: 'units_five', title: 'خمس وحدات', desc: 'خلّص 5 وحدات كاملة', icon: 'chart', goal: 5, now: unitsComplete },
+  { id: 'books_five', title: 'خمس كتب', desc: 'خلّص 5 كتب كاملة', icon: 'medal', goal: 5, now: booksComplete },
   { id: 'first_game', title: 'أول مباراة', desc: 'العب مباراة كاملة', icon: 'play', goal: 1, now: gamesPlayed },
   { id: 'win_game', title: 'أول فوز', desc: 'اكسب مباراة', icon: 'flag', goal: 1, now: gamesWon },
   { id: 'ten_games', title: 'لاعب منتظم', desc: 'العب 10 مباريات', icon: 'dice', goal: 10, now: gamesPlayed },

@@ -187,6 +187,41 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'pawn-path',
+    title: 'البيادق بترسم الرقعة',
+    level: 'متوسط',
+    tag: 'لما تلعب وتلاقي نفسك مش عارف تلعب فين',
+    blurb: 'شكل البيادق هو اللي بيقولك خطة كل ناحية. المسار ده بيوريك تلات حالات بتقابلك في أغلب المباريات.',
+    minutes: 45,
+    units: [
+      {
+        title: 'دفتر البيادق',
+        note: 'بيدق معزول، بيادق مزدوجة، وبيدق حر.',
+        items: [
+          { t: 'book', id: 'pawns' },
+          { t: 'link', href: '#/engine', title: 'جرّب وضع بيدق على المحرك', note: 'شوف البيدق بيعمل إيه لوحده' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'تمارين بتكسب فيها بيدق أو بتوقفه.',
+        items: [
+          { t: 'puzzle', id: 'p9' },
+          { t: 'puzzle', id: 'p10' },
+          { t: 'puzzle', id: 'p7' },
+        ],
+      },
+      {
+        title: 'البنية في وسط المباراة',
+        note: 'الخطة بتبدأ من شكل البيادق.',
+        items: [
+          { t: 'lesson', id: 'opening' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
