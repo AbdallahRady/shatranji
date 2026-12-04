@@ -1,5 +1,6 @@
 /* صفحة اللعب: بورد + بوت + ساعة + قائمة نقلات + مدرب */
 import { Board } from '../board.js';
+import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 import { Chess, START_FEN, WHITE, BLACK, searchBestMove, typeOf, colorOf, sqName } from '../engine.js';
 import { icon, em } from '../icons.js';
 import { BOTS } from '../../../data/bots.js';
@@ -122,6 +123,8 @@ export function render(root, ctx) {
         <label class="sh-check"><input type="checkbox" id="sndNotify"> <span>صوت الكش والترقية والنهاية</span></label>
       </div>
 
+      ${boardSettingsHTML()}
+
       <div class="sh-coach">
         <div class="sh-avatar">${icon('crown')}</div>
         <div>
@@ -132,6 +135,7 @@ export function render(root, ctx) {
     </div>
   </div>`;
 
+  bindBoardSettings(root);
   const boardHost = root.querySelector('#boardHost');
   const movesEl = root.querySelector('#moves');
   const coachEl = root.querySelector('#coachText');

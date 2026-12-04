@@ -4,6 +4,7 @@
 import { Chess, WHITE, BLACK, QUEEN, ROOK, BISHOP, KNIGHT, colorOf, typeOf, fileOf, rankOf, sqOf } from './engine.js';
 import { pieceSVG } from './pieces.js';
 import { sounds } from './sounds.js';
+import { animScale } from './boardprefs.js';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const DRAG_PX = 3;
@@ -150,7 +151,7 @@ export class Board {
     if (this._ori !== this.orientation) { this._ori = this.orientation; this.layoutCells(); animate = false; }
     this.paintCells();
     this.paintBadges();
-    this.syncPieces(animate && this.animate);
+    this.syncPieces(animate && this.animate && animScale() > 0);
     this.renderArrows();
   }
 
@@ -256,7 +257,7 @@ export class Board {
       const code = next.get(m.to);
       const el = m.o.el;
       const dist = (() => { const a = this.displayPos(m.to), b = this.displayPos(m.from); return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); })();
-      el.style.transitionDuration = (0.1 + Math.min(dist, 7) * 0.02).toFixed(3) + 's';
+      el.style.transitionDuration = ((0.1 + Math.min(dist, 7) * 0.02) * animScale()).toFixed(3) + 's';
       el.classList.remove('drag');
       el.style.zIndex = '5';
       this.place(el, m.to);
@@ -488,7 +489,7 @@ export class Board {
     const el = d && d.el;
     if (!el || !el.isConnected) return;
     el.classList.remove('drag');
-    el.style.transitionDuration = '0.14s';
+    el.style.transitionDuration = (0.14 * animScale()).toFixed(3) + 's';
     el.style.transition = '';
     this.place(el, d.sq);
     setTimeout(() => { if (el.isConnected) el.style.zIndex = ''; }, 200);

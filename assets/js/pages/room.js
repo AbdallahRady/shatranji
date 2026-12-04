@@ -1,5 +1,6 @@
 /* غرفة لعب خاص: مباراة بين لاعبين على جهازين عن طريق لينك، من غير حساب */
 import { Board } from '../board.js';
+import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 import { Chess, sqName } from '../engine.js';
 import { Link } from '../net.js';
 import { icon } from '../icons.js';
@@ -152,6 +153,8 @@ function room(root, ctx, id) {
         <button class="sh-btn sh-btn-ghost" id="newBtn">${icon('dice')} مباراة جديدة</button>
         <button class="sh-btn sh-btn-ghost" id="resignBtn">${icon('flag')} استسلم</button>
       </div>
+      ${boardSettingsHTML()}
+
       <div class="sh-card" style="padding:.7rem">
         <b class="sh-small">ملاحظة</b>
         <p class="sh-small sh-muted" style="margin:.3rem 0 0">الغرفة بتفضل شغالة طول ما الصفحة مفتوحة. لو قفلت الصفحة النقلات بتتحفظ على جهازك وترجع لما تفتح نفس اللينك تاني.</p>
@@ -159,6 +162,7 @@ function room(root, ctx, id) {
     </div>
   </div>`;
 
+  bindBoardSettings(root);
   const boardHost = root.querySelector('#boardHost');
   const movesEl = root.querySelector('#moves');
   const turnChip = root.querySelector('#turnChip');

@@ -1574,6 +1574,13 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .lib-levels .sh-chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
 [data-theme="dark"] .lib-levels .sh-chip.on { color: #14210f; }
 
+/* إعدادات الرقعة */
+[data-coords="off"] .sq .coord { display: none; }
+.bp-card .bp-row { display: flex; flex-direction: column; gap: .3rem; margin-top: .5rem; }
+.bp-card .bp-opts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.bp-card .sh-check { margin-top: .6rem; }
+.bp-card .bp-opt.on { background: #81B64C; border-color: #81B64C; color: #1d2a1d; }
+
 </style>
 </head>
 <body>
@@ -2452,10 +2459,76 @@ function evalText(cp, forWhite = true) {
 return { setWeights, getWeights, evaluate, searchBestMove, evalText, WHITE, BLACK, EMPTY, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, START_FEN, colorOf, typeOf, sqOf, fileOf, rankOf, onBoard, sqName, nameToSq, Chess };
 })();
 
+__m["boardprefs.js"] = (function(){
+/* إعدادات الرقعة: ألوان، إحداثيات، سرعة الحركة، طقم القطع. بتتحفظ في المتصفح وبتطبّق على كل الرقع. */
+const KEY = 'shatranji.board.v1';
+const THEMES = {
+  green: { name: 'أخضر', light: null, dark: null },
+  brown: { name: 'بني', light: '#f0d9b5', dark: '#b58863' },
+  blue: { name: 'أزرق', light: '#dee3e6', dark: '#7f9bab' },
+  gray: { name: 'رمادي', light: '#e9e9e7', dark: '#8f9390' },
+};
+const SPEEDS = { fast: { name: 'سريعة', k: 0.65 }, normal: { name: 'عادية', k: 1 }, slow: { name: 'بطيئة', k: 1.7 }, off: { name: 'من غير حركة', k: 0 } };
+const SETS = { classic: 'كلاسيك', flat: 'مسطّح' };
+
+const defaults = { theme: 'green', coords: true, speed: 'normal', set: 'classic' };
+let prefs = Object.assign({}, defaults);
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ignore */ }
+
+function getPrefs() { return Object.assign({}, prefs); }
+function animScale() { return (SPEEDS[prefs.speed] || SPEEDS.normal).k; }
+function pieceSet() { return prefs.set; }
+
+function applyPrefs() {
+  const root = document.documentElement;
+  const t = THEMES[prefs.theme] || THEMES.green;
+  if (t.light) { root.style.setProperty('--sq-light', t.light); root.style.setProperty('--sq-dark', t.dark); }
+  else { root.style.removeProperty('--sq-light'); root.style.removeProperty('--sq-dark'); }
+  root.dataset.coords = prefs.coords ? 'on' : 'off';
+}
+
+function setPref(key, value) {
+  prefs[key] = value;
+  try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
+  applyPrefs();
+  window.dispatchEvent(new Event('sh:boardprefs'));
+}
+
+const optBtns = (key, map, cur) => Object.entries(map).map(([k, v]) => `<button type="button" class="sh-chip bp-opt${k === cur ? ' on' : ''}" data-bp="${key}" data-v="${k}" aria-pressed="${k === cur}">${typeof v === 'string' ? v : v.name}</button>`).join('');
+
+function boardSettingsHTML() {
+  const p = prefs;
+  return `<div class="sh-card bp-card" style="padding:.7rem">
+    <b class="sh-small">الرقعة</b>
+    <div class="bp-row"><span class="sh-small sh-muted">الألوان</span><div class="bp-opts">${optBtns('theme', THEMES, p.theme)}</div></div>
+    <div class="bp-row"><span class="sh-small sh-muted">القطع</span><div class="bp-opts">${optBtns('set', SETS, p.set)}</div></div>
+    <div class="bp-row"><span class="sh-small sh-muted">حركة القطع</span><div class="bp-opts">${optBtns('speed', SPEEDS, p.speed)}</div></div>
+    <label class="sh-check"><input type="checkbox" class="bp-coords" ${p.coords ? 'checked' : ''}> <span>إظهار الأرقام والحروف</span></label>
+  </div>`;
+}
+
+function bindBoardSettings(root) {
+  root.querySelectorAll('.bp-opt').forEach((b) => b.addEventListener('click', () => {
+    setPref(b.dataset.bp, b.dataset.v);
+    root.querySelectorAll(`.bp-opt[data-bp="${b.dataset.bp}"]`).forEach((x) => { const on = x.dataset.v === b.dataset.v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  }));
+  const c = root.querySelector('.bp-coords');
+  if (c) c.addEventListener('change', () => setPref('coords', c.checked));
+}
+
+applyPrefs();
+
+return { getPrefs, animScale, pieceSet, applyPrefs, setPref, boardSettingsHTML, bindBoardSettings, THEMES, SPEEDS, SETS };
+})();
+
 __m["pieces.js"] = (function(){
 /* قطع الشطرنج: طقم cburnett (Colin M.L. Burnett) — CC BY-SA 3.0
    المصدر: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
    مضمنة كـ data URI عشان الموقع يفضل ملف واحد. */
+
+const { pieceSet } = __m["boardprefs.js"];
+
+const FLAT_URI = {"wP": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PGNpcmNsZSBmaWxsPSIjZjdmN2YyIiBzdHJva2U9IiMyYjMyMmQiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGN4PSIyMi41IiBjeT0iMTMiIHI9IjUuMiIvPjxwYXRoIGZpbGw9IiNmN2Y3ZjIiIHN0cm9rZT0iIzJiMzIyZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTE3LjUgMjEuNWgxMGMzIDMgNSA4IDUuNSAxMy41aC0yNmMuNS01LjUwMCAyLjUwMC0xMC41MDAgNS41MDAtMTMuNTAweiIvPjxwYXRoIGZpbGw9IiNmN2Y3ZjIiIHN0cm9rZT0iIzJiMzIyZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg==", "wR": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTEgOWg0djNoNFY5aDd2M2g0VjloNHY4bC0zLjUwMCAzdjEyaC0xNlYyMEwxMSAxN3oiLz48cGF0aCBkPSJNMTMgMTdoMTkiIHN0cm9rZT0iIzJiMzIyZCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBmaWxsPSIjZjdmN2YyIiBzdHJva2U9IiMyYjMyMmQiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik0xMCAzOWgyNXYtNEgxMHoiLz48L3N2Zz4=", "wB": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjIuNSA2YzQgMyA4IDggOCAxMyAwIDQtMyA2LTQuNTAwIDcuNTAwdjVoLTd2LTVDMTcgMjUgMTQuNTAwIDIzIDE0LjUwMCAxOWMwLTUgNC0xMCA4LTEzeiIvPjxwYXRoIGQ9Ik0yMi41MDAgMTJ2N00xOSAxNS41MDBoNyIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGZpbGw9IiNmN2Y3ZjIiIHN0cm9rZT0iIzJiMzIyZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg==", "wN": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTMgMzVjMC05IDQtMTIgNi0xNi0yLjUwMCAwLTUgMS41MDAtNyAzLjUwMGwtLjUtNEMxNCAxNCAxOCA5IDI0IDhjOCAxIDEyIDcgMTIgMTZ2MTF6Ii8+PGNpcmNsZSBjeD0iMjMuNTAwIiBjeT0iMTUuNTAwIiByPSIxLjQwMCIgZmlsbD0iIzJiMzIyZCIvPjxwYXRoIGZpbGw9IiNmN2Y3ZjIiIHN0cm9rZT0iIzJiMzIyZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg==", "wQ": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNOSAxNGw1LjUwMCAxNC41MDBMMTggMTJsNC41MDAgMTYgNC41MDAtMTYgMy41MDAgMTYuNTAwTDM2IDE0bC0yLjUwMCAyMWgtMjJ6Ii8+PGNpcmNsZSBmaWxsPSIjZjdmN2YyIiBzdHJva2U9IiMyYjMyMmQiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGN4PSI5IiBjeT0iMTIiIHI9IjIuMjAwIi8+PGNpcmNsZSBmaWxsPSIjZjdmN2YyIiBzdHJva2U9IiMyYjMyMmQiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGN4PSIxOCIgY3k9IjkuNTAwIiByPSIyLjIwMCIvPjxjaXJjbGUgZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBjeD0iMjciIGN5PSI5LjUwMCIgcj0iMi4yMDAiLz48Y2lyY2xlIGZpbGw9IiNmN2Y3ZjIiIHN0cm9rZT0iIzJiMzIyZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgY3g9IjM2IiBjeT0iMTIiIHI9IjIuMjAwIi8+PHBhdGggZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTAgMzloMjV2LTRIMTB6Ii8+PC9zdmc+", "wK": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjIuNTAwIDZ2N00xOSA5LjUwMGg3Ii8+PHBhdGggZmlsbD0iI2Y3ZjdmMiIgc3Ryb2tlPSIjMmIzMjJkIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjIuNTAwIDE3Yy00LTQtMTMtMi0xMCA3IDEuNTAwIDQgNCA2IDQgMTFoMTJjMC01IDIuNTAwLTcgNC0xMSAzLTktNi0xMS0xMC03eiIvPjxwYXRoIGZpbGw9IiNmN2Y3ZjIiIHN0cm9rZT0iIzJiMzIyZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg==", "bP": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PGNpcmNsZSBmaWxsPSIjM2E0MjNjIiBzdHJva2U9IiMxNDE3MGYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGN4PSIyMi41IiBjeT0iMTMiIHI9IjUuMiIvPjxwYXRoIGZpbGw9IiMzYTQyM2MiIHN0cm9rZT0iIzE0MTcwZiIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTE3LjUgMjEuNWgxMGMzIDMgNSA4IDUuNSAxMy41aC0yNmMuNS01LjUwMCAyLjUwMC0xMC41MDAgNS41MDAtMTMuNTAweiIvPjxwYXRoIGZpbGw9IiMzYTQyM2MiIHN0cm9rZT0iIzE0MTcwZiIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg==", "bR": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTEgOWg0djNoNFY5aDd2M2g0VjloNHY4bC0zLjUwMCAzdjEyaC0xNlYyMEwxMSAxN3oiLz48cGF0aCBkPSJNMTMgMTdoMTkiIHN0cm9rZT0iI2YxZjNlYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBmaWxsPSIjM2E0MjNjIiBzdHJva2U9IiMxNDE3MGYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik0xMCAzOWgyNXYtNEgxMHoiLz48L3N2Zz4=", "bB": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjIuNSA2YzQgMyA4IDggOCAxMyAwIDQtMyA2LTQuNTAwIDcuNTAwdjVoLTd2LTVDMTcgMjUgMTQuNTAwIDIzIDE0LjUwMCAxOWMwLTUgNC0xMCA4LTEzeiIvPjxwYXRoIGQ9Ik0yMi41MDAgMTJ2N00xOSAxNS41MDBoNyIgc3Ryb2tlPSIjZjFmM2VhIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGZpbGw9IiMzYTQyM2MiIHN0cm9rZT0iIzE0MTcwZiIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg==", "bN": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTMgMzVjMC05IDQtMTIgNi0xNi0yLjUwMCAwLTUgMS41MDAtNyAzLjUwMGwtLjUtNEMxNCAxNCAxOCA5IDI0IDhjOCAxIDEyIDcgMTIgMTZ2MTF6Ii8+PGNpcmNsZSBjeD0iMjMuNTAwIiBjeT0iMTUuNTAwIiByPSIxLjQwMCIgZmlsbD0iI2YxZjNlYSIvPjxwYXRoIGZpbGw9IiMzYTQyM2MiIHN0cm9rZT0iIzE0MTcwZiIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg==", "bQ": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNOSAxNGw1LjUwMCAxNC41MDBMMTggMTJsNC41MDAgMTYgNC41MDAtMTYgMy41MDAgMTYuNTAwTDM2IDE0bC0yLjUwMCAyMWgtMjJ6Ii8+PGNpcmNsZSBmaWxsPSIjM2E0MjNjIiBzdHJva2U9IiMxNDE3MGYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGN4PSI5IiBjeT0iMTIiIHI9IjIuMjAwIi8+PGNpcmNsZSBmaWxsPSIjM2E0MjNjIiBzdHJva2U9IiMxNDE3MGYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGN4PSIxOCIgY3k9IjkuNTAwIiByPSIyLjIwMCIvPjxjaXJjbGUgZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBjeD0iMjciIGN5PSI5LjUwMCIgcj0iMi4yMDAiLz48Y2lyY2xlIGZpbGw9IiMzYTQyM2MiIHN0cm9rZT0iIzE0MTcwZiIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgY3g9IjM2IiBjeT0iMTIiIHI9IjIuMjAwIi8+PHBhdGggZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTAgMzloMjV2LTRIMTB6Ii8+PC9zdmc+", "bK": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSI+PHBhdGggZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjIuNTAwIDZ2N00xOSA5LjUwMGg3Ii8+PHBhdGggZmlsbD0iIzNhNDIzYyIgc3Ryb2tlPSIjMTQxNzBmIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMjIuNTAwIDE3Yy00LTQtMTMtMi0xMCA3IDEuNTAwIDQgNCA2IDQgMTFoMTJjMC01IDIuNTAwLTcgNC0xMSAzLTktNi0xMS0xMC03eiIvPjxwYXRoIGZpbGw9IiMzYTQyM2MiIHN0cm9rZT0iIzE0MTcwZiIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTEwIDM5aDI1di00SDEweiIvPjwvc3ZnPg=="};
 
 const PIECE_URI = {
   wK: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgdmlld0JveD0iMCAwIDQ1IDQ1Ij48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNSI+PHBhdGggc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTIyLjUgMTEuNjNWNk0yMCA4aDUiLz48cGF0aCBmaWxsPSIjZmZmIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMHoiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiLz48L2c+PC9zdmc+',
@@ -2475,14 +2548,22 @@ const PIECE_URI = {
 const TYPE_KEY = { 1: 'p', 2: 'n', 3: 'b', 4: 'r', 5: 'q', 6: 'k' };
 
 function pieceURI(type, color) {
-  return PIECE_URI[(color === 'w' ? 'w' : 'b') + TYPE_KEY[type].toUpperCase()];
+  const k = (color === 'w' ? 'w' : 'b') + TYPE_KEY[type].toUpperCase();
+  return (pieceSet() === 'flat' ? FLAT_URI : PIECE_URI)[k];
 }
 
 function pieceSVG(type, color) {
-  return `<img class="pc pc-${color}" src="${pieceURI(type, color)}" alt="" draggable="false">`;
+  return `<img class="pc pc-${color}" data-k="${color === 'w' ? 'w' : 'b'}${TYPE_KEY[type].toUpperCase()}" src="${pieceURI(type, color)}" alt="" draggable="false">`;
 }
 
 const PIECE_GLYPH = { 1: '♟', 2: '♞', 3: '♝', 4: '♜', 5: '♛', 6: '♚' };
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('sh:boardprefs', () => {
+    const map = pieceSet() === 'flat' ? FLAT_URI : PIECE_URI;
+    document.querySelectorAll('img.pc[data-k]').forEach((im) => { im.src = map[im.dataset.k]; });
+  });
+}
 
 return { pieceURI, pieceSVG, PIECE_URI, PIECE_GLYPH };
 })();
@@ -2667,6 +2748,7 @@ __m["board.js"] = (function(){
 const { Chess, WHITE, BLACK, QUEEN, ROOK, BISHOP, KNIGHT, colorOf, typeOf, fileOf, rankOf, sqOf } = __m["engine.js"];
 const { pieceSVG } = __m["pieces.js"];
 const { sounds } = __m["sounds.js"];
+const { animScale } = __m["boardprefs.js"];
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const DRAG_PX = 3;
@@ -2813,7 +2895,7 @@ class Board {
     if (this._ori !== this.orientation) { this._ori = this.orientation; this.layoutCells(); animate = false; }
     this.paintCells();
     this.paintBadges();
-    this.syncPieces(animate && this.animate);
+    this.syncPieces(animate && this.animate && animScale() > 0);
     this.renderArrows();
   }
 
@@ -2919,7 +3001,7 @@ class Board {
       const code = next.get(m.to);
       const el = m.o.el;
       const dist = (() => { const a = this.displayPos(m.to), b = this.displayPos(m.from); return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); })();
-      el.style.transitionDuration = (0.1 + Math.min(dist, 7) * 0.02).toFixed(3) + 's';
+      el.style.transitionDuration = ((0.1 + Math.min(dist, 7) * 0.02) * animScale()).toFixed(3) + 's';
       el.classList.remove('drag');
       el.style.zIndex = '5';
       this.place(el, m.to);
@@ -3151,7 +3233,7 @@ class Board {
     const el = d && d.el;
     if (!el || !el.isConnected) return;
     el.classList.remove('drag');
-    el.style.transitionDuration = '0.14s';
+    el.style.transitionDuration = (0.14 * animScale()).toFixed(3) + 's';
     el.style.transition = '';
     this.place(el, d.sq);
     setTimeout(() => { if (el.isConnected) el.style.zIndex = ''; }, 200);
@@ -4171,6 +4253,7 @@ return { winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, lo
 __m["page-room.js"] = (function(){
 /* غرفة لعب خاص: مباراة بين لاعبين على جهازين عن طريق لينك، من غير حساب */
 const { Board } = __m["board.js"];
+const { boardSettingsHTML, bindBoardSettings } = __m["boardprefs.js"];
 const { Chess, sqName } = __m["engine.js"];
 const { Link } = __m["net.js"];
 const { icon } = __m["icons.js"];
@@ -4323,6 +4406,8 @@ function room(root, ctx, id) {
         <button class="sh-btn sh-btn-ghost" id="newBtn">${icon('dice')} مباراة جديدة</button>
         <button class="sh-btn sh-btn-ghost" id="resignBtn">${icon('flag')} استسلم</button>
       </div>
+      ${boardSettingsHTML()}
+
       <div class="sh-card" style="padding:.7rem">
         <b class="sh-small">ملاحظة</b>
         <p class="sh-small sh-muted" style="margin:.3rem 0 0">الغرفة بتفضل شغالة طول ما الصفحة مفتوحة. لو قفلت الصفحة النقلات بتتحفظ على جهازك وترجع لما تفتح نفس اللينك تاني.</p>
@@ -4330,6 +4415,7 @@ function room(root, ctx, id) {
     </div>
   </div>`;
 
+  bindBoardSettings(root);
   const boardHost = root.querySelector('#boardHost');
   const movesEl = root.querySelector('#moves');
   const turnChip = root.querySelector('#turnChip');
@@ -19280,6 +19366,7 @@ return { render };
 __m["page-play.js"] = (function(){
 /* صفحة اللعب: بورد + بوت + ساعة + قائمة نقلات + مدرب */
 const { Board } = __m["board.js"];
+const { boardSettingsHTML, bindBoardSettings } = __m["boardprefs.js"];
 const { Chess, START_FEN, WHITE, BLACK, searchBestMove, typeOf, colorOf, sqName } = __m["engine.js"];
 const { icon, em } = __m["icons.js"];
 const { BOTS } = __m["data-bots.js"];
@@ -19402,6 +19489,8 @@ function render(root, ctx) {
         <label class="sh-check"><input type="checkbox" id="sndNotify"> <span>صوت الكش والترقية والنهاية</span></label>
       </div>
 
+      ${boardSettingsHTML()}
+
       <div class="sh-coach">
         <div class="sh-avatar">${icon('crown')}</div>
         <div>
@@ -19412,6 +19501,7 @@ function render(root, ctx) {
     </div>
   </div>`;
 
+  bindBoardSettings(root);
   const boardHost = root.querySelector('#boardHost');
   const movesEl = root.querySelector('#moves');
   const coachEl = root.querySelector('#coachText');

@@ -1560,3 +1560,10 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 [data-theme="dark"] .tb-daily-txt small { color: #a3cf78; }
 .lib-levels .sh-chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
 [data-theme="dark"] .lib-levels .sh-chip.on { color: #14210f; }
+
+/* إعدادات الرقعة */
+[data-coords="off"] .sq .coord { display: none; }
+.bp-card .bp-row { display: flex; flex-direction: column; gap: .3rem; margin-top: .5rem; }
+.bp-card .bp-opts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.bp-card .sh-check { margin-top: .6rem; }
+.bp-card .bp-opt.on { background: #81B64C; border-color: #81B64C; color: #1d2a1d; }
