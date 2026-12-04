@@ -427,6 +427,39 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'rooks-path',
+    title: 'الرخين',
+    level: 'متوسط',
+    tag: 'لو رخينك قاعدين في الأركان',
+    blurb: 'الرخ أقوى قطعة بعد الوزير، وأكتر قطعة بتفضل من غير شغل. المسار ده بيفعّل رخينك: العمود المفتوح، الصف السابع، ومات السلم.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر الرخين',
+        note: 'العمود، الصف السابع، ومات السلم.',
+        items: [
+          { t: 'book', id: 'rooks' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'تمارين مات وتبادل.',
+        items: [
+          { t: 'puzzle', id: 'p6' },
+          { t: 'puzzle', id: 'p14' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز القطع الثقيلة.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q6' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
