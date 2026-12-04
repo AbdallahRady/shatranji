@@ -257,6 +257,41 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'attack-path',
+    title: 'الهجوم على الملك',
+    level: 'متوسط',
+    tag: 'لما تحس إنك بتلعب من غير خطة',
+    blurb: 'الهجوم مش عشوائية: نقطة ضعف، قطع بتتجمع عليها، وملك بيتخنق. المسار ده بيديك التلات أنماط اللي بتكسب بيها أغلب المباريات.',
+    minutes: 40,
+    units: [
+      {
+        title: 'دفتر الهجوم',
+        note: 'f7، الصف الأخير، والوزير اللي بيسدّ.',
+        items: [
+          { t: 'book', id: 'attack' },
+          { t: 'link', href: '#/openings', title: 'اختار افتتاحية بتهاجم', note: 'شوف الافتتاحيات اللي بتفتح خطوط الهجوم' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل مات',
+        note: 'أنماط المات اللي بتتكرر.',
+        items: [
+          { t: 'puzzle', id: 'p2' },
+          { t: 'puzzle', id: 'p12' },
+          { t: 'puzzle', id: 'p3' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز المات والقواعد.',
+        items: [
+          { t: 'quiz', id: 'q2' },
+          { t: 'quiz', id: 'q3' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
