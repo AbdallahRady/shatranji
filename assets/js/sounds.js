@@ -93,6 +93,7 @@ const DEFS = {
   win:     { cat: 'notify', make: () => chime([523, 659, 784, 1047], 0.5, 0.35, 0.1) },
   lose:    { cat: 'notify', make: () => chime([440, 370, 294], 0.5, 0.3, 0.13) },
   illegal: { cat: 'moves',  make: () => thock({ dur: 0.05, body: 120, noiseF: 600, noiseG: 0.3, bodyG: 0.8, decay: 70, seed: 81, gain: 0.16 }) },
+  error:   { cat: 'notify', make: () => chime([330, 262], 0.3, 0.28, 0.09) },
   success: { cat: 'notify', make: () => chime([784, 1047], 0.3, 0.3, 0.08) },
   streak:  { cat: 'notify', make: () => chime([659, 784, 988, 1319], 0.35, 0.3, 0.06) },
   finish:  { cat: 'notify', make: () => chime([523, 659, 784], 0.7, 0.3, 0.04) },
