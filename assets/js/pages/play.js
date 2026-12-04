@@ -13,6 +13,7 @@ import { coachMove, coachPosition, threatened, evalPhrase } from '../livecoach.j
 import { judgePly, evalGame, lightRows, summarizeGame, summaryHTML, CLS } from '../gamestats.js';
 import { parsePgn } from '../analysis.js';
 import { pieceName } from '../coach.js';
+import { pieceSVG } from '../pieces.js';
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -51,7 +52,9 @@ export function render(root, ctx) {
   <div class="sh-play">
     <div class="sh-play-board">
       <div class="sh-player" id="topPlayer"></div>
+      <div class="sh-cap" id="capTop"></div>
       <div id="boardHost" class="sh-board-wrap" style="margin:.6rem 0"></div>
+      <div class="sh-cap" id="capBottom"></div>
       <div class="sh-player" id="bottomPlayer"></div>
       <div class="sh-row" style="margin-top:.6rem;justify-content:center">
         <span class="sh-chip" id="turnChip">دور الأبيض</span>
@@ -109,6 +112,14 @@ export function render(root, ctx) {
         <button class="sh-btn sh-btn-ghost" id="hintBtn"><i>${icon('bulb')}</i>تلميح</button>
         <button class="sh-btn sh-btn-ghost" id="flipBtn"><i>${icon('refresh')}</i>اقلب</button>
         <button class="sh-btn sh-btn-ghost" id="resignBtn"><i>${icon('flag')}</i>استسلم</button>
+      </div>
+
+      <div class="sh-card sh-sound" id="soundCard" style="padding:.7rem">
+        <b class="sh-small">الصوت</b>
+        <label class="sh-check"><input type="checkbox" id="sndOn"> <span>الأصوات شغالة</span></label>
+        <label class="sh-small sh-vol">المستوى <input type="range" id="sndVol" min="0" max="100" step="5" aria-label="مستوى الصوت"></label>
+        <label class="sh-check"><input type="checkbox" id="sndMoves"> <span>صوت النقلات</span></label>
+        <label class="sh-check"><input type="checkbox" id="sndNotify"> <span>صوت الكش والترقية والنهاية</span></label>
       </div>
 
       <div class="sh-coach">
@@ -207,11 +218,43 @@ export function render(root, ctx) {
     turnChip.textContent = state.over ? 'انتهت المباراة' : (state.thinking ? 'البوت بيفكر' : `دور ${turn}`);
     turnChip.classList.toggle('thinking', !!state.thinking && !state.over);
     root.querySelector('#topPlayer').classList.toggle('thinking', !!state.thinking && !state.over);
+    updateCaptured();
     if (state.over) return;
-    const ev = searchBestMove(state.game, { depth: 1, timeMs: 80 });
-    const cp = Math.round(ev.score * (state.game.turn === WHITE ? 1 : -1));
-    const txt = Math.abs(cp) < 40 ? 'متوازن' : `${cp > 0 ? 'الأبيض' : 'الأسود'} +${(Math.abs(cp) / 100).toFixed(1)}`;
-    evalChip.textContent = `التقييم: ${txt}`;
+    /* التقييم السريع بعد ما أنيميشن النقلة يخلص، عشان الحركة ما تتقطعش */
+    const tok = state.evalTok = (state.evalTok || 0) + 1;
+    clearTimeout(state.evalTimer);
+    state.evalTimer = setTimeout(() => {
+      if (tok !== state.evalTok || state.over) return;
+      const ev = searchBestMove(state.game, { depth: 1, timeMs: 60 });
+      const cp = Math.round(ev.score * (state.game.turn === WHITE ? 1 : -1));
+      const txt = Math.abs(cp) < 40 ? 'متوازن' : `${cp > 0 ? 'الأبيض' : 'الأسود'} +${(Math.abs(cp) / 100).toFixed(1)}`;
+      evalChip.textContent = `التقييم: ${txt}`;
+    }, 380);
+  }
+
+  /* القطع المأخوذة والفرق في المادة */
+  function updateCaptured() {
+    const base = { 1: 8, 2: 2, 3: 2, 4: 2, 5: 1 };
+    const val = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9 };
+    const have = { w: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, b: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+    const g = state.game;
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+      const p = g.board[r * 16 + f];
+      if (p && typeOf(p) !== 6) have[colorOf(p) === WHITE ? 'w' : 'b'][typeOf(p)]++;
+    }
+    const lost = { w: [], b: [] }; const mat = { w: 0, b: 0 };
+    for (const c of ['w', 'b']) for (const t of [5, 4, 3, 2, 1]) {
+      const n = Math.max(0, base[t] - have[c][t]);
+      for (let i = 0; i < n; i++) lost[c].push(t);
+      mat[c] += have[c][t] * val[t];
+    }
+    const diff = mat.w - mat.b;
+    const html = (capturedColor, ahead) => lost[capturedColor].map((t) => pieceSVG(t, capturedColor)).join('') + (ahead > 0 ? `<span class="adv">+${ahead}</span>` : '');
+    const mine = state.playerColor, theirs = mine === 'w' ? 'b' : 'w';
+    const myAhead = mine === 'w' ? diff : -diff;
+    const bottom = root.querySelector('#capBottom'), top = root.querySelector('#capTop');
+    if (bottom) bottom.innerHTML = html(theirs, myAhead);
+    if (top) top.innerHTML = html(mine, -myAhead);
   }
 
   /* جودة النقلة: بتتحسب في الخلفية بعد ما النقلة تظهر، عشان اللعب ما يتأخرش */
@@ -440,8 +483,13 @@ export function render(root, ctx) {
     clearInterval(state.tick);
     state.tick = null;
     const playerResult = result === '1/2-1/2' ? 'draw' : ((result === '1-0' && state.playerColor === 'w') || (result === '0-1' && state.playerColor === 'b') ? 'win' : 'lose');
-    if (playerResult === 'win') sounds.win();
-    else if (playerResult === 'lose') sounds.lose();
+    /* بعد صوت الكش مات بلحظة عشان الأصوات ما تتداخلش */
+    const lateMs = reason === 'checkmate' ? 700 : 0;
+    setTimeout(() => {
+      if (playerResult === 'win') sounds.win();
+      else if (playerResult === 'lose') sounds.lose();
+      else sounds.end();
+    }, lateMs);
 
     const record = {
       date: new Date().toISOString(),
@@ -542,6 +590,7 @@ export function render(root, ctx) {
     updateClocks();
     updateStatus();
     coachEl.textContent = 'مباراة جديدة. ركّز في المركز وطوّر قطعك.';
+    sounds.start();
     startClock();
     if (state.playerColor === 'b') scheduleBot(); else prepTeacher();
   }
@@ -610,6 +659,25 @@ export function render(root, ctx) {
     endGame('resign', state.playerColor === 'w' ? '0-1' : '1-0');
   });
 
+  root.__sh = { state, updateCaptured };
+
+  /* إعدادات الصوت (بتتحفظ في المتصفح) */
+  const snd = (id) => root.querySelector(id);
+  function syncSound() {
+    const c = sounds.getSettings();
+    snd('#sndOn').checked = c.on; snd('#sndVol').value = Math.round(c.volume * 100);
+    snd('#sndMoves').checked = c.moves; snd('#sndNotify').checked = c.notify;
+    ['#sndVol', '#sndMoves', '#sndNotify'].forEach((i) => { snd(i).disabled = !c.on; });
+    window.dispatchEvent(new Event('sh:sound'));
+  }
+  snd('#sndOn').addEventListener('change', (e) => { sounds.setEnabled(e.target.checked); syncSound(); if (e.target.checked) sounds.move(); });
+  snd('#sndVol').addEventListener('input', (e) => { sounds.setVolume(e.target.value / 100); });
+  snd('#sndVol').addEventListener('change', () => sounds.move());
+  snd('#sndMoves').addEventListener('change', (e) => { sounds.setCategory('moves', e.target.checked); if (e.target.checked) sounds.move(); });
+  snd('#sndNotify').addEventListener('change', (e) => { sounds.setCategory('notify', e.target.checked); if (e.target.checked) sounds.check(); });
+  syncSound();
+  const offSound = sounds.subscribe(() => { if (root.isConnected) syncSound(); });
+
   refreshPlayers();
   updateClocks();
   updateStatus();
@@ -618,6 +686,9 @@ export function render(root, ctx) {
 
   return () => {
     clearInterval(state.tick);
+    clearTimeout(state.evalTimer);
     cancelBot();
+    offSound();
+    state.board.destroy();
   };
 }

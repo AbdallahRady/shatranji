@@ -100,8 +100,7 @@ function applyTheme() {
 }
 
 function applySound() {
-  const on = store.get('settings.sound', true);
-  sounds.setEnabled(on);
+  const on = sounds.isEnabled();
   document.getElementById('soundBtn').innerHTML = on ? icon('sound') : icon('mute');
 }
 
@@ -119,8 +118,8 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 });
 
 document.getElementById('soundBtn').addEventListener('click', () => {
-  const next = !store.get('settings.sound', true);
-  store.set('settings.sound', next);
+  const next = !sounds.isEnabled();
+  sounds.setEnabled(next);
   applySound();
   if (next) sounds.click();
 });
@@ -134,6 +133,7 @@ document.getElementById('xpBtn').addEventListener('click', () => {
 
 window.addEventListener('hashchange', route);
 window.addEventListener('sh:xp', updateXp);
+window.addEventListener('sh:sound', applySound);
 
 buildNav();
 applyTheme();

@@ -1518,3 +1518,38 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .gm-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
 :root[data-theme='dark'] .gm-win { color: #9BD06A; }
 :root[data-theme='dark'] .gm-lose { color: #FF8A80; }
+
+/* ===== رقعة اللعب: طبقة قطع ثابتة + أنميشن transform واحد ===== */
+:root { --sq-light: #eceed6; --sq-dark: #739a52; }
+[data-theme="dark"] { --sq-light: #dfe3c8; --sq-dark: #5f8444; }
+.sh-board {
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: none; border-radius: 6px;
+}
+.sh-board * { -webkit-user-drag: none; }
+.sh-pcs { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.sh-pcs .pcw {
+  position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%;
+  transition: transform 0.14s cubic-bezier(0.25, 0.8, 0.3, 1), opacity 0.14s linear;
+  will-change: transform; contain: layout style;
+}
+.sh-pcs .pcw .pc { width: 100%; height: 100%; display: block; pointer-events: none; filter: none; padding: 3%; box-sizing: border-box; }
+.sh-pcs .pcw.drag { z-index: 30; cursor: grabbing; }
+.sh-pcs .pcw.drag .pc { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.35)); }
+.sh-pcs .pcw.dying { opacity: 0; }
+.sq { cursor: pointer; }
+.sq.over::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.75); z-index: 1; pointer-events: none; }
+.sq.dest .dot { width: 30%; height: 30%; background: rgba(20, 40, 20, 0.28); border-radius: 50%; }
+.sq.cap .ring { inset: 2%; border: 5px solid rgba(20, 40, 20, 0.28); border-radius: 50%; }
+.sq.sel::after { background: rgba(255, 235, 59, 0.5); }
+.sq.last::after { background: rgba(255, 235, 59, 0.34); }
+.sq .coord { color: #5a7a40; opacity: 0.9; font-weight: 700; z-index: 1; }
+.sq.dark .coord { color: #eceed6; }
+.sq .qbadge { z-index: 6; }
+.sh-cap { display: flex; align-items: center; gap: 0; min-height: 22px; direction: ltr; padding: 0 2px; flex-wrap: wrap; }
+.sh-cap .pc { width: 20px; height: 20px; margin-inline-end: -8px; }
+.sh-cap .adv { margin-inline-start: 14px; font-size: .78rem; font-weight: 600; color: var(--muted, #6b7568); }
+.sh-sound { display: flex; flex-direction: column; gap: .45rem; }
+.sh-vol { display: flex; align-items: center; gap: .6rem; }
+.sh-vol input[type=range] { flex: 1; accent-color: var(--brand); }

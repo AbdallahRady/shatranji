@@ -1,9 +1,12 @@
-/* رقعة تفاعلية: سحب وإفلات، ضغط للتحريك، تمييز الحركات، ترقية، أصوات */
-import { Chess, WHITE, BLACK, KING, QUEEN, ROOK, BISHOP, KNIGHT, colorOf, typeOf, fileOf, rankOf, sqOf, sqName } from './engine.js';
+/* رقعة تفاعلية: ضغط للتحريك + سحب وإفلات، تمييز الحركات، ترقية، أنميشن موحد، أصوات.
+   الرقعة = طبقة مربعات (ألوان وتمييز) + طبقة قطع ثابتة العناصر بتتحرك بـ transform.
+   القواعد في engine.js، والأصوات في sounds.js. */
+import { Chess, WHITE, BLACK, QUEEN, ROOK, BISHOP, KNIGHT, colorOf, typeOf, fileOf, rankOf, sqOf } from './engine.js';
 import { pieceSVG } from './pieces.js';
 import { sounds } from './sounds.js';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+const DRAG_PX = 3;
 
 export class Board {
   constructor(root, opts = {}) {
@@ -24,27 +27,59 @@ export class Board {
     this.badges = {};
     this.drag = null;
     this.soundOn = true;
+    this.animate = opts.animate !== false;
+    this.pieces = new Map();   // مربع المحرك -> { el, code }
+    this.dying = new Set();
+    this._hint = null;
+    this._modal = null;
     this.build();
     this.render();
   }
+
+  /* ---------- البناء ---------- */
 
   build() {
     this.root.classList.add('sh-board');
     this.root.innerHTML = '';
     this.cells = [];
+    this.cellBySq = new Map();
     for (let i = 0; i < 64; i++) {
       const cell = document.createElement('div');
       cell.className = 'sq';
-      cell.innerHTML = '<span class="dot"></span><span class="ring"></span><span class="lbl"></span>';
       this.root.appendChild(cell);
       this.cells.push(cell);
     }
+    this._ori = this.orientation;
+    this.layoutCells();
+    const layer = document.createElement('div');
+    layer.className = 'sh-pcs';
+    this.root.appendChild(layer);
+    this.pieceLayer = layer;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sh-arrows');
     svg.setAttribute('preserveAspectRatio', 'none');
     this.root.appendChild(svg);
     this.arrowLayer = svg;
     this.bindEvents();
+  }
+
+  /* بيحط رقم المربع والإحداثيات على كل خلية حسب اتجاه الرقعة (بيتنده عند البناء والقلب بس) */
+  layoutCells() {
+    this.cellBySq.clear();
+    for (let i = 0; i < 64; i++) {
+      const cell = this.cells[i];
+      const sq = this.squareAt(i);
+      const f = fileOf(sq), r = rankOf(sq);
+      cell.dataset.sq = String(sq);
+      this.cellBySq.set(sq, cell);
+      const bottomRow = this.orientation === 'w' ? r === 0 : r === 7;
+      const leftCol = this.orientation === 'w' ? f === 0 : f === 7;
+      let html = '<span class="dot"></span><span class="ring"></span>';
+      if (this.showCoords && bottomRow) html += `<span class="coord coord-b">${FILES[f]}</span>`;
+      if (this.showCoords && leftCol) html += `<span class="coord coord-l">${r + 1}</span>`;
+      cell.innerHTML = html;
+      cell._badge = null;
+    }
   }
 
   squareAt(displayIndex) {
@@ -54,100 +89,217 @@ export class Board {
     return sqOf(7 - col, row);
   }
 
-  cellFor(sq) {
-    for (let i = 0; i < 64; i++) if (this.squareAt(i) === sq) return this.cells[i];
-    return null;
+  cellFor(sq) { return this.cellBySq.get(sq) || null; }
+
+  /* موضع المربع على الشاشة: عمود وصف من 0 لـ7 */
+  displayPos(sq) {
+    const f = fileOf(sq), r = rankOf(sq);
+    return this.orientation === 'w' ? { x: f, y: 7 - r } : { x: 7 - f, y: r };
   }
+
+  /* ---------- الحالة العامة ---------- */
 
   setPosition(fen) {
     this.game.load(fen);
-    this.selected = null;
-    this.moves = [];
-    this.lastMove = null;
-    this.hintMove = null;
-    this.markSq = null;
-    this.badges = {};
-    this.render();
+    this.resetView();
+    this.render(false);
   }
 
   setGame(game) {
     this.game = game;
+    this.resetView(true);
+    this.render(false);
+  }
+
+  resetView(keepLast) {
+    this.cancelDrag();
     this.selected = null;
     this.moves = [];
     this.markSq = null;
     this.badges = {};
-    this.render();
+    this._hint = null;
+    if (!keepLast) { this.lastMove = null; this.hintMove = null; }
+    this.clearBadgeEls();
   }
 
-  setInteractive(v) { this.interactive = v; }
+  setInteractive(v) { this.interactive = v; if (!v) this.cancelDrag(); }
 
-  /* تمييز مربع واحد (تلميح القطعة) */
-  setMark(sq) { this.markSq = sq; this.render(); }
+  setMark(sq) { this.markSq = sq; this.paintCells(); }
 
-  /* شارة جودة نقلة على مربع الوصول */
   setBadge(sq, badge) {
     if (badge) this.badges[sq] = badge; else delete this.badges[sq];
-    this.render();
+    this.paintBadges();
   }
 
-  clearBadges() { this.badges = {}; this.render(); }
+  clearBadges() { this.badges = {}; this.paintBadges(); }
 
   flip() {
+    this.cancelDrag();
     this.orientation = this.orientation === 'w' ? 'b' : 'w';
-    this.render();
+    this._ori = this.orientation;
+    this.layoutCells();
+    this.paintCells();
+    this.paintBadges();
+    this.syncPieces(false);
+    this.renderArrows();
   }
 
-  render() {
+  /* ---------- الرسم ---------- */
+
+  render(animate = true) {
+    if (this._ori !== this.orientation) { this._ori = this.orientation; this.layoutCells(); animate = false; }
+    this.paintCells();
+    this.paintBadges();
+    this.syncPieces(animate && this.animate);
+    this.renderArrows();
+  }
+
+  /* تمييز المربعات: بس className، من غير إعادة بناء */
+  paintCells() {
     const g = this.game;
     const checkSq = g.inCheck() ? g.kingSquare(g.turn) : -1;
-    const selectedMoves = this.selected !== null ? this.moves : [];
-
+    const sel = this.selected !== null ? this.moves : [];
+    const lm = this.lastMove, hm = this.hintMove;
     for (let i = 0; i < 64; i++) {
       const cell = this.cells[i];
-      const sq = this.squareAt(i);
-      const f = fileOf(sq), r = rankOf(sq);
-      const light = (f + r) % 2 === 1;
-      cell.className = 'sq ' + (light ? 'light' : 'dark');
-      cell.dataset.sq = String(sq);
-      const piece = g.board[sq];
-
-      let html = '<span class="dot"></span><span class="ring"></span>';
-      if (piece) {
-        html += pieceSVG(typeOf(piece), colorOf(piece) === WHITE ? 'w' : 'b');
+      const sq = Number(cell.dataset.sq);
+      const light = (fileOf(sq) + rankOf(sq)) % 2 === 1;
+      let cls = 'sq ' + (light ? 'light' : 'dark');
+      if (this.markSq === sq) cls += ' marksq';
+      if (lm && (sq === lm.from || sq === lm.to)) cls += ' last';
+      if (hm && (sq === hm.from || sq === hm.to)) cls += ' hint';
+      if (this.selected === sq) cls += ' sel';
+      if (sq === checkSq) cls += ' check';
+      for (let k = 0; k < sel.length; k++) {
+        if (sel[k].to === sq) { cls += sel[k].captured || sel[k].flag === 'ep' ? ' cap' : ' dest'; break; }
       }
-      // تسميات الإحداثيات
-      const bottomRow = this.orientation === 'w' ? r === 0 : r === 7;
-      const leftCol = this.orientation === 'w' ? f === 0 : f === 7;
-      if (this.showCoords && bottomRow) html += `<span class="coord coord-b">${FILES[f]}</span>`;
-      if (this.showCoords && leftCol) html += `<span class="coord coord-l">${r + 1}</span>`;
-      cell.innerHTML = html;
-
-      if (this.badges && this.badges[sq]) {
-        const b = this.badges[sq];
-        html += `<span class="qbadge ${b.cls}" aria-label="${b.label}">${b.short}</span>`;
-        cell.innerHTML = html;
-      }
-      if (this.markSq === sq) cell.classList.add('marksq');
-      if (this.lastMove && (sq === this.lastMove.from || sq === this.lastMove.to)) cell.classList.add('last');
-      if (this.hintMove && (sq === this.hintMove.from || sq === this.hintMove.to)) cell.classList.add('hint');
-      if (this.selected === sq) cell.classList.add('sel');
-      if (sq === checkSq) cell.classList.add('check');
-
-      const target = selectedMoves.find((m) => m.to === sq);
-      if (target) cell.classList.add(target.captured || target.flag === 'ep' ? 'cap' : 'dest');
+      if (cell.className !== cls) cell.className = cls;
     }
-    this.renderArrows();
   }
 
-  /* أسهم فوق الرقعة: [{ from, to, color }] بمربعات المحرك */
-  setArrows(list) {
-    this.arrows = (list || []).filter((a) => a && a.from != null && a.to != null);
-    this.renderArrows();
+  clearBadgeEls() {
+    this.cells.forEach((c) => { if (c._badge) { c._badge.remove(); c._badge = null; } });
   }
 
-  clearArrows() {
-    this.arrows = [];
-    this.renderArrows();
+  paintBadges() {
+    this.clearBadgeEls();
+    for (const key of Object.keys(this.badges || {})) {
+      const cell = this.cellFor(Number(key));
+      const b = this.badges[key];
+      if (!cell) continue;
+      const s = document.createElement('span');
+      s.className = 'qbadge ' + b.cls;
+      s.setAttribute('aria-label', b.label);
+      s.textContent = b.short;
+      cell.appendChild(s);
+      cell._badge = s;
+    }
+  }
+
+  /* نظام الأنميشن الواحد: كل قطعة ليها عنصر ثابت، وأي تغيير بيتحوّل لحركة transform */
+  syncPieces(animate) {
+    const g = this.game;
+    const next = new Map();
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+      const sq = sqOf(f, r);
+      const p = g.board[sq];
+      if (p) next.set(sq, (colorOf(p) === WHITE ? 'w' : 'b') + typeOf(p));
+    }
+    const old = this.pieces;
+    const keep = new Map();
+    const newOnly = [];
+    const oldOnly = new Map();
+    next.forEach((code, sq) => {
+      const o = old.get(sq);
+      if (o && o.code === code) keep.set(sq, o); else newOnly.push(sq);
+    });
+    old.forEach((o, sq) => { if (!keep.has(sq)) oldOnly.set(sq, o); });
+
+    const hint = this._hint;
+    this._hint = null;
+    const canMove = animate && newOnly.length <= 4;
+    const result = new Map(keep);
+    const used = new Set();
+    const moved = [];
+
+    const take = (toSq, fromSq) => {
+      const o = oldOnly.get(fromSq);
+      if (!o || used.has(fromSq)) return false;
+      used.add(fromSq);
+      moved.push({ to: toSq, from: fromSq, o });
+      return true;
+    };
+
+    const rest = [];
+    for (const sq of newOnly) {
+      const code = next.get(sq);
+      if (!canMove) { rest.push(sq); continue; }
+      // ترقية: البيدق بيتحرك للمربع الجديد وبعدين بيتبدل شكله
+      if (hint && hint.promo && hint.to === sq && oldOnly.has(hint.from) && oldOnly.get(hint.from).code[1] === '1') { take(sq, hint.from); continue; }
+      let best = -1, bd = 99;
+      oldOnly.forEach((o, osq) => {
+        if (used.has(osq) || o.code !== code) return;
+        const a = this.displayPos(sq), b = this.displayPos(osq);
+        const d = (hint && hint.from === osq && hint.to === sq) ? -1 : Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+        if (d < bd) { bd = d; best = osq; }
+      });
+      if (best >= 0) take(sq, best); else rest.push(sq);
+    }
+
+    // مربعات مأخوذة: القطع اللي اتاخدت بتخفت بسرعة
+    oldOnly.forEach((o, osq) => {
+      if (used.has(osq)) return;
+      this.kill(o.el, animate);
+    });
+
+    for (const m of moved) {
+      const code = next.get(m.to);
+      const el = m.o.el;
+      const dist = (() => { const a = this.displayPos(m.to), b = this.displayPos(m.from); return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); })();
+      el.style.transitionDuration = (0.1 + Math.min(dist, 7) * 0.02).toFixed(3) + 's';
+      el.classList.remove('drag');
+      el.style.zIndex = '5';
+      this.place(el, m.to);
+      result.set(m.to, { el, code });
+      if (code !== m.o.code) {
+        // ترقية: نبدل الصورة لما توصل
+        setTimeout(() => { if (el.isConnected) el.firstChild.outerHTML = pieceSVG(Number(code[1]), code[0]); }, 140);
+      }
+      setTimeout(() => { if (el.isConnected) el.style.zIndex = ''; }, 260);
+    }
+    for (const sq of rest) {
+      const code = next.get(sq);
+      const el = this.makePiece(code);
+      this.place(el, sq, true);
+      this.pieceLayer.appendChild(el);
+      result.set(sq, { el, code });
+    }
+    // القطع اللي فضلت في مكانها بس اتقلبت الرقعة
+    keep.forEach((o, sq) => this.place(o.el, sq, !animate));
+    this.pieces = result;
+  }
+
+  makePiece(code) {
+    const el = document.createElement('div');
+    el.className = 'pcw';
+    el.innerHTML = pieceSVG(Number(code[1]), code[0]);
+    return el;
+  }
+
+  /* بيحط عنصر القطعة على مربع بالنسب المئوية، فمفيش حاجة بتتكسر مع تغيير المقاس */
+  place(el, sq, instant) {
+    const p = this.displayPos(sq);
+    if (instant) { el.style.transition = 'none'; }
+    el.style.transform = `translate(${p.x * 100}%, ${p.y * 100}%)`;
+    if (instant) { void el.offsetWidth; el.style.transition = ''; }
+  }
+
+  kill(el, animate) {
+    if (!animate) { el.remove(); return; }
+    this.dying.add(el);
+    el.style.zIndex = '1';
+    el.classList.add('dying');
+    setTimeout(() => { el.remove(); this.dying.delete(el); }, 150);
   }
 
   renderArrows() {
@@ -199,123 +351,157 @@ export class Board {
 
   bindEvents() {
     const root = this.root;
-    root.addEventListener('pointerdown', (e) => this.onDown(e));
-    root.addEventListener('pointermove', (e) => this.onMovePtr(e));
-    root.addEventListener('pointerup', (e) => this.onUp(e));
-    root.addEventListener('pointercancel', () => this.cancelDrag());
-    root.addEventListener('contextmenu', (e) => e.preventDefault());
+    this._h = {
+      down: (e) => this.onDown(e),
+      move: (e) => this.onMovePtr(e),
+      up: (e) => this.onUp(e),
+      cancel: (e) => this.onCancel(e),
+      ctx: (e) => e.preventDefault(),
+      blur: () => this.cancelDrag(true),
+      sel: (e) => { if (this.drag) e.preventDefault(); },
+    };
+    root.addEventListener('pointerdown', this._h.down);
+    root.addEventListener('pointermove', this._h.move);
+    root.addEventListener('pointerup', this._h.up);
+    root.addEventListener('pointercancel', this._h.cancel);
+    root.addEventListener('contextmenu', this._h.ctx);
+    root.addEventListener('selectstart', this._h.sel);
+    root.addEventListener('dragstart', this._h.ctx);
+    window.addEventListener('blur', this._h.blur);
   }
 
   canPlay() {
-    if (!this.interactive) return false;
+    if (!this.interactive || this._modal) return false;
     if (this.playerColor === 'both') return true;
     return this.game.turn === (this.playerColor === 'w' ? WHITE : BLACK);
   }
 
-  sqFromEvent(e) {
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const cell = el && el.closest ? el.closest('.sq') : null;
-    if (!cell || !this.root.contains(cell)) return null;
-    return Number(cell.dataset.sq);
+  /* المربع تحت المؤشر بالحساب من حدود الرقعة (من غير elementFromPoint) */
+  sqFromPoint(x, y, rect) {
+    const r = rect || this.root.getBoundingClientRect();
+    const cx = Math.floor(((x - r.left) / r.width) * 8);
+    const cy = Math.floor(((y - r.top) / r.height) * 8);
+    if (cx < 0 || cx > 7 || cy < 0 || cy > 7) return null;
+    return this.squareAt(cy * 8 + cx);
   }
 
   onDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (this.drag) return;
     if (!this.canPlay()) return;
-    const sq = this.sqFromEvent(e);
+    const rect = this.root.getBoundingClientRect();
+    const sq = this.sqFromPoint(e.clientX, e.clientY, rect);
     if (sq === null) return;
-    const piece = this.game.board[sq];
     const g = this.game;
+    const piece = g.board[sq];
+    e.preventDefault();
 
-    // إتمام حركة بعد اختيار
+    // إتمام حركة بالضغط بعد اختيار قطعة
     if (this.selected !== null) {
       const target = this.moves.filter((m) => m.to === sq);
-      if (target.length) {
-        e.preventDefault();
-        this.tryPlay(target);
-        return;
-      }
+      if (target.length) { this.tryPlay(target); return; }
     }
 
     if (piece && colorOf(piece) === g.turn) {
-      e.preventDefault();
-      this.selected = sq;
-      this.moves = g.legalMoves().filter((m) => m.from === sq);
-      this.render();
-      this.startDrag(e, sq);
+      const wasSel = this.selected === sq;
+      if (!wasSel) {
+        this.selected = sq;
+        this.moves = g.legalMoves().filter((m) => m.from === sq);
+        this.paintCells();
+      }
+      const o = this.pieces.get(sq);
+      this.drag = { sq, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, wasSel, rect, el: o ? o.el : null, raf: 0, over: null, touch: e.pointerType !== 'mouse' };
+      try { this.root.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       return;
     }
     this.clearSelection();
   }
 
-  startDrag(e, sq) {
-    const cell = this.cellFor(sq);
-    if (!cell) return;
-    const rect = cell.getBoundingClientRect();
-    this.drag = { sq, startX: e.clientX, startY: e.clientY, moved: false, rect };
-    this.root.setPointerCapture?.(e.pointerId);
+  onMovePtr(e) {
+    const d = this.drag;
+    if (!d || e.pointerId !== d.id) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.moved) {
+      if (Math.hypot(d.x - d.x0, d.y - d.y0) < DRAG_PX * (d.touch ? 2 : 1)) return;
+      d.moved = true;
+      if (d.el) { d.el.classList.add('drag'); d.el.style.transition = 'none'; d.el.style.zIndex = '30'; }
+    }
+    if (!d.raf) d.raf = requestAnimationFrame(() => this.dragFrame());
   }
 
-  onMovePtr(e) {
-    if (!this.drag) return;
-    const dx = e.clientX - this.drag.startX;
-    const dy = e.clientY - this.drag.startY;
-    if (!this.drag.moved && Math.hypot(dx, dy) < 5) return;
-    if (!this.drag.moved) {
-      this.drag.moved = true;
-      const cell = this.cellFor(this.drag.sq);
-      const pieceEl = cell.querySelector('.pc');
-      if (pieceEl) {
-        const ghost = pieceEl.cloneNode(true);
-        ghost.classList.add('ghost');
-        const r = this.drag.rect;
-        ghost.style.width = r.width + 'px';
-        ghost.style.height = r.height + 'px';
-        document.body.appendChild(ghost);
-        this.drag.ghost = ghost;
-        this.drag.offsetX = r.width / 2;
-        this.drag.offsetY = r.height / 2;
-        pieceEl.style.opacity = '0.25';
-      }
-    }
-    if (this.drag.ghost) {
-      this.drag.ghost.style.left = e.clientX - this.drag.offsetX + 'px';
-      this.drag.ghost.style.top = e.clientY - this.drag.offsetY + 'px';
+  dragFrame() {
+    const d = this.drag;
+    if (!d) return;
+    d.raf = 0;
+    const r = d.rect;
+    const s = r.width / 8;
+    const cx = Math.max(-0.3, Math.min(7.3, (d.x - r.left) / s - 0.5));
+    const cy = Math.max(-0.3, Math.min(7.3, (d.y - r.top) / s - 0.5));
+    if (d.el) d.el.style.transform = `translate(${cx * 100}%, ${cy * 100}%) scale(1.08)`;
+    const sq = this.sqFromPoint(d.x, d.y, r);
+    const ok = sq !== null && this.moves.some((m) => m.to === sq) ? this.cellFor(sq) : null;
+    if (ok !== d.over) {
+      if (d.over) d.over.classList.remove('over');
+      if (ok) ok.classList.add('over');
+      d.over = ok;
     }
   }
 
   onUp(e) {
-    if (!this.drag) return;
-    const wasDrag = this.drag.moved;
-    const from = this.drag.sq;
-    this.cancelDrag();
-    if (!wasDrag) return;
-    const sq = this.sqFromEvent(e);
-    if (sq === null || sq === from) {
-      this.clearSelection();
+    const d = this.drag;
+    if (!d || e.pointerId !== d.id) return;
+    try { this.root.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (d.over) d.over.classList.remove('over');
+    this.drag = null;
+    const from = d.sq;
+    if (!d.moved) {
+      if (d.wasSel) this.clearSelection();   // ضغطة تانية على نفس القطعة = إلغاء الاختيار
       return;
     }
-    const target = this.moves.filter((m) => m.to === sq);
-    if (target.length) this.tryPlay(target);
-    else {
-      this.clearSelection();
-      sounds.error();
+    const sq = this.sqFromPoint(e.clientX, e.clientY, d.rect);
+    const target = sq === null ? [] : this.moves.filter((m) => m.to === sq);
+    if (target.length && this.canPlayNow()) {
+      if (d.el) { d.el.classList.remove('drag'); d.el.style.transition = ''; }
+      this.tryPlay(target);
+      return;
     }
+    this.snapBack(d);
+    if (sq !== null && sq !== from) { this.clearSelection(); this.onIllegal(from, sq); }
+  }
+
+  canPlayNow() { return this.interactive && !this._modal; }
+
+  /* القطعة بترجع لمكانها بحركة ناعمة */
+  snapBack(d) {
+    const el = d && d.el;
+    if (!el || !el.isConnected) return;
+    el.classList.remove('drag');
+    el.style.transitionDuration = '0.14s';
+    el.style.transition = '';
+    this.place(el, d.sq);
+    setTimeout(() => { if (el.isConnected) el.style.zIndex = ''; }, 200);
+  }
+
+  onCancel(e) {
+    const d = this.drag;
+    if (!d || (e && e.pointerId !== d.id)) return;
+    this.cancelDrag();
   }
 
   cancelDrag() {
-    if (this.drag) {
-      if (this.drag.ghost) this.drag.ghost.remove();
-      const cell = this.cellFor(this.drag.sq);
-      const pieceEl = cell && cell.querySelector('.pc');
-      if (pieceEl) pieceEl.style.opacity = '';
-    }
+    const d = this.drag;
+    if (!d) return;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (d.over) d.over.classList.remove('over');
     this.drag = null;
+    if (d.moved) this.snapBack(d);
   }
 
   clearSelection() {
     this.selected = null;
     this.moves = [];
-    this.render();
+    this.paintCells();
   }
 
   tryPlay(candidates) {
@@ -329,7 +515,7 @@ export class Board {
   play(move) {
     /* حارس اختياري: بيسمح للمدرب يراجع نقلة اللاعب قبل ما تتنفذ */
     if (this.guard && !move._ok && this.playerColor !== 'both' && colorOf(move.piece) === (this.playerColor === 'w' ? WHITE : BLACK)) {
-      this.selected = null; this.moves = []; this.render();
+      this.selected = null; this.moves = []; this.paintCells();
       this.guard(move, (go) => { if (go) { move._ok = true; this.play(move); } });
       return;
     }
@@ -341,40 +527,50 @@ export class Board {
     this.selected = null;
     this.moves = [];
     this.hintMove = null;
-    this.render();
-
-    if (this.soundOn) {
-      const st = g.status();
-      if (st.over && st.reason === 'checkmate') sounds.mate();
-      else if (g.inCheck()) sounds.check();
-      else if (move.promo) sounds.promote();
-      else if (move.flag === 'castleK' || move.flag === 'castleQ') sounds.castle();
-      else if (wasCapture) sounds.capture();
-      else sounds.move();
-    }
+    this._hint = move;
+    this.render(true);
+    if (this.soundOn) this.soundFor(move, wasCapture);
     this.onMove(move, g);
   }
 
+  soundFor(move, wasCapture) {
+    const g = this.game;
+    const st = g.status();
+    if (st.over && st.reason === 'checkmate') sounds.mate();
+    else if (st.over) { sounds.move(); }
+    else if (g.inCheck()) sounds.check();
+    else if (move.promo) sounds.promote();
+    else if (move.flag === 'castleK' || move.flag === 'castleQ') sounds.castle();
+    else if (wasCapture || move.flag === 'ep') sounds.capture();
+    else sounds.move();
+  }
+
+  /* الترقية: الحركة بتتوقف لحد ما اللاعب يختار. مفيش اختيار تلقائي للوزير */
   askPromotion(candidates) {
     const color = colorOf(candidates[0].piece) === WHITE ? 'w' : 'b';
     const overlay = document.createElement('div');
     overlay.className = 'sh-promo';
+    overlay.setAttribute('role', 'dialog');
     overlay.innerHTML = `<div class="sh-promo-box">
-      <p>اختر قطعة الترقية</p>
+      <p>اختار القطعة اللي هتترقّى ليها</p>
       <div class="sh-promo-row">
-        ${[QUEEN, ROOK, BISHOP, KNIGHT].map((t) => `<button data-type="${t}" type="button">${pieceSVG(t, color)}</button>`).join('')}
+        ${[QUEEN, ROOK, BISHOP, KNIGHT].map((t) => `<button data-type="${t}" type="button" aria-label="${{ 5: 'وزير', 4: 'قلعة', 3: 'فيل', 2: 'حصان' }[t]}">${pieceSVG(t, color)}</button>`).join('')}
       </div>
     </div>`;
     document.body.appendChild(overlay);
+    this._modal = overlay;
+    const close = () => { overlay.remove(); this._modal = null; document.removeEventListener('keydown', onKey, true); };
+    const onKey = (ev) => { if (ev.key === 'Escape') { close(); this.clearSelection(); } };
+    document.addEventListener('keydown', onKey, true);
     overlay.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-type]');
       if (btn) {
         const type = Number(btn.dataset.type);
         const move = candidates.find((m) => m.promo === type) || candidates[0];
-        overlay.remove();
+        close();
         this.play(move);
       } else if (e.target === overlay) {
-        overlay.remove();
+        close();
         this.clearSelection();
       }
     });
@@ -382,8 +578,24 @@ export class Board {
 
   showHint(move) {
     this.hintMove = move;
-    this.render();
+    this.paintCells();
   }
 
-  destroy() { this.root.innerHTML = ''; }
+  destroy() {
+    this.cancelDrag();
+    const r = this.root, h = this._h;
+    if (h) {
+      r.removeEventListener('pointerdown', h.down);
+      r.removeEventListener('pointermove', h.move);
+      r.removeEventListener('pointerup', h.up);
+      r.removeEventListener('pointercancel', h.cancel);
+      r.removeEventListener('contextmenu', h.ctx);
+      r.removeEventListener('selectstart', h.sel);
+      r.removeEventListener('dragstart', h.ctx);
+      window.removeEventListener('blur', h.blur);
+    }
+    if (this._modal) { this._modal.remove(); this._modal = null; }
+    r.innerHTML = '';
+    this.pieces.clear();
+  }
 }
