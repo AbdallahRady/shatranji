@@ -1275,3 +1275,17 @@ main h1:not(.tb-h1)::after,
 
 /* شيب «جديد» للكتب الجديدة في المكتبة */
 .sh-chip.new { background: var(--wine); color: #f7e9dd; border-color: transparent; font-weight: 800; letter-spacing: .02em; }
+
+/* تحليل المباراة: لوحة الرسم + النقلات */
+.an-vis { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.an-vis .dg { width: 100%; height: auto; display: block; }
+.an-vis-side { min-width: 0; }
+.an-moment { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: .7rem; align-items: start; margin-top: .8rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.an-moment .dg { width: 128px; height: auto; display: block; }
+.sh-move-table tr.an-on { background: var(--brand-soft); }
+.sh-move-table tr { cursor: pointer; }
+@media (max-width: 700px) {
+  .an-vis { grid-template-columns: minmax(0, 1fr); }
+  .an-moment { grid-template-columns: 104px minmax(0, 1fr); }
+  .an-moment .dg { width: 104px; }
+}
