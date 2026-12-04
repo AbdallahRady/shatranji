@@ -1,4 +1,5 @@
 /* التحليل: لينك أو PGN → مراجعة المباراة على رقعة حيّة بمحرك Stockfish */
+import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 import { Board } from '../board.js';
 import { Chess, WHITE, nameToSq, sqName, typeOf, fileOf, rankOf } from '../engine.js';
 import { parsePgn } from '../analysis.js';
@@ -381,6 +382,7 @@ export function render(root, ctx) {
           </table>
         </div>
       </div>`;
+    { const bpHost = document.createElement('div'); bpHost.style.marginTop = '.6rem'; bpHost.innerHTML = boardSettingsHTML(); results.querySelector('.sh-card').appendChild(bpHost); bindBoardSettings(bpHost); }
 
     const game = new Chess(rows[0] ? rows[0].fen : parsed.finalFen);
     const board = new Board(results.querySelector('#liveBoard'), {
@@ -519,6 +521,7 @@ export function render(root, ctx) {
           </div>
         </div>
       </div>`;
+    { const bpHost = document.createElement('div'); bpHost.style.marginTop = '.6rem'; bpHost.innerHTML = boardSettingsHTML(); results.querySelector('.sh-card').appendChild(bpHost); bindBoardSettings(bpHost); }
     const board = new Board(results.querySelector('#liveBoard'), { game: new Chess(fen), interactive: false, playerColor: 'none', showCoords: true });
     state.board = board;
     let k = 0;
