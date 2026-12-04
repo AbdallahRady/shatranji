@@ -17037,6 +17037,8 @@ return { BOTS, LEVELS };
 
 __m["data-courses.js"] = (function(){
 /* كورسات: مسار كامل مرتّب من الصفر للمتقدم. كل وحدة دروس + تمارين + كويز */
+const { LI_PUZZLES } = __m["data-puzzles_li.js"];
+
 const COURSES = [
   {
     id: 'start',
@@ -18011,6 +18013,37 @@ const COURSES = [
     ],
   },
 ];
+
+/* كل كورس بيتضاف له قسم مسائل من مباريات حقيقية على قد موضوعه، من الأسهل للأصعب */
+const REAL = {
+  start: { themes: ['كش مات'], maxLevel: 1 },
+  'fork-path': { themes: ['شوكة'] },
+  'discovered-path': { themes: ['هجوم مكشوف'] },
+  'tactics-path': { themes: ['تثبيت', 'سيخ', 'تشتيت', 'تضحية'] },
+  'endgame-path': { themes: ['نهاية'] },
+  'promo-path': { themes: ['ترقية'] },
+  'passed-path': { themes: ['ترقية', 'نهاية'] },
+  'attack-path': { themes: ['كش مات', 'كش مات في نقلتين'] },
+  'castle-attack-path': { themes: ['كش مات', 'تضحية'] },
+  'calc-path': { themes: ['كش مات في ٣ نقلات', 'كش مات في نقلتين'] },
+  'mistakes-path': { themes: ['مادة'] },
+};
+for (const [cid, cfg] of Object.entries(REAL)) {
+  const c = COURSES.find((x) => x.id === cid);
+  if (!c) continue;
+  const pool = LI_PUZZLES.filter((p) => cfg.themes.includes(p.theme) && p.level <= (cfg.maxLevel || 3))
+    .sort((a, b) => a.level - b.level);
+  const n = Math.min(6, pool.length);
+  if (!n) continue;
+  const picks = [];
+  for (let i = 0; i < n; i++) picks.push(pool[Math.floor((i * pool.length) / n)]);
+  c.units.push({
+    title: 'مسائل من مباريات حقيقية',
+    note: 'نفس الفكرة بس في وضعيات طلعت في مباريات فعلية، من الأسهل للأصعب.',
+    items: picks.map((p) => ({ t: 'puzzle', id: p.id })),
+  });
+  c.minutes += n * 2;
+}
 
 const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
 
