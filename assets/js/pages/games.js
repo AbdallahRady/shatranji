@@ -128,7 +128,7 @@ export function render(root, ctx) {
     if (!e.n) { el.textContent = 'مفيش ماتشات جديدة مختارة للتحليل.'; return; }
     el.textContent = st.msPer
       ? `${ARN(e.n)} ماتش (${ARN(e.pos)} موضع). الوقت المتوقع ${fmtDur(e.sec)} على جهازك (قيس ${ARN(st.msPer)} مللي ثانية للموضع). الأرقام اللي اتحللت قبل كده بتتخطى.`
-      : `${ARN(e.n)} ماتش (${ARN(e.pos)} موضع). بنقيس سرعة جهازك عشان نقولك الوقت…`;
+      : `${ARN(e.n)} ماتش (${ARN(e.pos)} موضع). بنحسب الوقت المتوقع…`;
   }
 
   function resultTag(g) { return `<span class="gm-out gm-${g.outcome}">${OUT[g.outcome]}</span>`; }
