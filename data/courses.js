@@ -141,6 +141,7 @@ export const COURSES = [
         items: [
           { t: 'lesson', id: 'pin' },
           { t: 'lesson', id: 'backrank' },
+          { t: 'lesson', id: 'discovered' },
           { t: 'book', id: 'tactics' },
           { t: 'puzzle', id: 'p6' },
           { t: 'quiz', id: 'q3' },
