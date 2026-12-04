@@ -31,6 +31,7 @@ export const COURSES = [
           { t: 'lesson', id: 'mate' },
           { t: 'lesson', id: 'draw' },
           { t: 'lesson', id: 'basicmate' },
+          { t: 'lesson', id: 'ladder' },
           { t: 'lesson', id: 'castle' },
           { t: 'lesson', id: 'enpassant' },
           { t: 'lesson', id: 'promotion' },
