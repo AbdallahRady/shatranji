@@ -4,6 +4,7 @@ import { Chess } from '../engine.js';
 import { stepsHTML, mountTries, quizHTML, mountQuiz } from '../pages/lessons.js';
 import { plate, ornament, diagram } from '../art.js';
 import { createTrainer } from '../trainer.js';
+import { mountNotes } from '../notes.js';
 import { startDrill, itemsFromChapter } from '../drill.js';
 import { roundInfo, fmtTime } from '../training.js';
 const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
@@ -168,6 +169,9 @@ function chapterView(root, bookId, chapterId) {
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="bookDone" style="margin-inline-start:auto">${icon('check')} علّم كمقروء</button>
           </div>
         </div>
+        <div class="sh-card" style="padding:.8rem;margin-top:.8rem">
+          <div id="chNotes"></div>
+        </div>
         ${next ? `<a class="sh-btn sh-btn-ghost" style="margin-top:.7rem;width:100%" href="#/book/${book.id}/${next.id}">الفصل التالي: ${next.title} ${icon('arrowLeft')}</a>` : `<a class="sh-btn sh-btn-primary" style="margin-top:.7rem;width:100%" href="#/library">خلصت الكتاب ${icon('trophy')}</a>`}
 
       </div>
@@ -175,6 +179,7 @@ function chapterView(root, bookId, chapterId) {
 
   if (ch.sections) mountTries(root, ch.sections);
   if (ch.quiz) mountQuiz(root, ch.quiz);
+  mountNotes(root.querySelector('#chNotes'), `book:${book.id}:${ch.id}`, 'ملاحظاتي على الفصل');
   if (ch.task) {
     createTrainer(root.querySelector('#bookTask'), {
       setId: `book:${book.id}:${ch.id}`,

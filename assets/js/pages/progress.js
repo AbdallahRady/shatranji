@@ -5,6 +5,7 @@ import { PUZZLES } from '../../../data/puzzles.js';
 import { BOOKS } from '../../../data/library.js';
 import { ring } from '../ui.js';
 import { icon } from '../icons.js';
+import { allNotes } from '../notes.js';
 
 const ACHIEVEMENTS = [
   { id: 'first_lesson', title: 'أول خطوة', desc: 'خلص أول درس', icon: 'sprout', check: (d) => Object.keys(d.lessons || {}).length >= 1 },
@@ -28,6 +29,20 @@ export function render(root, ctx) {
   const games = data.games || [];
   const wins = games.filter((g) => (g.result === '1-0' && g.playerColor === 'w') || (g.result === '0-1' && g.playerColor === 'b')).length;
   const unlocked = ACHIEVEMENTS.filter((a) => { try { return a.check(data); } catch (e) { return false; } });
+
+  const notes = Object.entries(allNotes()).map(([k, text]) => {
+    if (k.startsWith('lesson:')) {
+      const l = LESSONS.find((x) => x.id === k.slice(7));
+      return { title: l ? l.title : k, href: '#/lesson/' + k.slice(7), text };
+    }
+    if (k.startsWith('book:')) {
+      const [, bid, cid] = k.split(':');
+      const bk = BOOKS.find((x) => x.id === bid);
+      const ch = bk && bk.chapters.find((c) => c.id === cid);
+      return { title: (bk ? bk.title : bid) + (ch ? ' — ' + ch.title : ''), href: `#/book/${bid}/${cid}`, text };
+    }
+    return { title: k, href: '#/', text };
+  });
 
   root.innerHTML = `
     <h1>تقدّمي</h1>
@@ -76,6 +91,10 @@ export function render(root, ctx) {
           <span class="sh-muted">${new Date(g.date).toLocaleDateString('ar-EG')}</span>
         </div>`).join('')}
       </div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">لسه مفيش مباريات. <a href="#/play">ابدأ مباراة</a>.</p>'}
-    </div>`;
-  return null;
+
+    <div class="sh-card" style="margin-top:1.2rem">
+      <div class="sh-between"><b>ملاحظاتي</b><span class="sh-chip">${notes.length}</span></div>
+      ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
+    </div>
+  </div>`;
 }

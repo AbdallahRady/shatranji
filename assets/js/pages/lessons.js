@@ -11,6 +11,7 @@ import { LESSON_QUIZ } from '../../../data/lesson_quiz.js';
 const DEEPALL = Object.assign({}, DEEP, DEEP2);
 import { diagram, plate, ornament, arNum } from '../art.js';
 import { createTrainer } from '../trainer.js';
+import { mountNotes } from '../notes.js';
 
 const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', castle: 'r', promotion: 'p', fork: 'n', opening: 'p' };
 
@@ -179,6 +180,7 @@ function renderLesson(root, id, ctx) {
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="doneBtn" style="margin-inline-start:auto">${icon('check')} علّم كمكتمل</button>
           </div>
         </div>
+        <div class="sh-card" style="padding:.8rem;margin-top:.8rem"><div id="lessonNotes"></div></div>
         ${next ? `<a class="sh-btn sh-btn-ghost" style="margin-top:.7rem;width:100%" href="#/lesson/${next.id}">الدرس التالي: ${next.title} ${icon('arrowLeft')}</a>` : `<a class="sh-btn sh-btn-primary" style="margin-top:.7rem;width:100%" href="#/puzzles">كمّل للتمارين ${icon('arrowLeft')}</a>`}
       </div>
     </div>`;
@@ -208,6 +210,9 @@ function renderLesson(root, id, ctx) {
       },
     });
   }
+
+  const notesHost = root.querySelector('#lessonNotes');
+  if (notesHost) mountNotes(notesHost, 'lesson:' + lesson.id, 'ملاحظاتي على الدرس');
 
   root.querySelector('#doneBtn').addEventListener('click', () => {
     if (store.markDone('lessons', lesson.id)) {

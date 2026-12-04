@@ -1171,3 +1171,13 @@ main h1:not(.tb-h1)::after,
 .op-static { margin-top: .7rem; border-top: 1px solid var(--line); padding-top: .6rem; display: flex; gap: .6rem; align-items: center; }
 .op-static .dg { width: 92px; height: auto; }
 @media (max-width: 620px) { .op-card { grid-template-columns: 116px minmax(0,1fr); gap: .6rem; } }
+
+/* ملاحظات محفوظة */
+.nt-box { width: 100%; background: var(--bg-2); border: 1px solid var(--line-2); color: var(--text); font: inherit; font-size: .9rem; line-height: 1.7; padding: .5rem .6rem; resize: vertical; }
+.nt-box:focus { outline: none; border-color: var(--brand); }
+
+/* قائمة الملاحظات في صفحة التقدم */
+.nt-list { display: flex; flex-direction: column; margin-top: .5rem; }
+.nt-list a { display: flex; flex-direction: column; gap: .1rem; padding: .5rem 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none !important; }
+.nt-list a:hover b { color: var(--brand); }
+.nt-list a span { color: var(--muted); font-size: .82rem; }
