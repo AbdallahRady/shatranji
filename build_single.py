@@ -48,7 +48,8 @@ for f in order:
     s = re.sub(r"import\s+\*\s+as\s+(\w+)\s+from\s*'\./([\w-]+\.js)';?", r'const \1 = __m["\2"];', s)
     parts.append('__m["%s"] = (function(){\n%s\nreturn { %s };\n})();' % (f, s, ', '.join(ex)))
 bundle = 'const __m = {};\n' + '\n\n'.join(parts) + '\n'
-html = open(os.path.join(dist, 'index.html'), encoding='utf-8').read()
+tpl = 'index.template.html' if os.path.exists('index.template.html') else os.path.join(dist, 'index.html')
+html = open(tpl, encoding='utf-8').read()
 css = open(os.path.join(dist, 'style.css'), encoding='utf-8').read()
 html, n1 = re.subn(r'<link[^>]+href="[^"]*style\.css"[^>]*>', lambda m: '<style>\n' + css + '\n</style>', html)
 html, n2 = re.subn(r'<script[^>]+src="[^"]*app\.js"[^>]*></script>', lambda m: '<script type="module">\n' + bundle + '\n</script>', html)
