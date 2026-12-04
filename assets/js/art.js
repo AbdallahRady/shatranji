@@ -100,7 +100,7 @@ export function diagram(spec) {
       const light = (f + r) % 2 === 1;
       const x = M + df * S, y = M + (7 - dr) * S;
       s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${light ? 'var(--sq-light)' : 'var(--sq-dark)'}"/>`;
-      if (!light) s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#hatch)"/>`;
+      // بدون تهشير: ألوان مسطحة
     }
   }
   for (const m of marks) {

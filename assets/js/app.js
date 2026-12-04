@@ -51,6 +51,7 @@ function buildNav() {
 function setActive(path) {
   document.querySelectorAll('#nav a').forEach((a) => {
     a.classList.toggle('active', a.dataset.path === path);
+    if (a.dataset.path === path) { try { const n = a.parentElement; n.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (n.getBoundingClientRect().left + n.clientWidth / 2); } catch (e) {} }
   });
 }
 

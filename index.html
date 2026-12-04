@@ -1467,6 +1467,28 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .pi-board { aspect-ratio: auto; grid-auto-rows: auto; }
 .pi-sq { aspect-ratio: 1 / 1; height: auto; }
 
+/* ===== مرحلة ٢: التعلم واللعب ===== */
+.card-plate, .st-plate { display: none !important; }
+.sh-lesson { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .12s; }
+.sh-lesson:hover { border-color: var(--accent); }
+.sh-lesson h3 { font-size: 1.05rem; margin: 0; color: var(--text); }
+.sh-lesson .meta { display: flex; gap: .35rem .7rem; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.sh-lesson .meta .deep-tag { color: var(--wine); font-weight: 600; }
+.sh-lesson.done { border-inline-start: 3px solid var(--accent); }
+.sh-lesson.done h3::after { content: '✓'; color: var(--wine); margin-inline-start: .4rem; font-weight: 700; }
+.tb-daily, .sh-daily, .tr-fb.hint, .drill-stat.drill-streak.hot { border-color: var(--line) !important; }
+.tb-daily, .sh-daily { border-inline-start: 3px solid var(--accent) !important; background: var(--card); }
+.tb-daily-txt small { color: var(--wine); }
+.tr-fb.hint { background: var(--card-2); }
+.drill-bar span { background: var(--accent); }
+.drill-stars, .qz-score { color: var(--wine); }
+:root[data-theme='dark'] .drill-stars, :root[data-theme='dark'] .qz-score { color: var(--accent); }
+.qz-opt:hover, .sr-item:hover b { border-color: var(--accent); color: var(--text); }
+.cr-item.here { background: var(--card-2); box-shadow: inset 3px 0 0 var(--accent); }
+.cr-item.done .cr-mark, .cr-item.here .cr-mark { color: var(--wine); }
+:root[data-theme='dark'] .cr-item.done .cr-mark, :root[data-theme='dark'] .cr-item.here .cr-mark { color: var(--accent); }
+.sh-nav { overflow-x: auto; scroll-behavior: smooth; }
+
 </style>
 </head>
 <body>
@@ -6415,7 +6437,7 @@ function diagram(spec) {
       const light = (f + r) % 2 === 1;
       const x = M + df * S, y = M + (7 - dr) * S;
       s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${light ? 'var(--sq-light)' : 'var(--sq-dark)'}"/>`;
-      if (!light) s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#hatch)"/>`;
+      // بدون تهشير: ألوان مسطحة
     }
   }
   for (const m of marks) {
@@ -19930,6 +19952,7 @@ function buildNav() {
 function setActive(path) {
   document.querySelectorAll('#nav a').forEach((a) => {
     a.classList.toggle('active', a.dataset.path === path);
+    if (a.dataset.path === path) { try { const n = a.parentElement; n.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (n.getBoundingClientRect().left + n.clientWidth / 2); } catch (e) {} }
   });
 }
 
