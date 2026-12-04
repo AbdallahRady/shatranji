@@ -7,6 +7,7 @@ import { describeMove, summarize } from '../coach.js';
 import { store } from '../store.js';
 import { toast, modal } from '../ui.js';
 import { sounds } from '../sounds.js';
+import { classifyMove } from '../quality.js';
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -32,6 +33,9 @@ export function render(root, ctx) {
     botTimer: null,
     moveRows: [],
     sans: [],
+    quals: [],
+    lastQual: null,
+    prevFen: START_FEN,
     coachText: 'أهلاً بيك. أنا هنا أشرح كل نقلة تلعبها. ابدأ لما تحب.',
     started: false,
   };
@@ -45,6 +49,7 @@ export function render(root, ctx) {
       <div class="sh-row" style="margin-top:.6rem;justify-content:center">
         <span class="sh-chip" id="turnChip">دور الأبيض</span>
         <span class="sh-chip" id="evalChip">التقييم: متوازن</span>
+        <span class="sh-chip" id="qualChip" style="display:none"></span>
       </div>
     </div>
 
@@ -71,6 +76,21 @@ export function render(root, ctx) {
           <span class="sh-small sh-muted" id="moveCount">0</span>
         </div>
         <div class="sh-moves" id="moves"><div class="sh-empty sh-small">لسه مفيش نقلات</div></div>
+      </div>
+
+      <div class="sh-card" style="padding:.6rem">
+        <b class="sh-small">شارات النقلات</b>
+        <div class="qlegend">
+          <span><i class="qmini q-brilliant">!!</i> عبقرية</span>
+          <span><i class="qmini q-book">▤</i> كتاب</span>
+          <span><i class="qmini q-best">★</i> ممتاز</span>
+          <span><i class="qmini q-excellent">✓</i> جيد جدًا</span>
+          <span><i class="qmini q-good">·</i> جيد</span>
+          <span><i class="qmini q-inaccuracy">?!</i> غير دقيق</span>
+          <span><i class="qmini q-mistake">?</i> خطأ</span>
+          <span><i class="qmini q-blunder">??</i> خطأ فادح</span>
+        </div>
+        <p class="sh-small sh-muted" style="margin:.4rem 0 0">التقييم بيتحسب بمحرك الموقع بعد كل نقلة ليك.</p>
       </div>
 
       <div class="sh-controls">
@@ -157,11 +177,15 @@ export function render(root, ctx) {
       movesEl.innerHTML = '<div class="sh-empty sh-small">لسه مفيش نقلات</div>';
       return;
     }
+    const badge = (i) => {
+      const q = state.quals[i];
+      return q ? `<span class="qmini ${q.cls}" title="${q.label}">${q.short}</span>` : '';
+    };
     movesEl.innerHTML = state.moveRows.map((r, idx) => `
       <div class="sh-move-row">
         <span class="num">${r.n}.</span>
-        <span class="mv ${idx === state.moveRows.length - 1 && !r.b ? 'current' : ''}">${r.w}</span>
-        <span class="mv ${idx === state.moveRows.length - 1 && r.b ? 'current' : ''}">${r.b || ''}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && !r.b ? 'current' : ''}">${r.w}${badge(idx * 2)}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && r.b ? 'current' : ''}">${r.b || ''}${badge(idx * 2 + 1)}</span>
       </div>`).join('');
     movesEl.scrollTop = movesEl.scrollHeight;
   }
@@ -178,9 +202,35 @@ export function render(root, ctx) {
     evalChip.textContent = `التقييم: ${txt}`;
   }
 
+  /* جودة النقلة: بتتحسب في الخلفية بعد ما النقلة تظهر، عشان اللعب ما يتأخرش */
+  function judgeMove(fenBefore, san, toSq, index) {
+    setTimeout(() => {
+      let q = null;
+      try { q = classifyMove(fenBefore, san, { depth: 3, timeMs: 350 }); } catch (e) { q = null; }
+      if (!q) return;
+      state.quals[index] = q;
+      state.lastQual = q;
+      if (index === state.sans.length - 1) {
+        state.board.clearBadges();
+        state.board.setBadge(toSq, q);
+        const qChip = root.querySelector('#qualChip');
+        if (qChip) {
+          qChip.className = 'sh-chip ' + q.cls;
+          qChip.textContent = q.label;
+          qChip.style.display = '';
+        }
+      }
+      updateMoves(null);
+    }, 0);
+  }
+
   function handleMove(move) {
+    const fenBefore = state.prevFen || START_FEN;
+    state.prevFen = state.game.fen();
+    const mine = colorOf(move.piece) === (state.playerColor === 'w' ? WHITE : BLACK);
     updateMoves(move);
     updateStatus();
+    if (mine && move.san) judgeMove(fenBefore, move.san, move.to, state.sans.length - 1);
     const st = state.game.status();
     if (st.over) {
       endGame(st.reason, st.result);
@@ -290,6 +340,9 @@ export function render(root, ctx) {
     state.over = false;
     state.thinking = false;
     state.moveRows = [];
+    state.quals = [];
+    state.lastQual = null;
+    state.prevFen = START_FEN;
     state.time = { w: 600, b: 600 };
     if (color === 'random') color = Math.random() < 0.5 ? 'w' : 'b';
     if (color) state.playerColor = color;
@@ -335,6 +388,11 @@ export function render(root, ctx) {
     state.board.selected = null;
     state.board.moves = [];
     state.board.render();
+    state.quals = state.quals.slice(0, state.sans.length);
+    state.prevFen = state.game.fen();
+    state.board.clearBadges();
+    const qc = root.querySelector('#qualChip');
+    if (qc) qc.style.display = 'none';
     updateMoves(null);
     updateStatus();
     coachEl.textContent = 'رجّعنا نقلة. فكر تاني قبل ما تلعب.';

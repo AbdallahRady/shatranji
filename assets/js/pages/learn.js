@@ -3,6 +3,9 @@ import { Board } from '../board.js';
 import { Chess } from '../engine.js';
 import { stepsHTML, mountTries, quizHTML, mountQuiz } from '../pages/lessons.js';
 import { plate, ornament } from '../art.js';
+import { createTrainer } from '../trainer.js';
+import { startDrill, itemsFromChapter } from '../drill.js';
+import { roundInfo, fmtTime } from '../training.js';
 const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
 import { BOOKS, bookById } from '../../../data/library.js';
 import { OPENINGS, OPENING_PATH } from '../../../data/openings.js';
@@ -85,8 +88,42 @@ function bookView(root, id) {
           </div>
           ${done[ch.id] ? `<span class="sh-chip brand">${icon('check')}</span>` : '<span class="sh-chip">ابدأ</span>'}
         </a>`).join('')}
-    </div>`;
+    </div>
+
+    ${repRows(book).length ? `
+    <h2 style="margin-top:1.6rem">دورات التكرار</h2>
+    <p class="sh-muted sh-small">نفس تمارين الفصل بترجعلك على فترات: بعد يوم، ٣ أيام، أسبوع… كل دورة أسرع من اللي قبلها.</p>
+    <div class="rep-list">
+      ${repRows(book).map((r) => `
+        <div class="rep-item">
+          <div style="flex:1">
+            <b class="sh-small">${r.title}</b>
+            <div class="sh-small sh-muted">${r.info.n ? `دورة ${r.info.n} · ${r.info.ready ? 'جاهزة' : `بعد ${r.info.daysLeft} يوم`}` : 'لسه ما بدأتش'}${r.info.bestTime ? ` · أحسن وقت ${fmtTime(r.info.bestTime)}` : ''}</div>
+          </div>
+          <button type="button" class="sh-btn sh-btn-sm ${r.info.ready ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-rep="${r.ch.id}" ${r.items.length ? '' : 'disabled'}>ابدأ دورة</button>
+        </div>`).join('')}
+    </div>` : ''}`;
+
+  root.querySelectorAll('[data-rep]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ch = book.chapters.find((x) => x.id === btn.dataset.rep);
+      if (!ch) return;
+      startDrill({
+        title: `تكرار: ${ch.title}`,
+        setId: `book:${book.id}:${ch.id}`,
+        note: 'جولة تكرار سريعة على تمارين الفصل.',
+        items: itemsFromChapter(ch),
+        onFinish: () => { const n = roundInfo(`book:${book.id}:${ch.id}`); btn.textContent = `دورة ${n.n + 1}`; },
+      });
+    });
+  });
   return null;
+}
+
+function repRows(book) {
+  return book.chapters
+    .map((ch) => ({ ch, title: ch.title, items: itemsFromChapter(ch), info: roundInfo(`book:${book.id}:${ch.id}`) }))
+    .filter((r) => r.items.length);
 }
 
 function chapterView(root, bookId, chapterId) {
@@ -126,13 +163,8 @@ function chapterView(root, bookId, chapterId) {
       </div>
       <div>
         <div class="sh-card" style="padding:.8rem">
-          <div id="bookBoard"></div>
-          <div class="sh-small sh-muted" style="margin-top:.5rem">${ch.diagram.caption}</div>
-          <div id="bookTask" class="sh-small" style="margin-top:.6rem;min-height:2.4rem;color:var(--muted)">
-            ${ch.task ? 'دورك: نفّذ المطلوب على الرقعة.' : 'اتأمل الوضع، وبعدين اقرا الفصل اللي بعده.'}
-          </div>
+          ${ch.task ? '<div id="bookTask"></div>' : `<div id="bookBoard"></div><div class="sh-small sh-muted" style="margin-top:.5rem">${ch.diagram.caption}</div>`}
           <div class="sh-row" style="margin-top:.4rem">
-            ${ch.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="bookHint">${icon('bulb')} تلميح</button>` : ''}
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="bookDone" style="margin-inline-start:auto">${icon('check')} علّم كمقروء</button>
           </div>
         </div>
@@ -143,36 +175,25 @@ function chapterView(root, bookId, chapterId) {
 
   if (ch.sections) mountTries(root, ch.sections);
   if (ch.quiz) mountQuiz(root, ch.quiz);
-  const game = new Chess(ch.task ? ch.task.fen : ch.diagram.fen);
-  const board = new Board(root.querySelector('#bookBoard'), {
-    game,
-    playerColor: ch.task ? 'both' : 'none',
-    interactive: !!ch.task,
-    showCoords: false,
-  });
-  const fb = root.querySelector('#bookTask');
-
   if (ch.task) {
-    const startFen = ch.task.fen;
-    const g0 = new Chess(startFen);
-    const target = g0.sanToMove(ch.task.solution[0]);
-    board.onMove = (move) => {
-      if (target && move.from === target.from && move.to === target.to && (target.promo || 0) === (move.promo || 0)) {
-        sounds.win();
-        fb.innerHTML = `<span style="color:var(--good);font-weight:700">${icon('check')} صح! </span>${ch.task.success}`;
-        markDone();
-        board.setInteractive(false);
-      } else {
-        sounds.error();
-        game.undoMove();
-        board.lastMove = null;
-        board.render();
-        fb.innerHTML = '<span style="color:var(--danger);font-weight:700">مش دي. </span>جرّب تاني.';
-      }
-    };
-    root.querySelector('#bookHint').addEventListener('click', () => {
-      fb.innerHTML = `${icon('bulb')} ${ch.task.hint}`;
-      if (target) board.showHint(target);
+    createTrainer(root.querySelector('#bookTask'), {
+      setId: `book:${book.id}:${ch.id}`,
+      fen: ch.task.fen,
+      line: ch.task.solution,
+      alternatives: ch.task.alternatives || [],
+      prompt: ch.task.prompt,
+      hint: ch.task.hint,
+      explain: ch.task.explain || {},
+      success: ch.task.success,
+      done: 'صح',
+      onSolved: markDone,
+    });
+  } else {
+    new Board(root.querySelector('#bookBoard'), {
+      game: new Chess(ch.diagram.fen),
+      playerColor: 'none',
+      interactive: false,
+      showCoords: false,
     });
   }
 

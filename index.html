@@ -913,7 +913,7 @@ html, body { overflow-x: hidden; }
   .sh-nav a { padding-inline: .45rem; font-size: .8rem; }
 }
 @media (min-width: 901px) {
-  .sh-split .sh-board, .sh-lesson-view .sh-board { max-width: min(100%, calc(100vh - 270px)); margin-inline: auto; }
+  .sh-split .sh-board, .sh-lesson-view .sh-board, .tr-board { max-width: min(100%, calc(100vh - 400px)); margin-inline: auto; }
 }
 #xpBtn { width: auto !important; min-width: 2.4rem; padding-inline: .55rem; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 #xpBtn .ico { flex: none; }
@@ -987,6 +987,122 @@ body::before {
 .qz-b.wrong { border-color: var(--danger); background: rgba(212,87,79,.12); }
 .qz-w { min-height: 1.4rem; margin-top: .4rem; color: var(--muted); }
 .qz-w .good { color: var(--good); } .qz-w .bad { color: var(--danger); }
+
+/* ===== مرحلة ٢: تدريب تفاعلي + شارات جودة + أصوات ===== */
+/* شارة جودة النقلة على الرقعة */
+.qbadge {
+  position: absolute; top: 2px; inset-inline-start: 2px;
+  width: 42%; height: 42%; max-width: 26px; max-height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; font-size: .62rem; font-weight: 900; line-height: 1;
+  color: #12160f; background: #cfd6da; border: 1px solid rgba(0,0,0,.45);
+  box-shadow: 0 2px 6px -2px rgba(0,0,0,.6); pointer-events: none; z-index: 3;
+}
+.q-brilliant { background: #2bb3a3; color: #06201d; }
+.q-book { background: #b9a17c; color: #241c0f; }
+.q-best { background: #5cb474; color: #0b1a10; }
+.q-excellent { background: #9ec46a; color: #14200c; }
+.q-good { background: #a7b0b6; color: #14181b; }
+.q-inaccuracy { background: #e2b23c; color: #241a00; }
+.q-mistake { background: #e0893c; color: #241200; }
+.q-blunder { background: #dd6a63; color: #2a0a08; }
+
+/* شارة صغيرة في قائمة النقلات */
+.qmini {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.05rem; height: 1.05rem; margin-inline-start: .25rem;
+  border-radius: 3px; font-size: .6rem; font-weight: 900; line-height: 1;
+  color: #12160f; vertical-align: middle;
+}
+.sh-chip.q-brilliant, .sh-chip.q-best, .sh-chip.q-excellent, .sh-chip.q-good,
+.sh-chip.q-inaccuracy, .sh-chip.q-mistake, .sh-chip.q-blunder, .sh-chip.q-book {
+  border-color: transparent; font-weight: 700;
+}
+
+/* تلميح القطعة */
+.sq.marksq::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(226, 178, 60, .35);
+  box-shadow: inset 0 0 0 3px rgba(226, 178, 60, .9);
+}
+
+/* مدرّب الموضع */
+.tr { display: flex; flex-direction: column; gap: .5rem; }
+.tr-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.tr-prompt { font-size: .85rem; font-weight: 700; }
+.tr-step { color: var(--muted); white-space: nowrap; }
+.tr-board { width: 100%; }
+.tr-fb { min-height: 2.6rem; font-size: .82rem; line-height: 1.55; color: var(--muted); padding: .45rem .55rem; border-inline-start: 2px solid var(--line); }
+.tr-fb.ok { color: var(--text); border-color: var(--good); background: rgba(92, 180, 116, .08); }
+.tr-fb.bad { color: var(--text); border-color: var(--danger); background: rgba(221, 106, 99, .08); }
+.tr-fb.hint { color: var(--text); border-color: var(--gold); background: rgba(226, 178, 60, .08); }
+.tr-fb b.good { color: var(--good); }
+.tr-fb b.bad { color: var(--danger); }
+.tr-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+/* جولة التدريب */
+.drill {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(8, 10, 12, .82);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 1.2rem .8rem; overflow-y: auto; direction: rtl;
+}
+.drill-box {
+  width: min(560px, 100%); background: var(--card); border: 1px solid var(--line);
+  border-radius: 0; box-shadow: 0 30px 80px -30px #000;
+  padding: .8rem; display: flex; flex-direction: column; gap: .55rem;
+}
+.drill-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.drill-title { font-size: .95rem; }
+.drill-stats { display: flex; align-items: center; gap: .4rem; }
+.drill-stat {
+  font-size: .74rem; font-weight: 800; padding: .2rem .45rem;
+  border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap;
+}
+.drill-stat.drill-streak.hot { color: var(--gold); border-color: var(--gold); }
+.drill-close {
+  background: transparent; border: 1px solid var(--line-2); color: var(--text);
+  width: 1.8rem; height: 1.8rem; font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+.drill-close:hover { border-color: var(--danger); color: var(--danger); }
+.drill-bar { height: 3px; background: var(--line); }
+.drill-bar span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .25s; }
+.drill-body { min-height: 200px; }
+.drill-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.drill-hintline { max-width: 70%; }
+.drill-result { text-align: center; padding: .8rem 0 .4rem; }
+.drill-stars { color: var(--gold); font-size: 1.5rem; letter-spacing: .2rem; }
+.drill-result h3 { margin: .3rem 0 .7rem; }
+.drill-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.drill-grid > div { border: 1px solid var(--line); padding: .5rem .3rem; }
+.drill-grid b { display: block; font-size: 1.05rem; color: var(--brand-2); }
+.drill-grid span { font-size: .68rem; color: var(--muted); }
+
+/* دورات التكرار */
+.rep-list { display: flex; flex-direction: column; gap: .45rem; }
+.rep-item { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); padding: .5rem .6rem; background: var(--card); }
+.rep-rows { display: flex; flex-direction: column; gap: .35rem; }
+.rep-row { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); border-bottom: 1px dashed var(--line); padding-bottom: .25rem; }
+.rep-row b { color: var(--text); }
+
+@media (max-width: 700px) {
+  .drill { padding: .5rem .4rem 1rem; }
+  .drill-box { padding: .6rem; }
+  .drill-hintline { display: none; }
+  .drill-grid { grid-template-columns: repeat(2, 1fr); }
+  .drill-stat { font-size: .68rem; padding: .18rem .35rem; }
+  .qbadge { max-width: 20px; max-height: 20px; font-size: .55rem; }
+}
+
+/* مفتاح شارات الجودة */
+.qlegend { display: flex; flex-wrap: wrap; gap: .3rem .55rem; margin-top: .45rem; }
+.qlegend span { display: inline-flex; align-items: center; gap: .2rem; font-size: .68rem; color: var(--muted); }
+.qlegend .qmini { margin: 0; }
+
+/* سقف ارتفاع رقعة التدريب في الجولة، عشان الرقعة والأزرار يظهروا مع بعض */
+@media (min-width: 901px) {
+  .drill .tr-board { max-width: min(100%, calc(100vh - 340px)); margin-inline: auto; }
+}
 
 </style>
 </head>
@@ -1954,7 +2070,8 @@ return { pieceURI, pieceSVG, PIECE_URI, PIECE_GLYPH };
 })();
 
 __m["sounds.js"] = (function(){
-/* أصوات مولّدة بـ WebAudio — بدون أي ملفات صوتية خارجية */
+/* أصوات مولّدة بالكامل بـ WebAudio — مفيش أي ملف صوتي خارجي ولا نسخ من أي موقع.
+   كل صوت بيتكوّن من نغمة + ضربة ضوضاء مفلترة، عشان يبان خشبي مش إلكتروني. */
 let ctx = null;
 let enabled = true;
 
@@ -1978,24 +2095,72 @@ function tone(freq, dur, type = 'sine', gain = 0.12, when = 0) {
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t0);
   g.gain.setValueAtTime(0, t0);
-  g.gain.linearRampToValueAtTime(gain, t0 + 0.008);
+  g.gain.linearRampToValueAtTime(gain, t0 + 0.006);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   osc.connect(g).connect(ac.destination);
   osc.start(t0);
   osc.stop(t0 + dur + 0.02);
 }
 
+/* ضربة ضوضاء قصيرة: بتدي إحساس الخشب لما قطعة بتتحرك على الرقعة */
+function knock(dur = 0.05, gain = 0.09, freq = 900, when = 0, q = 1.2) {
+  const ac = audio();
+  if (!ac || !enabled) return;
+  const t0 = ac.currentTime + when;
+  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const decay = Math.pow(1 - i / len, 2.4);
+    data[i] = (Math.random() * 2 - 1) * decay;
+  }
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const bp = ac.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = freq;
+  bp.Q.value = q;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp).connect(g).connect(ac.destination);
+  src.start(t0);
+}
+
+/* وتر قصير: أكتر من نغمة مع بعض */
+function chord(freqs, dur = 0.3, type = 'sine', gain = 0.07, when = 0) {
+  freqs.forEach((f) => tone(f, dur, type, gain, when));
+}
+
 const sounds = {
   setEnabled(v) { enabled = v; },
   isEnabled() { return enabled; },
-  move() { tone(300, 0.08, 'triangle', 0.1); tone(180, 0.06, 'sine', 0.06, 0.01); },
-  capture() { tone(140, 0.14, 'square', 0.09); tone(90, 0.16, 'sine', 0.09, 0.02); },
-  castle() { tone(240, 0.07, 'triangle', 0.1); tone(320, 0.08, 'triangle', 0.1, 0.07); },
-  check() { tone(660, 0.1, 'sine', 0.11); tone(880, 0.12, 'sine', 0.1, 0.09); },
+
+  /* نقلات */
+  move() { knock(0.045, 0.1, 1100); tone(210, 0.05, 'triangle', 0.05, 0.005); },
+  capture() { knock(0.075, 0.14, 520); tone(120, 0.1, 'square', 0.06, 0.01); },
+  castle() { knock(0.04, 0.1, 1000); knock(0.05, 0.1, 800, 0.11); },
+  promote() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'triangle', 0.06, i * 0.055)); },
+
+  /* كش وكش مات */
+  check() { tone(880, 0.075, 'triangle', 0.09); tone(1180, 0.1, 'triangle', 0.07, 0.075); },
+  mate() {
+    knock(0.12, 0.16, 380);
+    tone(196, 0.5, 'sawtooth', 0.07);
+    [392, 330, 262].forEach((f, i) => tone(f, 0.22, 'sine', 0.08, 0.06 + i * 0.13));
+  },
+
+  /* نتيجة */
   win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'sine', 0.1, i * 0.11)); },
   lose() { [440, 370, 294].forEach((f, i) => tone(f, 0.26, 'sine', 0.09, i * 0.13)); },
-  error() { tone(180, 0.12, 'sawtooth', 0.07); },
+
+  /* تدريب */
+  success() { tone(784, 0.09, 'sine', 0.09); tone(1047, 0.12, 'sine', 0.08, 0.08); },
+  streak() { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.12, 'triangle', 0.07, i * 0.06)); },
+  error() { tone(170, 0.11, 'sawtooth', 0.06); },
   click() { tone(420, 0.04, 'sine', 0.05); },
+  tick() { tone(1400, 0.02, 'square', 0.025); },
+  finish() { chord([523, 659, 784], 0.45, 'triangle', 0.06); tone(1047, 0.4, 'sine', 0.08, 0.1); },
 };
 
 return { sounds };
@@ -2023,6 +2188,8 @@ class Board {
     this.moves = [];
     this.lastMove = null;
     this.hintMove = null;
+    this.markSq = null;
+    this.badges = {};
     this.drag = null;
     this.soundOn = true;
     this.build();
@@ -2061,6 +2228,8 @@ class Board {
     this.moves = [];
     this.lastMove = null;
     this.hintMove = null;
+    this.markSq = null;
+    this.badges = {};
     this.render();
   }
 
@@ -2068,10 +2237,23 @@ class Board {
     this.game = game;
     this.selected = null;
     this.moves = [];
+    this.markSq = null;
+    this.badges = {};
     this.render();
   }
 
   setInteractive(v) { this.interactive = v; }
+
+  /* تمييز مربع واحد (تلميح القطعة) */
+  setMark(sq) { this.markSq = sq; this.render(); }
+
+  /* شارة جودة نقلة على مربع الوصول */
+  setBadge(sq, badge) {
+    if (badge) this.badges[sq] = badge; else delete this.badges[sq];
+    this.render();
+  }
+
+  clearBadges() { this.badges = {}; this.render(); }
 
   flip() {
     this.orientation = this.orientation === 'w' ? 'b' : 'w';
@@ -2103,6 +2285,12 @@ class Board {
       if (this.showCoords && leftCol) html += `<span class="coord coord-l">${r + 1}</span>`;
       cell.innerHTML = html;
 
+      if (this.badges && this.badges[sq]) {
+        const b = this.badges[sq];
+        html += `<span class="qbadge ${b.cls}" aria-label="${b.label}">${b.short}</span>`;
+        cell.innerHTML = html;
+      }
+      if (this.markSq === sq) cell.classList.add('marksq');
       if (this.lastMove && (sq === this.lastMove.from || sq === this.lastMove.to)) cell.classList.add('last');
       if (this.hintMove && (sq === this.hintMove.from || sq === this.hintMove.to)) cell.classList.add('hint');
       if (this.selected === sq) cell.classList.add('sel');
@@ -2256,7 +2444,10 @@ class Board {
     this.render();
 
     if (this.soundOn) {
-      if (g.inCheck()) sounds.check();
+      const st = g.status();
+      if (st.over && st.reason === 'checkmate') sounds.mate();
+      else if (g.inCheck()) sounds.check();
+      else if (move.promo) sounds.promote();
       else if (move.flag === 'castleK' || move.flag === 'castleQ') sounds.castle();
       else if (wasCapture) sounds.capture();
       else sounds.move();
@@ -3299,51 +3490,398 @@ const arNum = (n) => String(n).split('').map((d) => AR_NUM[+d]).join('');
 return { parseFen, reach, diagram, plate, ornament, arNum };
 })();
 
+__m["training.js"] = (function(){
+/* إحصائيات التدريب: سلاسل، نتائج، وجدول تكرار متباعد (spaced repetition) */
+const { store } = __m["store.js"];
+
+/* فواصل الدورات بالأيام — بتطول كل دورة */
+const REP_DAYS = [0, 1, 3, 7, 16, 30, 60, 120];
+
+const DAY = 86400000;
+
+function all() {
+  return store.get('train', {}) || {};
+}
+
+function save(data) {
+  store.set('train', data);
+}
+
+function setStats(setId) {
+  const t = all()[setId] || {};
+  return {
+    attempts: t.attempts || 0,
+    solved: t.solved || 0,
+    streak: t.streak || 0,
+    bestStreak: t.bestStreak || 0,
+    bestTime: t.bestTime || 0,
+    rounds: t.rounds || { n: 0, due: 0, lastTime: 0, history: [] },
+  };
+}
+
+function recordAttempt(setId, ok) {
+  const data = all();
+  const t = data[setId] || {};
+  t.attempts = (t.attempts || 0) + 1;
+  if (ok) {
+    t.solved = (t.solved || 0) + 1;
+    t.streak = (t.streak || 0) + 1;
+    t.bestStreak = Math.max(t.bestStreak || 0, t.streak);
+  } else {
+    t.streak = 0;
+  }
+  data[setId] = t;
+  save(data);
+  return setStats(setId);
+}
+
+function resetStreak(setId) {
+  const data = all();
+  const t = data[setId] || {};
+  t.streak = 0;
+  data[setId] = t;
+  save(data);
+}
+
+/* دورة تكرار: كل ما تخلص الدورة، الدورة الجاية بتستنى فترة أطول */
+function roundInfo(setId) {
+  const s = setStats(setId);
+  const r = s.rounds;
+  const n = r.n || 0;
+  const due = r.due || 0;
+  const now = Date.now();
+  const daysLeft = due ? Math.ceil((due - now) / DAY) : 0;
+  return {
+    n,
+    due,
+    daysLeft: Math.max(0, daysLeft),
+    ready: !due || due <= now,
+    nextGap: REP_DAYS[Math.min(n, REP_DAYS.length - 1)],
+    lastTime: r.lastTime || 0,
+    bestTime: s.bestTime || 0,
+    history: r.history || [],
+  };
+}
+
+function completeRound(setId, seconds) {
+  const data = all();
+  const t = data[setId] || {};
+  const r = t.rounds || { n: 0, due: 0, lastTime: 0, history: [] };
+  r.n = (r.n || 0) + 1;
+  r.lastTime = seconds;
+  r.history = (r.history || []).concat([{ n: r.n, seconds, at: Date.now() }]).slice(-20);
+  const gap = REP_DAYS[Math.min(r.n, REP_DAYS.length - 1)];
+  r.due = Date.now() + gap * DAY;
+  t.rounds = r;
+  if (!t.bestTime || seconds < t.bestTime) t.bestTime = seconds;
+  data[setId] = t;
+  save(data);
+  return roundInfo(setId);
+}
+
+/* صيغة عربية سليمة لعدد الأيام */
+function daysLabel(n) {
+  const d = String(n).replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[Number(x)]);
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومين';
+  if (n <= 10) return d + ' أيام';
+  return d + ' يوم';
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const rest = String(s % 60).padStart(2, '0');
+  return m + ':' + rest;
+}
+
+return { setStats, recordAttempt, resetStreak, roundInfo, completeRound, daysLabel, fmtTime, REP_DAYS };
+})();
+
+__m["trainer.js"] = (function(){
+/* مدرّب موضع واحد: تغذية راجعة فورية، تلميحات متدرجة، إعادة بدون تصفير،
+   ردود الخصم في التمارين المتعددة، وحل خطوة بخطوة. */
+const { Board } = __m["board.js"];
+const { Chess, searchBestMove, typeOf, colorOf, WHITE, BLACK } = __m["engine.js"];
+const { sounds } = __m["sounds.js"];
+const { recordAttempt } = __m["training.js"];
+const { icon } = __m["icons.js"];
+
+const VAL = [0, 100, 320, 330, 500, 900, 0];
+
+function sameMove(a, b) {
+  return a && b && a.from === b.from && a.to === b.to && (a.promo || 0) === (b.promo || 0);
+}
+
+/* سبب عربي قصير للنقلة الغلط — محسوب من المحرك، مش تخمين */
+function whyWrong(before, move) {
+  const after = before.clone();
+  after.makeMove(move);
+  if (after.isCheckmate()) return '';
+  const reply = searchBestMove(after, { depth: 2, timeMs: 120 });
+  if (reply.move) {
+    const g2 = after.clone();
+    g2.makeMove(reply.move);
+    if (g2.isCheckmate()) return 'كده الخصم عنده كش مات في النقلة الجاية.';
+  }
+  const target = move.to;
+  const cheapAttacker = after.legalMoves().some((r) => r.to === target && VAL[typeOf(r.piece)] < VAL[typeOf(move.piece)] - 30);
+  if (cheapAttacker) return 'القطعة اللي حرّكتها بقت في مرمى الخصم.';
+
+  const best = searchBestMove(before, { depth: 2, timeMs: 140 });
+  const afterReply = searchBestMove(after, { depth: 2, timeMs: 140 });
+  const loss = Math.round(best.score - (-afterReply.score));
+  if (loss > 320) return 'الحركة دي بتضيّع قطعة.';
+  if (loss > 120) return 'الحركة دي بتضعّف موقفك.';
+  return 'قريبة، بس فيه نقلة أقوى.';
+}
+
+function createTrainer(host, spec) {
+  const startFen = spec.fen;
+  const line = (spec.line || spec.solution || []).slice();
+  const alts = (spec.alternatives || []).slice();
+  const startSide = spec.side || (new Chess(startFen).turn === WHITE ? 'w' : 'b');
+
+  host.innerHTML = `
+    <div class="tr">
+      <div class="tr-head">
+        <span class="tr-prompt">${spec.prompt || 'نفّذ الحل على الرقعة.'}</span>
+        <span class="tr-step sh-small"></span>
+      </div>
+      <div class="tr-board"></div>
+      <div class="tr-fb" role="status"></div>
+      <div class="tr-actions">
+        <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm tr-hint">${icon('bulb')} تلميح</button>
+        <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm tr-retry">${icon('undo')} من الأول</button>
+        <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm tr-show">${icon('eye')} اعرض الحل</button>
+      </div>
+    </div>`;
+
+  const fb = host.querySelector('.tr-fb');
+  const stepEl = host.querySelector('.tr-step');
+  const hintBtn = host.querySelector('.tr-hint');
+
+  /* خطة النقلات محسوبة من الوضع الابتدائي قبل أي لعب */
+  const plan = [];
+  const altMoves = [];
+  {
+    const g = new Chess(startFen);
+    for (const san of line) {
+      const mv = g.sanToMove(san);
+      if (!mv) break;
+      plan.push({ san, move: { from: mv.from, to: mv.to, promo: mv.promo || 0 } });
+      g.makeMove(mv);
+    }
+    for (const a of alts) {
+      const am = new Chess(startFen).sanToMove(a);
+      if (am) altMoves.push({ san: a, move: { from: am.from, to: am.to, promo: am.promo || 0 } });
+    }
+  }
+
+  let game = new Chess(startFen);
+  const board = new Board(host.querySelector('.tr-board'), {
+    game,
+    playerColor: startSide,
+    showCoords: !!spec.coords,
+    onMove: (move) => onPlayerMove(move),
+  });
+
+  const state = { step: 0, tries: 0, hint: 0, solved: false, shown: false, busy: false, playing: false };
+
+  function expected() {
+    const item = plan[state.step];
+    if (!item) return [];
+    return state.step === 0 ? [item.move].concat(altMoves.map((a) => a.move)) : [item.move];
+  }
+
+  function setFb(html, kind) {
+    fb.className = 'tr-fb ' + (kind || '');
+    fb.innerHTML = html;
+  }
+
+  function progress() {
+    const total = Math.ceil(line.length / 2);
+    const done = Math.floor(state.step / 2);
+    stepEl.textContent = total > 1 ? `${Math.min(done + 1, total)} / ${total}` : '';
+  }
+
+  function onPlayerMove(move) {
+    if (state.busy || state.solved || state.playing) return;
+    // نقلات الخصم بتمر من نفس المسار؛ نتجاهلها هنا
+    if (colorOf(move.piece) !== (startSide === 'w' ? WHITE : BLACK)) return;
+    const want = expected();
+    const ok = want.some((w) => sameMove(w, move));
+    if (ok) {
+      const san = line[state.step];
+      state.step += 1;
+      state.hint = 0;
+      hintBtn.innerHTML = `${icon('bulb')} تلميح`;
+      sounds.success();
+      const why = (spec.explain && (spec.explain[san] || spec.explain[state.step - 1])) || '';
+      setFb(`<b class="good">${icon('check')} صح.</b> ${why || spec.success || ''}`, 'ok');
+      if (spec.setId) recordAttempt(spec.setId, true);
+      if (spec.onAttempt) spec.onAttempt(true, san);
+      progress();
+      if (state.step < line.length) {
+        opponentReply();
+      } else {
+        finish(true);
+      }
+    } else {
+      state.tries += 1;
+      sounds.error();
+      const reason = whyWrong(game.clone(), move) || '';
+      game.undoMove();
+      board.lastMove = null;
+      board.render();
+      setFb(`<b class="bad">مش دي.</b> ${reason} جرّب تاني${state.hint ? '' : '، أو خد تلميح'}.`, 'bad');
+      if (spec.setId) recordAttempt(spec.setId, false);
+      if (spec.onAttempt) spec.onAttempt(false, null);
+    }
+  }
+
+  function opponentReply() {
+    state.busy = true;
+    board.setInteractive(false);
+    const san = line[state.step];
+    setFb(`<span class="sh-muted">الخصم بيلعب…</span>`, '');
+    setTimeout(() => {
+      const mv = game.sanToMove(san);
+      if (!mv) { state.busy = false; finish(true); return; }
+      board.play(mv);
+      state.step += 1;
+      state.busy = false;
+      board.setInteractive(true);
+      const why = (spec.explain && spec.explain[san]) || '';
+      setFb(why ? `<span class="sh-muted">${why}</span>` : `<span class="sh-muted">كمّل: دورك تاني.</span>`, '');
+      progress();
+      if (state.step >= line.length) finish(true);
+    }, spec.replyDelay ?? 520);
+  }
+
+  function finish(solved) {
+    state.solved = !!solved;
+    if (solved) {
+      board.setInteractive(false);
+      const tail = spec.done && spec.success ? ' — ' : '';
+      setFb(`<b class="good">${icon('check')} ${spec.done || 'صح'}</b>${tail}${spec.success || ''}`, 'ok');
+      if (spec.onSolved) spec.onSolved({ tries: state.tries, hints: state.hint });
+    }
+  }
+
+  /* ---------- الأزرار ---------- */
+  hintBtn.addEventListener('click', () => {
+    if (state.solved) return;
+    state.hint = Math.min(3, state.hint + 1);
+    hintBtn.innerHTML = `${icon('bulb')} تلميح ${state.hint}/3`;
+    const want = expected()[0];
+    if (state.hint === 1) {
+      setFb(`${icon('bulb')} ${spec.hint || 'دوّر على أقوى نقلة: كش، أكل، أو تهديد.'}`, 'hint');
+      sounds.click();
+    } else if (state.hint === 2 && want) {
+      board.setMark(want.from);
+      setFb(`${icon('bulb')} القطعة اللي المفروض تتحرك متميّزة على الرقعة.`, 'hint');
+      sounds.click();
+    } else if (want) {
+      board.setMark(null);
+      board.showHint(want);
+      const sanNow = (plan[state.step] && plan[state.step].san) || '';
+      setFb(`${icon('bulb')} النقلة هي <b>${sanNow}</b>.`, 'hint');
+      sounds.click();
+    }
+  });
+
+  host.querySelector('.tr-retry').addEventListener('click', () => {
+    reset();
+    setFb('من الأول. نفس الوضع، جرّب تاني.', '');
+  });
+
+  host.querySelector('.tr-show').addEventListener('click', () => {
+    if (state.solved || state.busy) return;
+    state.shown = true;
+    state.playing = true;
+    board.setInteractive(false);
+    showStep();
+  });
+
+  function showStep() {
+    if (state.step >= line.length) { finish(true); return; }
+    const san = line[state.step];
+    const mv = game.sanToMove(san);
+    if (!mv) { finish(true); return; }
+    board.play(mv);
+    state.step += 1;
+    const why = (spec.explain && spec.explain[san]) || '';
+    const who = state.step % 2 === 1 ? 'إنت' : 'الخصم';
+    setFb(`<span class="sh-muted">${who}: <b>${san}</b>${why ? ' — ' + why : ''}</span>`, '');
+    progress();
+    setTimeout(showStep, 1100);
+  }
+
+  function reset() {
+    game = new Chess(startFen);
+    board.setGame(game);
+    board.playerColor = startSide;
+    board.setInteractive(true);
+    board.lastMove = null;
+    board.hintMove = null;
+    board.setMark(null);
+    board.render();
+    state.step = 0;
+    state.tries = 0;
+    state.hint = 0;
+    state.solved = false;
+    state.shown = false;
+    state.busy = false;
+    state.playing = false;
+    hintBtn.innerHTML = `${icon('bulb')} تلميح`;
+    progress();
+  }
+
+  progress();
+  setFb(`<span class="sh-muted">دورك: نفّذ المطلوب على الرقعة.</span>`, '');
+
+  return {
+    reset,
+    board,
+    isSolved: () => state.solved,
+    wasShown: () => state.shown,
+    destroy: () => board.destroy(),
+    element: host,
+  };
+}
+
+return { createTrainer };
+})();
+
 __m["page-lessons.js"] = (function(){
 /* الدروس: قائمة + صفحة درس تفاعلي */
-const { Board } = __m["board.js"];
-const { Chess, WHITE, BLACK } = __m["engine.js"];
 const { LESSONS } = __m["data-lessons.js"];
 const { COACHES } = __m["data-coaches.js"];
 const { store } = __m["store.js"];
 const { toast } = __m["ui.js"];
-const { sounds } = __m["sounds.js"];
 const { icon, em } = __m["icons.js"];
 const { DEEP } = __m["data-lessons_deep.js"];
 const { diagram, plate, ornament, arNum } = __m["art.js"];
+const { createTrainer } = __m["trainer.js"];
 
 const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', castle: 'r', promotion: 'p', fork: 'n', opening: 'p' };
 
 function mountTry(host, spec) {
-  const game = new Chess(spec.fen);
-  const all = spec.solution.concat(spec.alternatives || []).map((san) => new Chess(spec.fen).sanToMove(san)).filter(Boolean);
   const fb = host.querySelector('.try-fb');
-  const board = new Board(host.querySelector('.try-board'), {
-    game, playerColor: 'both', showCoords: false,
-    onMove: (move) => {
-      const ok = all.some((w) => w.from === move.from && w.to === move.to && (w.promo || 0) === (move.promo || 0));
-      if (ok) {
-        sounds.win();
-        fb.innerHTML = `<b class="good">${icon('check')} صح.</b> ${spec.success}`;
-        host.classList.add('solved');
-        board.setInteractive(false);
-      } else {
-        sounds.error();
-        game.undoMove(); board.lastMove = null; board.render();
-        fb.innerHTML = '<b class="bad">مش دي.</b> جرّب تاني أو خد تلميح.';
-      }
-    },
+  const tr = createTrainer(host.querySelector('.try-board'), {
+    setId: spec.setId || 'lessons',
+    fen: spec.fen,
+    line: spec.solution,
+    alternatives: spec.alternatives || [],
+    prompt: spec.prompt,
+    hint: spec.hint,
+    explain: spec.explain || {},
+    success: spec.success,
+    done: 'صح',
+    onSolved: () => { host.classList.add('solved'); fb.textContent = ''; },
   });
-  host.querySelector('.try-hint').addEventListener('click', () => {
-    fb.innerHTML = `${icon('bulb')} ${spec.hint}`;
-    const w = all[0];
-    const hm = game.legalMoves().find((mv) => w && mv.from === w.from && mv.to === w.to);
-    if (hm) board.showHint(hm);
-  });
-  host.querySelector('.try-reset').addEventListener('click', () => {
-    game.load(spec.fen); board.lastMove = null; board.hintMove = null; board.setInteractive(true); board.render();
-    host.classList.remove('solved'); fb.textContent = '';
-  });
+  return tr;
 }
 
 
@@ -3362,10 +3900,6 @@ function stepsHTML(steps) {
               <div class="st-try-h">${icon('target')} جرّب: ${st.try.prompt}</div>
               <div class="try-board"></div>
               <div class="try-fb sh-small"></div>
-              <div class="sh-row" style="margin-top:.4rem">
-                <button class="sh-btn sh-btn-ghost sh-btn-sm try-hint">${icon('bulb')} تلميح</button>
-                <button class="sh-btn sh-btn-ghost sh-btn-sm try-reset">${icon('undo')} من الأول</button>
-              </div>
             </div>` : ''}
           </figure>
         </section>`).join('');
@@ -3493,12 +4027,8 @@ function renderLesson(root, id, ctx) {
       <div>
         <div class="sh-card" style="padding:.8rem">
           <div id="taskBoard"></div>
-          <div id="taskFeedback" class="sh-small" style="margin-top:.6rem;min-height:2.4rem;color:var(--muted)">
-            ${lesson.task ? 'دورك: نفّذ المطلوب على الرقعة.' : 'الدرس ده شرح بدون تمرين.'}
-          </div>
+          ${lesson.task ? '' : '<p class="sh-small sh-muted" style="margin:.6rem 0 0">الدرس ده شرح بدون تمرين.</p>'}
           <div class="sh-row" style="margin-top:.4rem">
-            ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="hintBtn">${icon('bulb')} تلميح</button>` : ''}
-            ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="retryBtn">${icon('undo')} من الأول</button>` : ''}
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="doneBtn" style="margin-inline-start:auto">${icon('check')} علّم كمكتمل</button>
           </div>
         </div>
@@ -3507,59 +4037,26 @@ function renderLesson(root, id, ctx) {
     </div>`;
 
   if (DEEP[lesson.id]) mountTries(root, DEEP[lesson.id].steps);
-  const fb = root.querySelector('#taskFeedback');
-  let board = null;
-  let solved = false;
 
   if (lesson.task) {
-    const startFen = lesson.task.fen;
-    const game = new Chess(startFen);
-    const wanted = lesson.task.solution
-      .map((san) => { const g = new Chess(startFen); return g.sanToMove(san); })
-      .filter(Boolean)
-      .map((mv) => ({ from: mv.from, to: mv.to, promo: mv.promo || 0 }));
-    const alts = (lesson.task.alternatives || []).map((san) => { const g = new Chess(startFen); return g.sanToMove(san); })
-      .filter(Boolean).map((mv) => ({ from: mv.from, to: mv.to, promo: mv.promo || 0 }));
-    const all = wanted.concat(alts);
-
-    board = new Board(root.querySelector('#taskBoard'), {
-      game,
-      playerColor: 'both',
-      showCoords: false,
-      onMove: (move) => {
-        const ok = all.some((w) => w.from === move.from && w.to === move.to && (w.promo || 0) === (move.promo || 0));
-        if (ok) {
-          solved = true;
-          sounds.win();
-          fb.innerHTML = `<span style="color:var(--good);font-weight:700">${icon('check')} صح! </span>${lesson.task.success}`;
-          if (store.markDone('lessons', lesson.id)) {
-            window.dispatchEvent(new Event('sh:xp'));
-            toast('+10 نقاط', 'good', 1600);
-          }
-          board.setInteractive(false);
-        } else {
-          sounds.error();
-          game.undoMove();
-          board.lastMove = null;
-          board.render();
-          fb.innerHTML = '<span style="color:var(--danger);font-weight:700">مش دي الحركة. </span>جرّب تاني، أو خد تلميح.';
+    const taskHost = root.querySelector('#taskBoard');
+    taskHost.classList.add('sh-task-trainer');
+    const tr = createTrainer(taskHost, {
+      setId: 'lesson:' + lesson.id,
+      fen: lesson.task.fen,
+      line: lesson.task.solution,
+      alternatives: lesson.task.alternatives || [],
+      prompt: lesson.task.prompt,
+      hint: lesson.task.hint,
+      explain: lesson.task.explain || {},
+      success: lesson.task.success,
+      done: 'صح',
+      onSolved: () => {
+        if (store.markDone('lessons', lesson.id)) {
+          window.dispatchEvent(new Event('sh:xp'));
+          toast('+10 نقاط', 'good', 1600);
         }
       },
-    });
-
-    root.querySelector('#hintBtn').addEventListener('click', () => {
-      fb.innerHTML = `${icon('bulb')} ${lesson.task.hint}`;
-      const hintMove = game.legalMoves().find((mv) => mv.from === wanted[0].from && mv.to === wanted[0].to);
-      if (hintMove) board.showHint(hintMove);
-    });
-    root.querySelector('#retryBtn').addEventListener('click', () => {
-      game.load(startFen);
-      board.lastMove = null;
-      board.hintMove = null;
-      board.setInteractive(true);
-      board.render();
-      solved = false;
-      fb.textContent = 'من الأول. جرب تاني.';
     });
   }
 
@@ -3576,6 +4073,184 @@ function renderLesson(root, id, ctx) {
 }
 
 return { stepsHTML, mountTries, quizHTML, mountQuiz, render };
+})();
+
+__m["drill.js"] = (function(){
+/* جولة تدريب: سلسلة تمارين ورا بعض، بمؤقت وسلسلة نجاح وشاشة نتيجة */
+const { createTrainer } = __m["trainer.js"];
+const { setStats, completeRound, roundInfo, fmtTime, daysLabel } = __m["training.js"];
+const { sounds } = __m["sounds.js"];
+const { icon } = __m["icons.js"];
+const { toast } = __m["ui.js"];
+
+function startDrill(opts) {
+  const items = opts.items || [];
+  if (!items.length) { toast('مفيش تمارين في المجموعة دي.', 'info'); return null; }
+  const setId = opts.setId || 'drill';
+  const before = roundInfo(setId);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'drill';
+  wrap.innerHTML = `
+    <div class="drill-box" role="dialog" aria-modal="true">
+      <header class="drill-head">
+        <b class="drill-title">${opts.title || 'جولة تدريب'}</b>
+        <div class="drill-stats">
+          <span class="drill-stat" data-s="idx">٠ / ${items.length}</span>
+          <span class="drill-stat" data-s="time">0:00</span>
+          <span class="drill-stat drill-streak" data-s="streak">سلسلة ٠</span>
+          <button type="button" class="drill-close" aria-label="اقفل">×</button>
+        </div>
+      </header>
+      <div class="drill-bar"><span></span></div>
+      <div class="drill-body"></div>
+      <div class="drill-foot">
+        <span class="sh-small sh-muted drill-hintline">${opts.note || 'حل التمارين بالترتيب. الغلط مش بيوقف الجولة.'}</span>
+        <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm drill-skip">تخطي ${icon('arrowLeft')}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+
+  const body = wrap.querySelector('.drill-body');
+  const bar = wrap.querySelector('.drill-bar span');
+  const idxEl = wrap.querySelector('[data-s="idx"]');
+  const timeEl = wrap.querySelector('[data-s="time"]');
+  const streakEl = wrap.querySelector('[data-s="streak"]');
+  const skipBtn = wrap.querySelector('.drill-skip');
+
+  const st = { i: 0, solved: 0, tries: 0, streak: 0, bestStreak: 0, t0: Date.now(), timer: null, trainer: null, done: false };
+  const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+
+  function paint() {
+    idxEl.textContent = `${ar(Math.min(st.i + 1, items.length))} من ${ar(items.length)}`;
+    bar.style.width = `${Math.round((st.i / items.length) * 100)}%`;
+    streakEl.textContent = `سلسلة ${ar(st.streak)}`;
+    streakEl.classList.toggle('hot', st.streak >= 3);
+    timeEl.textContent = fmtTime((Date.now() - st.t0) / 1000);
+  }
+
+  st.timer = setInterval(() => {
+    if (st.done) return;
+    timeEl.textContent = fmtTime((Date.now() - st.t0) / 1000);
+  }, 500);
+
+  function mount(i) {
+    st.i = i;
+    paint();
+    if (i >= items.length) { finish(); return; }
+    const it = items[i];
+    body.innerHTML = `<div class="drill-item"></div>`;
+    st.trainer = createTrainer(body.querySelector('.drill-item'), {
+      ...it,
+      setId,
+      onAttempt: (ok) => {
+        if (ok) {
+          st.solved += 1;
+          st.streak += 1;
+          st.bestStreak = Math.max(st.bestStreak, st.streak);
+          if (st.streak > 0 && st.streak % 3 === 0) sounds.streak();
+        } else {
+          st.tries += 1;
+          st.streak = 0;
+        }
+        paint();
+      },
+      onSolved: () => {
+        setTimeout(() => { if (!st.done) mount(st.i + 1); }, 900);
+      },
+    });
+  }
+
+  function finish() {
+    if (st.done) return;
+    st.done = true;
+    clearInterval(st.timer);
+    const secs = Math.round((Date.now() - st.t0) / 1000);
+    const prevBest = setStats(setId).bestTime;
+    const total = items.length;
+    const acc = st.solved + st.tries > 0 ? Math.round((st.solved / (st.solved + st.tries)) * 100) : 0;
+    const round = completeRound(setId, secs);
+    sounds.finish();
+    bar.style.width = '100%';
+    skipBtn.style.display = 'none';
+    const stars = acc >= 90 ? 3 : acc >= 70 ? 2 : 1;
+    body.innerHTML = `
+      <div class="drill-result">
+        <div class="drill-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+        <h3>خلصت الجولة</h3>
+        <div class="drill-grid">
+          <div><b>${ar(st.solved)} / ${ar(total)}</b><span>محلول</span></div>
+          <div><b>${ar(acc)}٪</b><span>دقة</span></div>
+          <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
+          <div><b>${ar(st.bestStreak)}</b><span>أطول سلسلة</span></div>
+        </div>
+        <p class="sh-small sh-muted">دي الدورة رقم ${ar(round.n)}. الدورة الجاية بعد ${daysLabel(round.daysLeft || round.nextGap)}${prevBest && secs < prevBest ? ' — ده أحسن وقت ليك!' : ''}.</p>
+        <div class="sh-row" style="justify-content:center;margin-top:.8rem">
+          <button type="button" class="sh-btn sh-btn-primary drill-again">دورة تانية</button>
+          <button type="button" class="sh-btn sh-btn-ghost drill-exit">اقفل</button>
+        </div>
+      </div>`;
+    body.querySelector('.drill-again').addEventListener('click', () => {
+      st.done = false; st.i = 0; st.solved = 0; st.tries = 0; st.streak = 0; st.bestStreak = 0; st.t0 = Date.now();
+      skipBtn.style.display = '';
+      st.timer = setInterval(() => { if (st.done) return; timeEl.textContent = fmtTime((Date.now() - st.t0) / 1000); }, 500);
+      mount(0);
+    });
+    body.querySelector('.drill-exit').addEventListener('click', close);
+    if (opts.onFinish) opts.onFinish({ solved: st.solved, total, secs, acc, round });
+  }
+
+  function close() {
+    st.done = true;
+    clearInterval(st.timer);
+    if (st.trainer && st.trainer.destroy) st.trainer.destroy();
+    wrap.remove();
+    document.removeEventListener('keydown', onKey);
+    if (opts.onClose) opts.onClose();
+  }
+
+  function onKey(e) { if (e.key === 'Escape') close(); }
+
+  wrap.querySelector('.drill-close').addEventListener('click', close);
+  skipBtn.addEventListener('click', () => { st.streak = 0; st.tries += 1; mount(st.i + 1); });
+  document.addEventListener('keydown', onKey);
+
+  mount(0);
+  return { close, stats: st };
+}
+
+/* بناء عناصر جولة من بيانات كتاب أو درس */
+function itemsFromChapter(ch) {
+  const out = [];
+  (ch.sections || []).forEach((sec, i) => {
+    if (!sec.try) return;
+    out.push({
+      fen: sec.try.fen,
+      line: sec.try.solution || [],
+      alternatives: sec.try.alternatives || [],
+      prompt: sec.try.prompt,
+      hint: sec.try.hint,
+      success: sec.try.success,
+      explain: sec.try.explain || {},
+      label: `تمرين ${i + 1}`,
+    });
+  });
+  if (ch.task) {
+    out.push({
+      fen: ch.task.fen,
+      line: ch.task.solution || [],
+      alternatives: ch.task.alternatives || [],
+      prompt: ch.task.prompt,
+      hint: ch.task.hint,
+      success: ch.task.success,
+      explain: ch.task.explain || {},
+      label: 'التمرين الأخير',
+    });
+  }
+  return out;
+}
+
+return { startDrill, itemsFromChapter };
 })();
 
 __m["data-library2.js"] = (function(){
@@ -4814,6 +5489,9 @@ const { Board } = __m["board.js"];
 const { Chess } = __m["engine.js"];
 const { stepsHTML, mountTries, quizHTML, mountQuiz } = __m["page-lessons.js"];
 const { plate, ornament } = __m["art.js"];
+const { createTrainer } = __m["trainer.js"];
+const { startDrill, itemsFromChapter } = __m["drill.js"];
+const { roundInfo, fmtTime } = __m["training.js"];
 const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
 const { BOOKS, bookById } = __m["data-library.js"];
 const { OPENINGS, OPENING_PATH } = __m["data-openings.js"];
@@ -4896,8 +5574,42 @@ function bookView(root, id) {
           </div>
           ${done[ch.id] ? `<span class="sh-chip brand">${icon('check')}</span>` : '<span class="sh-chip">ابدأ</span>'}
         </a>`).join('')}
-    </div>`;
+    </div>
+
+    ${repRows(book).length ? `
+    <h2 style="margin-top:1.6rem">دورات التكرار</h2>
+    <p class="sh-muted sh-small">نفس تمارين الفصل بترجعلك على فترات: بعد يوم، ٣ أيام، أسبوع… كل دورة أسرع من اللي قبلها.</p>
+    <div class="rep-list">
+      ${repRows(book).map((r) => `
+        <div class="rep-item">
+          <div style="flex:1">
+            <b class="sh-small">${r.title}</b>
+            <div class="sh-small sh-muted">${r.info.n ? `دورة ${r.info.n} · ${r.info.ready ? 'جاهزة' : `بعد ${r.info.daysLeft} يوم`}` : 'لسه ما بدأتش'}${r.info.bestTime ? ` · أحسن وقت ${fmtTime(r.info.bestTime)}` : ''}</div>
+          </div>
+          <button type="button" class="sh-btn sh-btn-sm ${r.info.ready ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-rep="${r.ch.id}" ${r.items.length ? '' : 'disabled'}>ابدأ دورة</button>
+        </div>`).join('')}
+    </div>` : ''}`;
+
+  root.querySelectorAll('[data-rep]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ch = book.chapters.find((x) => x.id === btn.dataset.rep);
+      if (!ch) return;
+      startDrill({
+        title: `تكرار: ${ch.title}`,
+        setId: `book:${book.id}:${ch.id}`,
+        note: 'جولة تكرار سريعة على تمارين الفصل.',
+        items: itemsFromChapter(ch),
+        onFinish: () => { const n = roundInfo(`book:${book.id}:${ch.id}`); btn.textContent = `دورة ${n.n + 1}`; },
+      });
+    });
+  });
   return null;
+}
+
+function repRows(book) {
+  return book.chapters
+    .map((ch) => ({ ch, title: ch.title, items: itemsFromChapter(ch), info: roundInfo(`book:${book.id}:${ch.id}`) }))
+    .filter((r) => r.items.length);
 }
 
 function chapterView(root, bookId, chapterId) {
@@ -4937,13 +5649,8 @@ function chapterView(root, bookId, chapterId) {
       </div>
       <div>
         <div class="sh-card" style="padding:.8rem">
-          <div id="bookBoard"></div>
-          <div class="sh-small sh-muted" style="margin-top:.5rem">${ch.diagram.caption}</div>
-          <div id="bookTask" class="sh-small" style="margin-top:.6rem;min-height:2.4rem;color:var(--muted)">
-            ${ch.task ? 'دورك: نفّذ المطلوب على الرقعة.' : 'اتأمل الوضع، وبعدين اقرا الفصل اللي بعده.'}
-          </div>
+          ${ch.task ? '<div id="bookTask"></div>' : `<div id="bookBoard"></div><div class="sh-small sh-muted" style="margin-top:.5rem">${ch.diagram.caption}</div>`}
           <div class="sh-row" style="margin-top:.4rem">
-            ${ch.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="bookHint">${icon('bulb')} تلميح</button>` : ''}
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="bookDone" style="margin-inline-start:auto">${icon('check')} علّم كمقروء</button>
           </div>
         </div>
@@ -4954,36 +5661,25 @@ function chapterView(root, bookId, chapterId) {
 
   if (ch.sections) mountTries(root, ch.sections);
   if (ch.quiz) mountQuiz(root, ch.quiz);
-  const game = new Chess(ch.task ? ch.task.fen : ch.diagram.fen);
-  const board = new Board(root.querySelector('#bookBoard'), {
-    game,
-    playerColor: ch.task ? 'both' : 'none',
-    interactive: !!ch.task,
-    showCoords: false,
-  });
-  const fb = root.querySelector('#bookTask');
-
   if (ch.task) {
-    const startFen = ch.task.fen;
-    const g0 = new Chess(startFen);
-    const target = g0.sanToMove(ch.task.solution[0]);
-    board.onMove = (move) => {
-      if (target && move.from === target.from && move.to === target.to && (target.promo || 0) === (move.promo || 0)) {
-        sounds.win();
-        fb.innerHTML = `<span style="color:var(--good);font-weight:700">${icon('check')} صح! </span>${ch.task.success}`;
-        markDone();
-        board.setInteractive(false);
-      } else {
-        sounds.error();
-        game.undoMove();
-        board.lastMove = null;
-        board.render();
-        fb.innerHTML = '<span style="color:var(--danger);font-weight:700">مش دي. </span>جرّب تاني.';
-      }
-    };
-    root.querySelector('#bookHint').addEventListener('click', () => {
-      fb.innerHTML = `${icon('bulb')} ${ch.task.hint}`;
-      if (target) board.showHint(target);
+    createTrainer(root.querySelector('#bookTask'), {
+      setId: `book:${book.id}:${ch.id}`,
+      fen: ch.task.fen,
+      line: ch.task.solution,
+      alternatives: ch.task.alternatives || [],
+      prompt: ch.task.prompt,
+      hint: ch.task.hint,
+      explain: ch.task.explain || {},
+      success: ch.task.success,
+      done: 'صح',
+      onSolved: markDone,
+    });
+  } else {
+    new Board(root.querySelector('#bookBoard'), {
+      game: new Chess(ch.diagram.fen),
+      playerColor: 'none',
+      interactive: false,
+      showCoords: false,
     });
   }
 
@@ -5394,6 +6090,10 @@ const PUZZLES = [
   { id: 'p10', title: 'التجاوز', theme: 'قواعد', level: 2, fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', solution: ['exd6'], hint: 'البيدق الأسود عدى جنبك. تقدر تاكله كأنه خطوة واحدة.', type: 'win' },
   { id: 'p11', title: 'التبييت في الوقت الصح', theme: 'افتتاحية', level: 1, fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', solution: ['O-O'], hint: 'الملك في النص هدف. الأمان أولوية.', type: 'win' },
   { id: 'p12', title: 'كش مات بالرخ', theme: 'كش مات', level: 2, fen: '7k/8/6K1/8/8/8/8/R7 w - - 0 1', solution: ['Ra8#'], hint: 'الصف الثامن. ملكك على g1 بيحمي الرخ.', type: 'mate1' },
+  { id: 'p13', title: 'تضحية الوزير', theme: 'كش مات في نقلتين', level: 2, fen: '8/2p5/1Q6/8/8/1K6/3r4/1k6 w - - 0 1', solution: ['Qg1+', 'Rd1', 'Qxd1#'], hint: 'ابدأ بكش على الصف الأول. الخصم عنده رد واحد بس: يسد الطريق.', explain: { 'Qg1+': 'كش على الصف الأول. الرخ هو القطعة الوحيدة اللي تقدر تسد.', 'Rd1': 'سد الطريق بالرخ، بس الوزير واقف على نفس الصف.', 'Qxd1#': 'الوزير أكل الساد وغطى كل مربعات الهروب. مات.' }, type: 'mate2' },
+  { id: 'p14', title: 'سلم الرخين', theme: 'كش مات في نقلتين', level: 2, fen: '8/8/8/8/R6R/3K4/8/1k6 w - - 0 1', solution: ['Rhb4+', 'Kc1', 'Ra1#'], hint: 'رخ بيطرد الملك ورا، ورخ تاني بيقفل عليه. ملكك بيحمي الرخ الأول.', explain: { 'Rhb4+': 'كش بالرخ على عمود b. الملك لازم يبعد خطوة.', 'Kc1': 'الملك هرب ناحية الحرف.', 'Ra1#': 'الرخ التاني قفل الصف الأول. الملك مالوش مربع.' }, type: 'mate2' },
+  { id: 'p15', title: 'الرخ الثاني', theme: 'كش مات في نقلتين', level: 3, fen: '4k3/8/3R1K2/8/5R2/8/8/8 w - - 0 1', solution: ['Re4+', 'Kf8', 'Rd8#'], hint: 'كش بالرخ اللي على f4. الملك هيلجأ للصف الثامن، وهناك الرخ التاني بيخلص.', explain: { 'Re4+': 'كش على عمود e. ملكك على f6 سد مربعات الهروب.', 'Kf8': 'الملك لجأ لـ f8، والمربعات التانية كلها مغطاة.', 'Rd8#': 'الرخ طلع للصف الثامن. مات.' }, type: 'mate2' },
+  { id: 'p16', title: 'طرد الملك', theme: 'كش مات في نقلتين', level: 3, fen: '8/8/1R2R3/8/8/2K5/8/k7 w - - 0 1', solution: ['Ra6+', 'Kb1', 'Re1#'], hint: 'الملك في الركن. طرده بالرخ الأول، وبعدين اقفل عليه بالرخ التاني.', explain: { 'Ra6+': 'كش على عمود a. الملك ما عندهوش غير b1.', 'Kb1': 'الملك اتحرك للمربع الوحيد المتاح.', 'Re1#': 'الرخ التاني قفل الصف الأول. مات.' }, type: 'mate2' },
 ];
 
 return { PUZZLES };
@@ -5485,6 +6185,132 @@ function render(root, ctx) {
 }
 
 return { render };
+})();
+
+__m["quality.js"] = (function(){
+/* تقييم جودة النقلة: كتاب / ممتاز / جيد جدًا / جيد / غير دقيق / خطأ / خطأ فادح / عبقرية
+   كل ده محسوب بمحرك الموقع نفسه (بحث + تقييم)، ومفيش أي أرقام من أي مصدر خارجي. */
+const { Chess, WHITE, BLACK, searchBestMove, typeOf, colorOf } = __m["engine.js"];
+const { OPENINGS } = __m["data-openings.js"];
+
+/* مواضع الافتتاحيات: مفتاح الوضع → النقلات المعروفة منه */
+let BOOK = null;
+function bookIndex() {
+  if (BOOK) return BOOK;
+  BOOK = new Map();
+  for (const op of OPENINGS) {
+    const g = new Chess();
+    for (const san of op.moves || []) {
+      const mv = g.sanToMove(san);
+      if (!mv) break;
+      const key = posKey(g);
+      if (!BOOK.has(key)) BOOK.set(key, new Set());
+      BOOK.get(key).add(g.moveToSan(mv));
+      g.makeMove(mv);
+    }
+  }
+  return BOOK;
+}
+
+function posKey(game) {
+  return game.fen().split(' ').slice(0, 4).join(' ');
+}
+
+function isBookMove(fenBefore, san) {
+  const set = bookIndex().get(posKey(new Chess(fenBefore)));
+  return !!(set && set.has(san));
+}
+
+const VAL = [0, 100, 320, 330, 500, 900, 0];
+
+const QUALITY = {
+  brilliant: { key: 'brilliant', label: 'عبقرية', short: '!!', color: 'brilliant', cls: 'q-brilliant' },
+  book: { key: 'book', label: 'كتاب', short: '▤', color: 'book', cls: 'q-book' },
+  best: { key: 'best', label: 'ممتاز', short: '★', color: 'best', cls: 'q-best' },
+  excellent: { key: 'excellent', label: 'جيد جدًا', short: '✓', color: 'excellent', cls: 'q-excellent' },
+  good: { key: 'good', label: 'جيد', short: '•', color: 'good', cls: 'q-good' },
+  inaccuracy: { key: 'inaccuracy', label: 'غير دقيق', short: '?!', color: 'inaccuracy', cls: 'q-inaccuracy' },
+  mistake: { key: 'mistake', label: 'خطأ', short: '?', color: 'mistake', cls: 'q-mistake' },
+  blunder: { key: 'blunder', label: 'خطأ فادح', short: '??', color: 'blunder', cls: 'q-blunder' },
+};
+
+function materialOf(game, color) {
+  let sum = 0;
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (p && colorOf(p) === color) sum += VAL[typeOf(p)];
+  }
+  return sum;
+}
+
+/* هل النقلة ضحّت بمادة؟ (بندفع قطعة أكبر من اللي بناخده، أو بنسيب قطعة مكشوفة) */
+function isSacrifice(before, after, move, mover) {
+  const gain = move.captured ? VAL[typeOf(move.captured)] : 0;
+  const risk = VAL[typeOf(move.piece)];
+  const matBefore = materialOf(before, mover) - materialOf(before, 1 - mover);
+  const matAfter = materialOf(after, mover) - materialOf(after, 1 - mover);
+  // مادة ناقصة بعد النقلة، أو قطعة كبيرة بقت في الهوا من غير مقابل
+  if (matAfter < matBefore - 60) return true;
+  // هل الخصم يقدر ياكل القطعة اللي لعبناها ويكسب مادة؟
+  const replies = after.legalMoves();
+  const target = move.to;
+  for (const r of replies) {
+    if (r.to !== target) continue;
+    const attacker = VAL[typeOf(r.piece)];
+    const defender = risk;
+    if (attacker < defender - 40) return true;      // قطعة أرخص بتاخد الأغلى
+    if (gain < defender - 100) return true;          // مفيش مقابل كافي
+  }
+  return false;
+}
+
+/**
+ * تصنيف نقلة لاعب.
+ * @param {string} fenBefore وضع قبل النقلة
+ * @param {string} san النقلة اللي اتلعبت
+ * @param {object} opts {depth, timeMs}
+ * @returns {{key,label,short,cls,loss,cp}|null}
+ */
+function classifyMove(fenBefore, san, opts = {}) {
+  const depth = opts.depth ?? 2;
+  const timeMs = opts.timeMs ?? 160;
+  const before = new Chess(fenBefore);
+  const move = before.sanToMove(san);
+  if (!move) return null;
+  const mover = before.turn;
+
+  if (isBookMove(fenBefore, san)) return { ...QUALITY.book, loss: 0, cp: 0 };
+
+  const best = searchBestMove(before, { depth, timeMs });
+  const bestScore = best.score;
+
+  const after = before.clone();
+  after.makeMove(move);
+  let playedScore;
+  if (after.isCheckmate()) playedScore = 100000;
+  else {
+    const reply = searchBestMove(after, { depth, timeMs });
+    playedScore = -reply.score;
+  }
+  const loss = Math.max(0, Math.round(bestScore - playedScore));
+
+  // عبقرية: تضحية حقيقية، وهي أفضل نقلة أو قريبة جدًا منها، والوضع مش خسران
+  if (loss <= 20 && isSacrifice(before, after, move, mover) && playedScore > -120) {
+    return { ...QUALITY.brilliant, loss, cp: playedScore };
+  }
+
+  let q;
+  if (loss <= 15) q = QUALITY.best;
+  else if (loss <= 50) q = QUALITY.excellent;
+  else if (loss <= 110) q = QUALITY.good;
+  else if (loss <= 220) q = QUALITY.inaccuracy;
+  else if (loss <= 380) q = QUALITY.mistake;
+  else q = QUALITY.blunder;
+  return { ...q, loss, cp: playedScore };
+}
+
+return { posKey, isBookMove, classifyMove, QUALITY };
 })();
 
 __m["page-progress.js"] = (function(){
@@ -5915,6 +6741,7 @@ const { describeMove, summarize } = __m["coach.js"];
 const { store } = __m["store.js"];
 const { toast, modal } = __m["ui.js"];
 const { sounds } = __m["sounds.js"];
+const { classifyMove } = __m["quality.js"];
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -5940,6 +6767,9 @@ function render(root, ctx) {
     botTimer: null,
     moveRows: [],
     sans: [],
+    quals: [],
+    lastQual: null,
+    prevFen: START_FEN,
     coachText: 'أهلاً بيك. أنا هنا أشرح كل نقلة تلعبها. ابدأ لما تحب.',
     started: false,
   };
@@ -5953,6 +6783,7 @@ function render(root, ctx) {
       <div class="sh-row" style="margin-top:.6rem;justify-content:center">
         <span class="sh-chip" id="turnChip">دور الأبيض</span>
         <span class="sh-chip" id="evalChip">التقييم: متوازن</span>
+        <span class="sh-chip" id="qualChip" style="display:none"></span>
       </div>
     </div>
 
@@ -5979,6 +6810,21 @@ function render(root, ctx) {
           <span class="sh-small sh-muted" id="moveCount">0</span>
         </div>
         <div class="sh-moves" id="moves"><div class="sh-empty sh-small">لسه مفيش نقلات</div></div>
+      </div>
+
+      <div class="sh-card" style="padding:.6rem">
+        <b class="sh-small">شارات النقلات</b>
+        <div class="qlegend">
+          <span><i class="qmini q-brilliant">!!</i> عبقرية</span>
+          <span><i class="qmini q-book">▤</i> كتاب</span>
+          <span><i class="qmini q-best">★</i> ممتاز</span>
+          <span><i class="qmini q-excellent">✓</i> جيد جدًا</span>
+          <span><i class="qmini q-good">·</i> جيد</span>
+          <span><i class="qmini q-inaccuracy">?!</i> غير دقيق</span>
+          <span><i class="qmini q-mistake">?</i> خطأ</span>
+          <span><i class="qmini q-blunder">??</i> خطأ فادح</span>
+        </div>
+        <p class="sh-small sh-muted" style="margin:.4rem 0 0">التقييم بيتحسب بمحرك الموقع بعد كل نقلة ليك.</p>
       </div>
 
       <div class="sh-controls">
@@ -6065,11 +6911,15 @@ function render(root, ctx) {
       movesEl.innerHTML = '<div class="sh-empty sh-small">لسه مفيش نقلات</div>';
       return;
     }
+    const badge = (i) => {
+      const q = state.quals[i];
+      return q ? `<span class="qmini ${q.cls}" title="${q.label}">${q.short}</span>` : '';
+    };
     movesEl.innerHTML = state.moveRows.map((r, idx) => `
       <div class="sh-move-row">
         <span class="num">${r.n}.</span>
-        <span class="mv ${idx === state.moveRows.length - 1 && !r.b ? 'current' : ''}">${r.w}</span>
-        <span class="mv ${idx === state.moveRows.length - 1 && r.b ? 'current' : ''}">${r.b || ''}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && !r.b ? 'current' : ''}">${r.w}${badge(idx * 2)}</span>
+        <span class="mv ${idx === state.moveRows.length - 1 && r.b ? 'current' : ''}">${r.b || ''}${badge(idx * 2 + 1)}</span>
       </div>`).join('');
     movesEl.scrollTop = movesEl.scrollHeight;
   }
@@ -6086,9 +6936,35 @@ function render(root, ctx) {
     evalChip.textContent = `التقييم: ${txt}`;
   }
 
+  /* جودة النقلة: بتتحسب في الخلفية بعد ما النقلة تظهر، عشان اللعب ما يتأخرش */
+  function judgeMove(fenBefore, san, toSq, index) {
+    setTimeout(() => {
+      let q = null;
+      try { q = classifyMove(fenBefore, san, { depth: 3, timeMs: 350 }); } catch (e) { q = null; }
+      if (!q) return;
+      state.quals[index] = q;
+      state.lastQual = q;
+      if (index === state.sans.length - 1) {
+        state.board.clearBadges();
+        state.board.setBadge(toSq, q);
+        const qChip = root.querySelector('#qualChip');
+        if (qChip) {
+          qChip.className = 'sh-chip ' + q.cls;
+          qChip.textContent = q.label;
+          qChip.style.display = '';
+        }
+      }
+      updateMoves(null);
+    }, 0);
+  }
+
   function handleMove(move) {
+    const fenBefore = state.prevFen || START_FEN;
+    state.prevFen = state.game.fen();
+    const mine = colorOf(move.piece) === (state.playerColor === 'w' ? WHITE : BLACK);
     updateMoves(move);
     updateStatus();
+    if (mine && move.san) judgeMove(fenBefore, move.san, move.to, state.sans.length - 1);
     const st = state.game.status();
     if (st.over) {
       endGame(st.reason, st.result);
@@ -6198,6 +7074,9 @@ function render(root, ctx) {
     state.over = false;
     state.thinking = false;
     state.moveRows = [];
+    state.quals = [];
+    state.lastQual = null;
+    state.prevFen = START_FEN;
     state.time = { w: 600, b: 600 };
     if (color === 'random') color = Math.random() < 0.5 ? 'w' : 'b';
     if (color) state.playerColor = color;
@@ -6243,6 +7122,11 @@ function render(root, ctx) {
     state.board.selected = null;
     state.board.moves = [];
     state.board.render();
+    state.quals = state.quals.slice(0, state.sans.length);
+    state.prevFen = state.game.fen();
+    state.board.clearBadges();
+    const qc = root.querySelector('#qualChip');
+    if (qc) qc.style.display = 'none';
     updateMoves(null);
     updateStatus();
     coachEl.textContent = 'رجّعنا نقلة. فكر تاني قبل ما تلعب.';
@@ -6277,26 +7161,31 @@ return { render };
 })();
 
 __m["page-puzzles.js"] = (function(){
-/* التمارين: مسائل متحقق منها بالمحرك */
-const { Board } = __m["board.js"];
-const { Chess } = __m["engine.js"];
+/* التمارين: مسائل متحقق منها بالمحرك، مع مدرّب تفاعلي وجولة سريعة */
+const { createTrainer } = __m["trainer.js"];
+const { startDrill } = __m["drill.js"];
+const { setStats, roundInfo, fmtTime } = __m["training.js"];
 const { PUZZLES } = __m["data-puzzles.js"];
 const { store } = __m["store.js"];
-const { toast } = __m["ui.js"];
-const { sounds } = __m["sounds.js"];
+const { toast, arabicNumber } = __m["ui.js"];
 const { icon } = __m["icons.js"];
 
 function render(root, ctx) {
   const done = store.get('puzzles', {}) || {};
   const doneCount = Object.keys(done).length;
+  const stats = setStats('puzzles');
+  const round = roundInfo('puzzles');
 
   root.innerHTML = `
     <div class="sh-between" style="margin-bottom:1rem">
       <div>
         <h1 style="margin-bottom:.2rem">التمارين والمسائل</h1>
-        <p class="sh-muted sh-small" style="margin:0">كل حل متحقق منه بالمحرك. الهدف تبني عين تشوف النمط بسرعة.</p>
+        <p class="sh-muted sh-small" style="margin:0">كل حل متحقق منه بالمحرك. بتلعب على الرقعة، وبتاخد رد فعل فوري على كل نقلة.</p>
       </div>
-      <div class="sh-chip brand">${doneCount} / ${PUZZLES.length} محلولة</div>
+      <div class="sh-row" style="gap:.35rem">
+        <span class="sh-chip brand" id="pzSolved">${arabicNumber(doneCount)} من ${arabicNumber(PUZZLES.length)} محلولة</span>
+        <span class="sh-chip" id="pzStreak">سلسلة ${arabicNumber(stats.streak)}</span>
+      </div>
     </div>
 
     <div class="sh-split">
@@ -6309,124 +7198,130 @@ function render(root, ctx) {
             </div>
             <span class="sh-small sh-muted" id="pIndex"></span>
           </div>
-          <div id="puzzleBoard"></div>
+          <div id="pzTrainer"></div>
           <div class="sh-row" style="margin-top:.6rem">
-            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="hintBtn">${icon('bulb')} تلميح</button>
-            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="retryBtn">${icon('undo')} من الأول</button>
-            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="showBtn">${icon('eye')} اعرض الحل</button>
+            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">${icon('arrowRight')} السابق</button>
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="nextBtn" style="margin-inline-start:auto">التمرين التالي ${icon('arrowLeft')}</button>
           </div>
-          <div id="pFeedback" class="sh-small" style="margin-top:.6rem;min-height:2.4rem;color:var(--muted)">دورك: نفّذ الحل على الرقعة.</div>
         </div>
 
         <div class="sh-card" style="margin-top:.8rem">
-          <b class="sh-small">التمارين</b>
-          <div class="sh-row" style="margin-top:.5rem;gap:.35rem">
-            ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}">${i + 1}</button>`).join('')}
+          <div class="sh-between" style="margin-bottom:.5rem">
+            <b class="sh-small">كل التمارين</b>
+            <button class="sh-btn sh-btn-primary sh-btn-sm" id="roundBtn">${icon('target')} جولة سريعة</button>
+          </div>
+          <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
+            ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" title="${p.title}">${i + 1}</button>`).join('')}
           </div>
         </div>
       </div>
 
-      <div class="sh-card">
-        <h3>إزاي تستفيد من التمارين؟</h3>
-        <ul class="sh-small sh-muted">
-          <li>اقرا المطلوب: كش مات، ولا مكسب مادة.</li>
-          <li>عدّ قطع الخصم ومربعات الهروب قبل أي حركة.</li>
-          <li>لو مش لاقي، خد تلميح بدل الحل.</li>
-          <li>راجع التمرين تاني بعد يوم — التكرار هو اللي بيثبّت.</li>
-        </ul>
-        <hr class="sh-hr" />
-        <div class="sh-small sh-muted">
-          المسائل مبنية على أنماط كلاسيكية، وكل حل متحقق منه بمحرك الموقع قبل النشر.
+      <div>
+        <div class="sh-card">
+          <h3>إزاي تستفيد؟</h3>
+          <ul class="sh-small sh-muted">
+            <li>اقرا المطلوب: كش مات، ولا مكسب مادة.</li>
+            <li>الغلط مش بيصفّر التمرين — بترجع لنفس الوضع وتجرّب تاني.</li>
+            <li>التلميح بيتدرّج: كلام، بعدين القطعة، بعدين المربع.</li>
+            <li>لو وقفت، «اعرض الحل» بيلعبها خطوة خطوة مع السبب.</li>
+          </ul>
+          <hr class="sh-hr" />
+          <div class="sh-small sh-muted">
+            أطول سلسلة صح: <b>${stats.bestStreak}</b> · الدقة: <b>${stats.attempts ? Math.round((stats.solved / stats.attempts) * 100) : 0}٪</b>
+            ${stats.bestTime ? ` · أحسن وقت جولة: <b>${fmtTime(stats.bestTime)}</b>` : ''}
+          </div>
+        </div>
+
+        <div class="sh-card" style="margin-top:.8rem">
+          <h3>دورات التكرار</h3>
+          <p class="sh-small sh-muted" style="margin:.3rem 0 .5rem">نفس المجموعة بترجعلك على فترات: بعد يوم، ٣ أيام، أسبوع… لحد ما تشوف الحل من غير حساب.</p>
+          <div class="rep-rows">
+            <div class="rep-row"><span>الدورات اللي خلصتها</span><b>${round.n}</b></div>
+            <div class="rep-row"><span>الدورة الجاية</span><b>${round.n === 0 ? 'ابدأ دلوقتي' : (round.ready ? 'جاهزة' : `بعد ${round.daysLeft} يوم`)}</b></div>
+            <div class="rep-row"><span>أحسن وقت</span><b>${round.bestTime ? fmtTime(round.bestTime) : '—'}</b></div>
+          </div>
         </div>
       </div>
     </div>`;
 
-  const host = root.querySelector('#puzzleBoard');
-  const fb = root.querySelector('#pFeedback');
+  const host = root.querySelector('#pzTrainer');
   let index = 0;
-  let board = null;
-  let game = null;
+  let trainer = null;
 
-  let wanted = [];
-  let p = PUZZLES[0];
-  function load(i) {
-    index = (i + PUZZLES.length) % PUZZLES.length;
-    p = PUZZLES[index];
-    game = new Chess(p.fen);
-    root.querySelector('#pTheme').textContent = p.theme;
-    root.querySelector('#pLevel').textContent = p.level === 1 ? 'سهل' : p.level === 2 ? 'متوسط' : 'صعب';
-    root.querySelector('#pIndex').textContent = `${index + 1} من ${PUZZLES.length}`;
-    fb.textContent = 'دورك: نفّذ الحل على الرقعة.';
-    fb.style.color = 'var(--muted)';
-
-    wanted = p.solution.map((san) => { const g = new Chess(p.fen); return g.sanToMove(san); })
-      .filter(Boolean).map((mv) => ({ from: mv.from, to: mv.to, promo: mv.promo || 0 }));
-
-    if (!board) {
-      board = new Board(host, {
-        game,
-        playerColor: 'both',
-        showCoords: false,
-        onMove: (move) => {
-          const ok = wanted.length > 0 && wanted[0].from === move.from && wanted[0].to === move.to && (wanted[0].promo || 0) === (move.promo || 0);
-          if (ok) {
-            sounds.win();
-            fb.innerHTML = `<span style="color:var(--good);font-weight:700">${icon('check')} صح! </span>${p.hint}`;
-            if (store.markDone('puzzles', p.id)) {
-              window.dispatchEvent(new Event('sh:xp'));
-              toast('+10 نقاط', 'good', 1500);
-            }
-            board.setInteractive(false);
-          } else {
-            sounds.error();
-            game.undoMove();
-            board.lastMove = null;
-            board.render();
-            fb.innerHTML = '<span style="color:var(--danger);font-weight:700">مش دي. </span>فكر في التهديدات والكش الأول.';
-          }
-        },
-      });
-    } else {
-      board.setGame(game);
-      board.setInteractive(true);
-      board.lastMove = null;
-      board.hintMove = null;
-      board.render();
-    }
+  function spec(i) {
+    const p = PUZZLES[i];
+    return {
+      setId: 'puzzles',
+      fen: p.fen,
+      line: p.solution,
+      alternatives: p.alternatives || [],
+      prompt: p.hint,
+      hint: p.hint,
+      explain: p.explain || {},
+      success: p.type === 'mate2' ? 'السلسلة كاملة صح.' : 'تمام، ده الحل.',
+      done: p.title,
+      onSolved: () => {
+        if (store.markDone('puzzles', p.id)) {
+          window.dispatchEvent(new Event('sh:xp'));
+          toast('+10 نقاط', 'good', 1500);
+        }
+        refreshChips();
+        clearTimeout(autoNext);
+        autoNext = setTimeout(() => { if (index === i) go(i + 1); }, 1500);
+      },
+    };
   }
 
-  root.querySelector('#hintBtn').addEventListener('click', () => {
+  let autoNext = null;
+
+  function go(i) {
+    if (!root.querySelector('#pTheme')) return;   // الصفحة اتغيّرت
+    clearTimeout(autoNext);
+    index = (i + PUZZLES.length) % PUZZLES.length;
     const p = PUZZLES[index];
-    fb.innerHTML = `${icon('bulb')} ${p.hint}`;
-    const g = new Chess(p.fen);
-    const mv = g.sanToMove(p.solution[0]);
-    if (mv) board.showHint(mv);
-  });
-  root.querySelector('#retryBtn').addEventListener('click', () => load(index));
-  root.querySelector('#showBtn').addEventListener('click', () => {
-    const p = PUZZLES[index];
-    game.load(p.fen);
-    board.lastMove = null;
-    board.render();
-    const g = new Chess(p.fen);
-    for (const san of p.solution) {
-      const mv = g.sanToMove(san);
-      if (!mv) break;
-      g.makeMove(mv);
-      board.game = g.clone();
-      board.lastMove = { from: mv.from, to: mv.to };
-      board.render();
-    }
-    fb.innerHTML = `<span style="color:var(--gold);font-weight:700">الحل: </span>${p.solution.join(' ')} — ${p.hint}`;
-    board.setInteractive(false);
-  });
-  root.querySelector('#nextBtn').addEventListener('click', () => load(index + 1));
+    root.querySelector('#pTheme').textContent = p.theme;
+    root.querySelector('#pLevel').textContent = p.level === 1 ? 'سهل' : p.level === 2 ? 'متوسط' : 'صعب';
+    root.querySelector('#pIndex').textContent = `${arabicNumber(index + 1)} من ${arabicNumber(PUZZLES.length)}`;
+    if (trainer) trainer.destroy();
+    trainer = createTrainer(host, spec(index));
+  }
+
+  function refreshChips() {
+    const d = store.get('puzzles', {}) || {};
+    const s = setStats('puzzles');
+    root.querySelector('#pzSolved').textContent = `${arabicNumber(Object.keys(d).length)} من ${arabicNumber(PUZZLES.length)} محلولة`;
+    root.querySelector('#pzStreak').textContent = `سلسلة ${arabicNumber(s.streak)}`;
+    root.querySelectorAll('[data-jump]').forEach((b) => {
+      const p = PUZZLES[Number(b.dataset.jump)];
+      b.className = 'sh-btn sh-btn-sm ' + (d[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost');
+    });
+  }
+
+  root.querySelector('#nextBtn').addEventListener('click', () => go(index + 1));
+  root.querySelector('#prevBtn').addEventListener('click', () => go(index - 1));
   root.querySelectorAll('[data-jump]').forEach((btn) => {
-    btn.addEventListener('click', () => load(Number(btn.dataset.jump)));
+    btn.addEventListener('click', () => go(Number(btn.dataset.jump)));
+  });
+  root.querySelector('#roundBtn').addEventListener('click', () => {
+    startDrill({
+      title: 'جولة التمارين',
+      setId: 'puzzles',
+      note: 'كل المسائل ورا بعض. الوقت بيتسجل، والغلط مش بيوقف الجولة.',
+      items: PUZZLES.map((p) => ({
+        fen: p.fen,
+        line: p.solution,
+        alternatives: p.alternatives || [],
+        prompt: p.hint,
+        hint: p.hint,
+        explain: p.explain || {},
+        success: 'تمام.',
+        done: p.title,
+      })),
+      onFinish: () => { refreshChips(); go(index); },
+    });
   });
 
-  load(0);
+  go(0);
   return null;
 }
 

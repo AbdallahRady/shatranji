@@ -897,7 +897,7 @@ html, body { overflow-x: hidden; }
   .sh-nav a { padding-inline: .45rem; font-size: .8rem; }
 }
 @media (min-width: 901px) {
-  .sh-split .sh-board, .sh-lesson-view .sh-board { max-width: min(100%, calc(100vh - 270px)); margin-inline: auto; }
+  .sh-split .sh-board, .sh-lesson-view .sh-board, .tr-board { max-width: min(100%, calc(100vh - 400px)); margin-inline: auto; }
 }
 #xpBtn { width: auto !important; min-width: 2.4rem; padding-inline: .55rem; display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 #xpBtn .ico { flex: none; }
@@ -971,3 +971,119 @@ body::before {
 .qz-b.wrong { border-color: var(--danger); background: rgba(212,87,79,.12); }
 .qz-w { min-height: 1.4rem; margin-top: .4rem; color: var(--muted); }
 .qz-w .good { color: var(--good); } .qz-w .bad { color: var(--danger); }
+
+/* ===== مرحلة ٢: تدريب تفاعلي + شارات جودة + أصوات ===== */
+/* شارة جودة النقلة على الرقعة */
+.qbadge {
+  position: absolute; top: 2px; inset-inline-start: 2px;
+  width: 42%; height: 42%; max-width: 26px; max-height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; font-size: .62rem; font-weight: 900; line-height: 1;
+  color: #12160f; background: #cfd6da; border: 1px solid rgba(0,0,0,.45);
+  box-shadow: 0 2px 6px -2px rgba(0,0,0,.6); pointer-events: none; z-index: 3;
+}
+.q-brilliant { background: #2bb3a3; color: #06201d; }
+.q-book { background: #b9a17c; color: #241c0f; }
+.q-best { background: #5cb474; color: #0b1a10; }
+.q-excellent { background: #9ec46a; color: #14200c; }
+.q-good { background: #a7b0b6; color: #14181b; }
+.q-inaccuracy { background: #e2b23c; color: #241a00; }
+.q-mistake { background: #e0893c; color: #241200; }
+.q-blunder { background: #dd6a63; color: #2a0a08; }
+
+/* شارة صغيرة في قائمة النقلات */
+.qmini {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.05rem; height: 1.05rem; margin-inline-start: .25rem;
+  border-radius: 3px; font-size: .6rem; font-weight: 900; line-height: 1;
+  color: #12160f; vertical-align: middle;
+}
+.sh-chip.q-brilliant, .sh-chip.q-best, .sh-chip.q-excellent, .sh-chip.q-good,
+.sh-chip.q-inaccuracy, .sh-chip.q-mistake, .sh-chip.q-blunder, .sh-chip.q-book {
+  border-color: transparent; font-weight: 700;
+}
+
+/* تلميح القطعة */
+.sq.marksq::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(226, 178, 60, .35);
+  box-shadow: inset 0 0 0 3px rgba(226, 178, 60, .9);
+}
+
+/* مدرّب الموضع */
+.tr { display: flex; flex-direction: column; gap: .5rem; }
+.tr-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.tr-prompt { font-size: .85rem; font-weight: 700; }
+.tr-step { color: var(--muted); white-space: nowrap; }
+.tr-board { width: 100%; }
+.tr-fb { min-height: 2.6rem; font-size: .82rem; line-height: 1.55; color: var(--muted); padding: .45rem .55rem; border-inline-start: 2px solid var(--line); }
+.tr-fb.ok { color: var(--text); border-color: var(--good); background: rgba(92, 180, 116, .08); }
+.tr-fb.bad { color: var(--text); border-color: var(--danger); background: rgba(221, 106, 99, .08); }
+.tr-fb.hint { color: var(--text); border-color: var(--gold); background: rgba(226, 178, 60, .08); }
+.tr-fb b.good { color: var(--good); }
+.tr-fb b.bad { color: var(--danger); }
+.tr-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+/* جولة التدريب */
+.drill {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(8, 10, 12, .82);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 1.2rem .8rem; overflow-y: auto; direction: rtl;
+}
+.drill-box {
+  width: min(560px, 100%); background: var(--card); border: 1px solid var(--line);
+  border-radius: 0; box-shadow: 0 30px 80px -30px #000;
+  padding: .8rem; display: flex; flex-direction: column; gap: .55rem;
+}
+.drill-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.drill-title { font-size: .95rem; }
+.drill-stats { display: flex; align-items: center; gap: .4rem; }
+.drill-stat {
+  font-size: .74rem; font-weight: 800; padding: .2rem .45rem;
+  border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap;
+}
+.drill-stat.drill-streak.hot { color: var(--gold); border-color: var(--gold); }
+.drill-close {
+  background: transparent; border: 1px solid var(--line-2); color: var(--text);
+  width: 1.8rem; height: 1.8rem; font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+.drill-close:hover { border-color: var(--danger); color: var(--danger); }
+.drill-bar { height: 3px; background: var(--line); }
+.drill-bar span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .25s; }
+.drill-body { min-height: 200px; }
+.drill-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.drill-hintline { max-width: 70%; }
+.drill-result { text-align: center; padding: .8rem 0 .4rem; }
+.drill-stars { color: var(--gold); font-size: 1.5rem; letter-spacing: .2rem; }
+.drill-result h3 { margin: .3rem 0 .7rem; }
+.drill-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.drill-grid > div { border: 1px solid var(--line); padding: .5rem .3rem; }
+.drill-grid b { display: block; font-size: 1.05rem; color: var(--brand-2); }
+.drill-grid span { font-size: .68rem; color: var(--muted); }
+
+/* دورات التكرار */
+.rep-list { display: flex; flex-direction: column; gap: .45rem; }
+.rep-item { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); padding: .5rem .6rem; background: var(--card); }
+.rep-rows { display: flex; flex-direction: column; gap: .35rem; }
+.rep-row { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); border-bottom: 1px dashed var(--line); padding-bottom: .25rem; }
+.rep-row b { color: var(--text); }
+
+@media (max-width: 700px) {
+  .drill { padding: .5rem .4rem 1rem; }
+  .drill-box { padding: .6rem; }
+  .drill-hintline { display: none; }
+  .drill-grid { grid-template-columns: repeat(2, 1fr); }
+  .drill-stat { font-size: .68rem; padding: .18rem .35rem; }
+  .qbadge { max-width: 20px; max-height: 20px; font-size: .55rem; }
+}
+
+/* مفتاح شارات الجودة */
+.qlegend { display: flex; flex-wrap: wrap; gap: .3rem .55rem; margin-top: .45rem; }
+.qlegend span { display: inline-flex; align-items: center; gap: .2rem; font-size: .68rem; color: var(--muted); }
+.qlegend .qmini { margin: 0; }
+
+/* سقف ارتفاع رقعة التدريب في الجولة، عشان الرقعة والأزرار يظهروا مع بعض */
+@media (min-width: 901px) {
+  .drill .tr-board { max-width: min(100%, calc(100vh - 340px)); margin-inline: auto; }
+}

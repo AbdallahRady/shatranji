@@ -19,6 +19,8 @@ export class Board {
     this.moves = [];
     this.lastMove = null;
     this.hintMove = null;
+    this.markSq = null;
+    this.badges = {};
     this.drag = null;
     this.soundOn = true;
     this.build();
@@ -57,6 +59,8 @@ export class Board {
     this.moves = [];
     this.lastMove = null;
     this.hintMove = null;
+    this.markSq = null;
+    this.badges = {};
     this.render();
   }
 
@@ -64,10 +68,23 @@ export class Board {
     this.game = game;
     this.selected = null;
     this.moves = [];
+    this.markSq = null;
+    this.badges = {};
     this.render();
   }
 
   setInteractive(v) { this.interactive = v; }
+
+  /* تمييز مربع واحد (تلميح القطعة) */
+  setMark(sq) { this.markSq = sq; this.render(); }
+
+  /* شارة جودة نقلة على مربع الوصول */
+  setBadge(sq, badge) {
+    if (badge) this.badges[sq] = badge; else delete this.badges[sq];
+    this.render();
+  }
+
+  clearBadges() { this.badges = {}; this.render(); }
 
   flip() {
     this.orientation = this.orientation === 'w' ? 'b' : 'w';
@@ -99,6 +116,12 @@ export class Board {
       if (this.showCoords && leftCol) html += `<span class="coord coord-l">${r + 1}</span>`;
       cell.innerHTML = html;
 
+      if (this.badges && this.badges[sq]) {
+        const b = this.badges[sq];
+        html += `<span class="qbadge ${b.cls}" aria-label="${b.label}">${b.short}</span>`;
+        cell.innerHTML = html;
+      }
+      if (this.markSq === sq) cell.classList.add('marksq');
       if (this.lastMove && (sq === this.lastMove.from || sq === this.lastMove.to)) cell.classList.add('last');
       if (this.hintMove && (sq === this.hintMove.from || sq === this.hintMove.to)) cell.classList.add('hint');
       if (this.selected === sq) cell.classList.add('sel');
@@ -252,7 +275,10 @@ export class Board {
     this.render();
 
     if (this.soundOn) {
-      if (g.inCheck()) sounds.check();
+      const st = g.status();
+      if (st.over && st.reason === 'checkmate') sounds.mate();
+      else if (g.inCheck()) sounds.check();
+      else if (move.promo) sounds.promote();
       else if (move.flag === 'castleK' || move.flag === 'castleQ') sounds.castle();
       else if (wasCapture) sounds.capture();
       else sounds.move();

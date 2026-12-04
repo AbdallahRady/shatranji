@@ -1,47 +1,30 @@
 /* الدروس: قائمة + صفحة درس تفاعلي */
-import { Board } from '../board.js';
-import { Chess, WHITE, BLACK } from '../engine.js';
 import { LESSONS } from '../../../data/lessons.js';
 import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
 import { toast } from '../ui.js';
-import { sounds } from '../sounds.js';
 import { icon, em } from '../icons.js';
 import { DEEP } from '../../../data/lessons_deep.js';
 import { diagram, plate, ornament, arNum } from '../art.js';
+import { createTrainer } from '../trainer.js';
 
 const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', castle: 'r', promotion: 'p', fork: 'n', opening: 'p' };
 
 function mountTry(host, spec) {
-  const game = new Chess(spec.fen);
-  const all = spec.solution.concat(spec.alternatives || []).map((san) => new Chess(spec.fen).sanToMove(san)).filter(Boolean);
   const fb = host.querySelector('.try-fb');
-  const board = new Board(host.querySelector('.try-board'), {
-    game, playerColor: 'both', showCoords: false,
-    onMove: (move) => {
-      const ok = all.some((w) => w.from === move.from && w.to === move.to && (w.promo || 0) === (move.promo || 0));
-      if (ok) {
-        sounds.win();
-        fb.innerHTML = `<b class="good">${icon('check')} صح.</b> ${spec.success}`;
-        host.classList.add('solved');
-        board.setInteractive(false);
-      } else {
-        sounds.error();
-        game.undoMove(); board.lastMove = null; board.render();
-        fb.innerHTML = '<b class="bad">مش دي.</b> جرّب تاني أو خد تلميح.';
-      }
-    },
+  const tr = createTrainer(host.querySelector('.try-board'), {
+    setId: spec.setId || 'lessons',
+    fen: spec.fen,
+    line: spec.solution,
+    alternatives: spec.alternatives || [],
+    prompt: spec.prompt,
+    hint: spec.hint,
+    explain: spec.explain || {},
+    success: spec.success,
+    done: 'صح',
+    onSolved: () => { host.classList.add('solved'); fb.textContent = ''; },
   });
-  host.querySelector('.try-hint').addEventListener('click', () => {
-    fb.innerHTML = `${icon('bulb')} ${spec.hint}`;
-    const w = all[0];
-    const hm = game.legalMoves().find((mv) => w && mv.from === w.from && mv.to === w.to);
-    if (hm) board.showHint(hm);
-  });
-  host.querySelector('.try-reset').addEventListener('click', () => {
-    game.load(spec.fen); board.lastMove = null; board.hintMove = null; board.setInteractive(true); board.render();
-    host.classList.remove('solved'); fb.textContent = '';
-  });
+  return tr;
 }
 
 
@@ -60,10 +43,6 @@ export function stepsHTML(steps) {
               <div class="st-try-h">${icon('target')} جرّب: ${st.try.prompt}</div>
               <div class="try-board"></div>
               <div class="try-fb sh-small"></div>
-              <div class="sh-row" style="margin-top:.4rem">
-                <button class="sh-btn sh-btn-ghost sh-btn-sm try-hint">${icon('bulb')} تلميح</button>
-                <button class="sh-btn sh-btn-ghost sh-btn-sm try-reset">${icon('undo')} من الأول</button>
-              </div>
             </div>` : ''}
           </figure>
         </section>`).join('');
@@ -191,12 +170,8 @@ function renderLesson(root, id, ctx) {
       <div>
         <div class="sh-card" style="padding:.8rem">
           <div id="taskBoard"></div>
-          <div id="taskFeedback" class="sh-small" style="margin-top:.6rem;min-height:2.4rem;color:var(--muted)">
-            ${lesson.task ? 'دورك: نفّذ المطلوب على الرقعة.' : 'الدرس ده شرح بدون تمرين.'}
-          </div>
+          ${lesson.task ? '' : '<p class="sh-small sh-muted" style="margin:.6rem 0 0">الدرس ده شرح بدون تمرين.</p>'}
           <div class="sh-row" style="margin-top:.4rem">
-            ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="hintBtn">${icon('bulb')} تلميح</button>` : ''}
-            ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="retryBtn">${icon('undo')} من الأول</button>` : ''}
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="doneBtn" style="margin-inline-start:auto">${icon('check')} علّم كمكتمل</button>
           </div>
         </div>
@@ -205,59 +180,26 @@ function renderLesson(root, id, ctx) {
     </div>`;
 
   if (DEEP[lesson.id]) mountTries(root, DEEP[lesson.id].steps);
-  const fb = root.querySelector('#taskFeedback');
-  let board = null;
-  let solved = false;
 
   if (lesson.task) {
-    const startFen = lesson.task.fen;
-    const game = new Chess(startFen);
-    const wanted = lesson.task.solution
-      .map((san) => { const g = new Chess(startFen); return g.sanToMove(san); })
-      .filter(Boolean)
-      .map((mv) => ({ from: mv.from, to: mv.to, promo: mv.promo || 0 }));
-    const alts = (lesson.task.alternatives || []).map((san) => { const g = new Chess(startFen); return g.sanToMove(san); })
-      .filter(Boolean).map((mv) => ({ from: mv.from, to: mv.to, promo: mv.promo || 0 }));
-    const all = wanted.concat(alts);
-
-    board = new Board(root.querySelector('#taskBoard'), {
-      game,
-      playerColor: 'both',
-      showCoords: false,
-      onMove: (move) => {
-        const ok = all.some((w) => w.from === move.from && w.to === move.to && (w.promo || 0) === (move.promo || 0));
-        if (ok) {
-          solved = true;
-          sounds.win();
-          fb.innerHTML = `<span style="color:var(--good);font-weight:700">${icon('check')} صح! </span>${lesson.task.success}`;
-          if (store.markDone('lessons', lesson.id)) {
-            window.dispatchEvent(new Event('sh:xp'));
-            toast('+10 نقاط', 'good', 1600);
-          }
-          board.setInteractive(false);
-        } else {
-          sounds.error();
-          game.undoMove();
-          board.lastMove = null;
-          board.render();
-          fb.innerHTML = '<span style="color:var(--danger);font-weight:700">مش دي الحركة. </span>جرّب تاني، أو خد تلميح.';
+    const taskHost = root.querySelector('#taskBoard');
+    taskHost.classList.add('sh-task-trainer');
+    const tr = createTrainer(taskHost, {
+      setId: 'lesson:' + lesson.id,
+      fen: lesson.task.fen,
+      line: lesson.task.solution,
+      alternatives: lesson.task.alternatives || [],
+      prompt: lesson.task.prompt,
+      hint: lesson.task.hint,
+      explain: lesson.task.explain || {},
+      success: lesson.task.success,
+      done: 'صح',
+      onSolved: () => {
+        if (store.markDone('lessons', lesson.id)) {
+          window.dispatchEvent(new Event('sh:xp'));
+          toast('+10 نقاط', 'good', 1600);
         }
       },
-    });
-
-    root.querySelector('#hintBtn').addEventListener('click', () => {
-      fb.innerHTML = `${icon('bulb')} ${lesson.task.hint}`;
-      const hintMove = game.legalMoves().find((mv) => mv.from === wanted[0].from && mv.to === wanted[0].to);
-      if (hintMove) board.showHint(hintMove);
-    });
-    root.querySelector('#retryBtn').addEventListener('click', () => {
-      game.load(startFen);
-      board.lastMove = null;
-      board.hintMove = null;
-      board.setInteractive(true);
-      board.render();
-      solved = false;
-      fb.textContent = 'من الأول. جرب تاني.';
     });
   }
 
