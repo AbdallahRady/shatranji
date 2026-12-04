@@ -302,6 +302,17 @@ export class Board {
     setTimeout(() => { el.remove(); this.dying.delete(el); }, 150);
   }
 
+  /* أسهم فوق الرقعة: [{ from, to, color }] بمربعات المحرك */
+  setArrows(list) {
+    this.arrows = (list || []).filter((a) => a && a.from != null && a.to != null);
+    this.renderArrows();
+  }
+
+  clearArrows() {
+    this.arrows = [];
+    this.renderArrows();
+  }
+
   renderArrows() {
     const svg = this.arrowLayer;
     if (!svg) return;
