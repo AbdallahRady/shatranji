@@ -115,7 +115,8 @@ export function loadEvalCache(pgn, depth) {
   try { return JSON.parse(localStorage.getItem(cacheKey(pgn, depth)) || 'null'); } catch (e) { return null; }
 }
 function saveEvalCache(pgn, depth, data) {
-  try { localStorage.setItem(cacheKey(pgn, depth), JSON.stringify(data)); } catch (e) { /* مفيش مساحة */ }
+  const slim = { evals: data.evals, bests: data.bests, pvs: data.pvs.map((p) => (p || []).slice(0, 6)) };
+  try { localStorage.setItem(cacheKey(pgn, depth), JSON.stringify(slim)); } catch (e) { /* مفيش مساحة */ }
 }
 
 /* تحليل كل مواضع المباراة بالمحرك. هي الدالة الوحيدة اللي بتحلل. بترجّع {evals,bests,pvs} أو null لو اتلغت */

@@ -21,6 +21,7 @@ import * as search from './pages/search.js';
 import * as review from './pages/review.js';
 import * as exam from './pages/exam.js';
 import * as room from './pages/room.js';
+import * as games from './pages/games.js';
 
 const ROUTES = [
   { path: '/', title: 'الرئيسية', page: home },
@@ -30,6 +31,7 @@ const ROUTES = [
   { path: '/lessons', title: 'الدروس', page: lessons },
   { path: '/puzzles', title: 'التمارين', page: puzzles },
   { path: '/analyze', title: 'التحليل', page: analyze },
+  { path: '/games', title: 'ماتشاتي', page: games },
   { path: '/openings', title: 'الافتتاحيات', page: { render: learn.openingsPage } },
   { path: '/library', title: 'المكتبة', page: { render: learn.libraryPage } },
   { path: '/review', title: 'مراجعة', page: review },

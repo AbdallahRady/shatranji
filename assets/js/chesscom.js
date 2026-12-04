@@ -105,3 +105,87 @@ export async function fetchChesscomGame(id, onAttempt) {
   err.attempts = attempts;
   throw err;
 }
+
+/* ===== API العام بتاع chess.com: لاعب ← أرشيف الشهور ← مباريات (PGN) ===== */
+const API_ROUTES = [
+  { id: 'jina', name: 'Jina Reader', url: (u) => 'https://r.jina.ai/' + u, ms: 25000 },
+  { id: 'allorigins', name: 'AllOrigins', url: (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), ms: 20000 },
+  { id: 'codetabs', name: 'CodeTabs', url: (u) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u), ms: 20000 },
+];
+let preferred = null;
+
+function parseApiJson(text) {
+  const a = text.indexOf('{');
+  const z = text.lastIndexOf('}');
+  if (a < 0 || z < a) throw new Error('الرد مش JSON');
+  return JSON.parse(text.slice(a, z + 1));
+}
+
+/* بيجرّب الطرق بالترتيب (اللي نجحت آخر مرة الأول). بيرجّع { data, route } أو يرمي خطأ فيه kind: notfound | rate | down و attempts */
+export async function chesscomApi(path, onAttempt) {
+  const target = 'https://api.chess.com/pub/' + path;
+  const order = API_ROUTES.slice().sort((x, y) => (x.id === preferred ? -1 : 0) - (y.id === preferred ? -1 : 0));
+  const attempts = [];
+  for (const r of order) {
+    const t0 = Date.now();
+    try {
+      const res = await timeoutFetch(r.url(target), r.ms);
+      const txt = await res.text();
+      if (res.status === 404 || (/"code"\s*:\s*0/.test(txt.slice(0, 200)) && /not found|does not exist/i.test(txt.slice(0, 400)))) {
+        const e = new Error('مش موجود'); e.kind = 'notfound'; e.attempts = attempts; throw e;
+      }
+      if (res.status === 429) throw new Error('chess.com بيقول كتير (HTTP 429)');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = parseApiJson(txt);
+      attempts.push({ route: r.name, ok: true, ms: Date.now() - t0 });
+      if (onAttempt) onAttempt(attempts.slice());
+      preferred = r.id;
+      return { data, route: r.name, attempts };
+    } catch (e) {
+      if (e.kind === 'notfound') throw e;
+      const why = e && e.name === 'AbortError' ? 'اتأخر' : (e && e.message === 'Failed to fetch' ? 'رفض أو مش شغال' : String((e && e.message) || e));
+      attempts.push({ route: r.name, ok: false, why, ms: Date.now() - t0 });
+      if (onAttempt) onAttempt(attempts.slice());
+    }
+  }
+  const err = new Error('كل الطرق فشلت');
+  err.kind = attempts.some((a) => /429/.test(a.why || '')) ? 'rate' : 'down';
+  err.attempts = attempts;
+  throw err;
+}
+
+export async function fetchArchives(user, onAttempt) {
+  const r = await chesscomApi(`player/${encodeURIComponent(user.toLowerCase())}/games/archives`, onAttempt);
+  const list = (r.data.archives || []).map((u) => u.replace(/^.*\/games\//, '')).filter((x) => /^\d{4}\/\d{2}$/.test(x));
+  return list.sort().reverse();
+}
+
+export async function fetchMonthGames(user, ym, onAttempt) {
+  const r = await chesscomApi(`player/${encodeURIComponent(user.toLowerCase())}/games/${ym}`, onAttempt);
+  return (r.data.games || []).filter((g) => g.pgn && (g.rules || 'chess') === 'chess').map((g) => normalizeGame(user, g)).sort((a, b) => b.end - a.end);
+}
+
+function normalizeGame(user, g) {
+  const me = user.toLowerCase();
+  const white = (g.white && g.white.username) || '';
+  const black = (g.black && g.black.username) || '';
+  const color = white.toLowerCase() === me ? 'w' : 'b';
+  const mine = color === 'w' ? g.white : g.black;
+  const opp = color === 'w' ? g.black : g.white;
+  const res = (mine && mine.result) || '';
+  const outcome = res === 'win' ? 'win' : ['agreed', 'repetition', 'stalemate', 'insufficient', 'timevsinsufficient', '50move'].includes(res) ? 'draw' : 'lose';
+  const eco = (g.pgn.match(/\[ECOUrl "([^"]+)"\]/) || [])[1] || '';
+  const opening = eco ? decodeURIComponent(eco.replace(/^.*\/openings\//, '')).replace(/-/g, ' ').replace(/\s*\d+\.{1,3}.*$/, '').trim() : '';
+  const tcRaw = g.time_control || '';
+  return { id: (g.url || '').replace(/^.*\//, ''), url: g.url, pgn: g.pgn, end: g.end_time || 0, color, outcome, oppName: (opp && opp.username) || '؟', oppRating: opp && opp.rating, myRating: mine && mine.rating, tc: tcRaw, cls: g.time_class || '', opening, eco: (g.pgn.match(/\[ECO "([^"]+)"\]/) || [])[1] || '' };
+}
+
+export function tcLabel(tc, cls) {
+  const n = (x) => String(x).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  if (!tc) return '؟';
+  if (tc.includes('/')) return 'بالمراسلة (' + n(Math.round(Number(tc.split('/')[1]) / 86400)) + ' يوم للنقلة)';
+  const [b, inc] = tc.split('+');
+  const m = Number(b) / 60;
+  const base = m >= 1 ? n(Number.isInteger(m) ? m : m.toFixed(1)) + ' د' : n(b) + ' ث';
+  return base + (inc ? ' + ' + n(inc) + ' ث' : '');
+}
