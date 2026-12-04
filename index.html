@@ -18456,10 +18456,30 @@ function voPickVoice() {
 }
 
 /* نص مناسب للقراءة: رموز الكش والمات بتتقرا بالعربي، والأسطر بتتحول لجمل */
+const PIECE_AR = { K: 'ملك', Q: 'وزير', R: 'رخ', B: 'فيل', N: 'حصان' };
+const FILE_AR = { a: 'ألف', b: 'بي', c: 'سي', d: 'دي', e: 'إي', f: 'إف', g: 'جي', h: 'إتش' };
+
+/* نقلات زي Qd8# أو exd5 أو O-O بتتحول لكلام عربي يتنطق صح */
+function voMoveWords(t) {
+  return String(t)
+    .replace(/(^|[^A-Za-z0-9])O-O-O(?![A-Za-z0-9])/g, '$1تبييت طويل')
+    .replace(/(^|[^A-Za-z0-9])O-O(?![A-Za-z0-9-])/g, '$1تبييت قصير')
+    .replace(/(^|[^A-Za-z0-9])([KQRBN])?([a-h])?(x)?([a-h])([1-8])(?:=([QRBN]))?([+#])?(?![A-Za-z0-9])/g, (m, pre, pc, from, cap, f, r, promo, chk) => {
+      if (!pc && !from && !cap && !promo && !chk && !/^$|[\s(،.:و]$/.test(pre)) return m;
+      const w = [];
+      if (pc) w.push(PIECE_AR[pc]);
+      if (from) w.push(FILE_AR[from]);
+      if (cap) w.push('ياخد');
+      w.push(FILE_AR[f], r);
+      if (promo) w.push('ويترقى ' + PIECE_AR[promo]);
+      if (chk === '#') w.push('كش مات'); else if (chk === '+') w.push('كش');
+      return pre + w.join(' ');
+    });
+}
+
+/* نص مناسب للقراءة: رموز الكش والمات بتتقرا بالعربي، والأسطر بتتحول لجمل */
 function voCleanText(t) {
-  return String(t || '')
-    .replace(/([A-Za-z0-9=]+)#/g, '$1 كش مات')
-    .replace(/([A-Za-z0-9=]+)\+/g, '$1 كش')
+  return voMoveWords(String(t || ''))
     .replace(/[\u2014\u2013]/g, '، ')
     .replace(/[⏮◀▶]/g, ' ')
     .replace(/\s*\n+\s*/g, '. ')
@@ -18586,7 +18606,7 @@ function voStart() {
   kick();
 }
 
-return { voArabicVoices, voPickVoice, voCleanText, voStop, voSpeak, voStart };
+return { voArabicVoices, voPickVoice, voMoveWords, voCleanText, voStop, voSpeak, voStart };
 })();
 
 __m["chesscom.js"] = (function(){
