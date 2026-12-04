@@ -5,6 +5,10 @@ import { store } from '../store.js';
 import { toast } from '../ui.js';
 import { icon, em } from '../icons.js';
 import { DEEP } from '../../../data/lessons_deep.js';
+import { DEEP2 } from '../../../data/lessons_deep2.js';
+import { LESSON_QUIZ } from '../../../data/lesson_quiz.js';
+
+const DEEPALL = Object.assign({}, DEEP, DEEP2);
 import { diagram, plate, ornament, arNum } from '../art.js';
 import { createTrainer } from '../trainer.js';
 
@@ -92,6 +96,7 @@ function deepArticle(lesson, deep, idx, coach) {
         <h3>الخلاصة</h3>
         <ul>${lesson.points.map((p) => `<li>${p}</li>`).join('')}</ul>
       </div>
+      ${quizHTML(LESSON_QUIZ[lesson.id] || [])}
       <div class="sh-coach" style="margin-top:1rem">
         <div class="sh-avatar">${em(coach.emoji)}</div>
         <div><b class="sh-small">${coach.name}</b><p>${lesson.task ? 'خلصت الشرح. التمرين الأخير على الرقعة اللي جنب: ' + lesson.task.prompt : 'اقرأ الشرح، وبعدين جرّب التمرين.'}</p></div>
@@ -126,7 +131,7 @@ function renderList(root) {
             <h3>${i + 1}. ${l.title}</h3>
           </div>
           <div class="card-plate">${plate(PLATE_KIND[l.id], String(i + 1).padStart(2, '0'))}</div>
-          <div class="meta"><span>${l.level}</span><span>${l.minutes + (DEEP[l.id] ? DEEP[l.id].steps.length * 2 : 0)} دقيقة</span>${DEEP[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
+          <div class="meta"><span>${l.level}</span><span>${l.minutes + (DEEPALL[l.id] ? DEEPALL[l.id].steps.length * 2 : 0)} دقيقة</span>${DEEPALL[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
           <p class="sh-small sh-muted" style="margin:0">${l.summary || (l.intro && l.intro[0].slice(0, 80) + '…') || ''}</p>
         </a>`).join('')}
     </div>`;
@@ -146,7 +151,7 @@ function renderLesson(root, id, ctx) {
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/lessons" style="margin-bottom:1rem">${icon('arrowRight')} كل الدروس</a>
     <div class="sh-lesson-view">
-      ${DEEP[lesson.id] ? `<div>${deepArticle(lesson, DEEP[lesson.id], idx, coach)}</div>` : `      <div>
+      ${DEEPALL[lesson.id] ? `<div>${deepArticle(lesson, DEEPALL[lesson.id], idx, coach)}</div>` : `      <div>
         <div class="sh-row" style="margin-bottom:.4rem">
           <span class="sh-chip brand">${lesson.level}</span>
           <span class="sh-chip">${lesson.minutes} دقايق</span>
@@ -178,7 +183,9 @@ function renderLesson(root, id, ctx) {
       </div>
     </div>`;
 
-  if (DEEP[lesson.id]) mountTries(root, DEEP[lesson.id].steps);
+  if (DEEPALL[lesson.id]) mountTries(root, DEEPALL[lesson.id].steps);
+  const lq = LESSON_QUIZ[lesson.id];
+  if (lq) mountQuiz(root, lq);
 
   if (lesson.task) {
     const taskHost = root.querySelector('#taskBoard');
