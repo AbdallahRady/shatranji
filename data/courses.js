@@ -836,6 +836,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'active-king-path',
+    title: 'الملك النشيط',
+    level: 'متوسط',
+    tag: 'ملكك قطعة، مش حاجة تتخبى',
+    blurb: 'الملك بيوقف بيدق الخصم، وبيساعد الرخ والوزير في كش المات. المسار ده بيوريك الملك وهو شغال، مش مخبّي.',
+    minutes: 22,
+    units: [
+      {
+        title: 'دفتر الملك النشيط',
+        note: 'البيدق، الرخ، والوزير.',
+        items: [
+          { t: 'book', id: 'activeking' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'مات بالوزير والرخ، وأكل مجاني بالملك.',
+        items: [
+          { t: 'puzzle', id: 'p2' },
+          { t: 'puzzle', id: 'p12' },
+          { t: 'puzzle', id: 'p7' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز النهايات وكويز القواعد.',
+        items: [
+          { t: 'quiz', id: 'q2' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
