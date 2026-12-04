@@ -1,5 +1,6 @@
 /* مدرّب موضع واحد: تغذية راجعة فورية، تلميحات متدرجة، إعادة بدون تصفير،
    ردود الخصم في التمارين المتعددة، وحل خطوة بخطوة. */
+import { describeMove } from './coach.js';
 import { Board } from './board.js';
 import { Chess, searchBestMove, typeOf, colorOf, WHITE, BLACK } from './engine.js';
 import { sounds } from './sounds.js';
@@ -159,12 +160,34 @@ export function createTrainer(host, spec) {
     }, spec.replyDelay ?? 520);
   }
 
+  /* شرح الحل خطوة خطوة بالعربي من الرقعة نفسها */
+  function walkthrough() {
+    if (spec.walk === false || line.length > 8) return '';
+    try {
+      const g = new Chess(startFen);
+      const items = [];
+      for (let i = 0; i < line.length; i++) {
+        const m = g.sanToMove(line[i]);
+        if (!m) return '';
+        const mine = i % 2 === 0;
+        const sents = describeMove(g, m).split(/(?<=\.)\s+/).filter((x) => x && !x.startsWith('خد بالك'));
+        let d = mine
+          ? sents.filter((x) => !/بيكسب مساحة|تطوير قطعة|بيحضر بيدق/.test(x)).join(' ')
+          : sents[0] || '';
+        g.makeMove(m);
+        if (g.isCheckmate()) d = d.replace('كش على الملك.', '').trim() + ' وكده كش مات.';
+        items.push(`<li class="${mine ? 'mine' : 'opp'}"><bdi dir="ltr">${line[i]}</bdi> <span>${mine ? '' : 'رد الخصم: '}${d}</span></li>`);
+      }
+      return `<ol class="tr-walk">${items.join('')}</ol>`;
+    } catch (e) { return ''; }
+  }
+
   function finish(solved) {
     state.solved = !!solved;
     if (solved) {
       board.setInteractive(false);
       const tail = spec.done && spec.success ? ' — ' : '';
-      setFb(`<b class="good">${icon('check')} ${spec.done || 'صح'}</b>${tail}${spec.success || ''}`, 'ok');
+      setFb(`<b class="good">${icon('check')} ${spec.done || 'صح'}</b>${tail}${spec.success || ''}${walkthrough()}`, 'ok');
       if (spec.onSolved) spec.onSolved({ tries: state.tries, hints: state.hint });
     }
   }

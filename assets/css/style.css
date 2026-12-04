@@ -1568,3 +1568,7 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .bp-card .sh-check { margin-top: .6rem; }
 .bp-card .bp-opt.on { background: #81B64C; border-color: #81B64C; color: #1d2a1d; }
 .sq.pre { outline: 3px solid rgba(59, 130, 196, 0.75); outline-offset: -3px; }
+.tr-walk { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .85rem; color: var(--muted, #5b665d); }
+.tr-walk li { padding: .15rem 0; }
+.tr-walk li bdi { font-weight: 700; margin-inline-end: .35rem; }
+.tr-walk li.opp { opacity: .8; }

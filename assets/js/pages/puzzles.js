@@ -166,7 +166,7 @@ export function render(root, ctx) {
         }
         refreshChips();
         clearTimeout(autoNext);
-        autoNext = setTimeout(() => { if (index === i) step(1); }, 1500);
+        autoNext = setTimeout(() => { if (index === i && !root.querySelector('.tr-walk')) step(1); }, 1500);
       },
     };
   }

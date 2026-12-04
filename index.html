@@ -1581,6 +1581,10 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .bp-card .sh-check { margin-top: .6rem; }
 .bp-card .bp-opt.on { background: #81B64C; border-color: #81B64C; color: #1d2a1d; }
 .sq.pre { outline: 3px solid rgba(59, 130, 196, 0.75); outline-offset: -3px; }
+.tr-walk { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .85rem; color: var(--muted, #5b665d); }
+.tr-walk li { padding: .15rem 0; }
+.tr-walk li bdi { font-weight: 700; margin-inline-end: .35rem; }
+.tr-walk li.opp { opacity: .8; }
 
 </style>
 </head>
@@ -7926,6 +7930,7 @@ return { setStats, recordAttempt, resetStreak, roundInfo, completeRound, daysLab
 __m["trainer.js"] = (function(){
 /* مدرّب موضع واحد: تغذية راجعة فورية، تلميحات متدرجة، إعادة بدون تصفير،
    ردود الخصم في التمارين المتعددة، وحل خطوة بخطوة. */
+const { describeMove } = __m["coach.js"];
 const { Board } = __m["board.js"];
 const { Chess, searchBestMove, typeOf, colorOf, WHITE, BLACK } = __m["engine.js"];
 const { sounds } = __m["sounds.js"];
@@ -8085,12 +8090,34 @@ function createTrainer(host, spec) {
     }, spec.replyDelay ?? 520);
   }
 
+  /* شرح الحل خطوة خطوة بالعربي من الرقعة نفسها */
+  function walkthrough() {
+    if (spec.walk === false || line.length > 8) return '';
+    try {
+      const g = new Chess(startFen);
+      const items = [];
+      for (let i = 0; i < line.length; i++) {
+        const m = g.sanToMove(line[i]);
+        if (!m) return '';
+        const mine = i % 2 === 0;
+        const sents = describeMove(g, m).split(/(?<=\.)\s+/).filter((x) => x && !x.startsWith('خد بالك'));
+        let d = mine
+          ? sents.filter((x) => !/بيكسب مساحة|تطوير قطعة|بيحضر بيدق/.test(x)).join(' ')
+          : sents[0] || '';
+        g.makeMove(m);
+        if (g.isCheckmate()) d = d.replace('كش على الملك.', '').trim() + ' وكده كش مات.';
+        items.push(`<li class="${mine ? 'mine' : 'opp'}"><bdi dir="ltr">${line[i]}</bdi> <span>${mine ? '' : 'رد الخصم: '}${d}</span></li>`);
+      }
+      return `<ol class="tr-walk">${items.join('')}</ol>`;
+    } catch (e) { return ''; }
+  }
+
   function finish(solved) {
     state.solved = !!solved;
     if (solved) {
       board.setInteractive(false);
       const tail = spec.done && spec.success ? ' — ' : '';
-      setFb(`<b class="good">${icon('check')} ${spec.done || 'صح'}</b>${tail}${spec.success || ''}`, 'ok');
+      setFb(`<b class="good">${icon('check')} ${spec.done || 'صح'}</b>${tail}${spec.success || ''}${walkthrough()}`, 'ok');
       if (spec.onSolved) spec.onSolved({ tries: state.tries, hints: state.hint });
     }
   }
@@ -20840,7 +20867,7 @@ function render(root, ctx) {
         }
         refreshChips();
         clearTimeout(autoNext);
-        autoNext = setTimeout(() => { if (index === i) step(1); }, 1500);
+        autoNext = setTimeout(() => { if (index === i && !root.querySelector('.tr-walk')) step(1); }, 1500);
       },
     };
   }
