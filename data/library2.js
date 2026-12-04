@@ -5,6 +5,7 @@ export const EXTRA_BOOKS = [
   /* ---------------------------------------------------------------- */
   {
     id: 'lasker-mastery',
+    series: 'كلاسيكيات',
     title: 'الطريق للإتقان: النهايات أولًا',
     titleEn: 'Chess and Checkers: the Way to Mastership',
     author: 'إدوارد لاسكر',
@@ -151,6 +152,7 @@ export const EXTRA_BOOKS = [
   /* ---------------------------------------------------------------- */
   {
     id: 'blue-book',
+    series: 'كلاسيكيات',
     title: 'الكتاب الأزرق: أساسيات على طريقة ستونتون',
     titleEn: 'The Blue Book of Chess',
     author: 'مبني على أعمال ستونتون وخبراء آخرين',
@@ -299,6 +301,7 @@ export const EXTRA_BOOKS = [
   /* ---------------------------------------------------------------- */
   {
     id: 'woodpecker-inspired',
+    series: 'سلسلة وودبيكر',
     title: 'تدريب نقار الخشب: خطة تكرار التكتيك',
     titleEn: 'Inspired by The Woodpecker Method',
     author: 'إعداد موقع شطرنجي',

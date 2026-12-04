@@ -7,7 +7,7 @@ import { createTrainer } from '../trainer.js';
 import { mountNotes } from '../notes.js';
 import { startDrill, itemsFromChapter } from '../drill.js';
 import { roundInfo, fmtTime } from '../training.js';
-const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
+const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x', tactics: 'n' };
 import { BOOKS, bookById } from '../../../data/library.js';
 import { OPENINGS, OPENING_PATH } from '../../../data/openings.js';
 import { COACHES } from '../../../data/coaches.js';
@@ -28,31 +28,44 @@ export function libraryPage(root, ctx) {
 }
 
 function libraryList(root) {
+  const groups = [];
+  BOOKS.forEach((b) => {
+    const key = b.series || 'كتب';
+    let g = groups.find((x) => x.name === key);
+    if (!g) { g = { name: key, books: [] }; groups.push(g); }
+    g.books.push(b);
+  });
+  const card = (b) => {
+    const c = coach(b.coach);
+    const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
+    return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
+      <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
+      <div class="sh-book-info">
+        <h3>${b.title}</h3>
+        <div class="author">${b.author} · ${b.year}</div>
+        <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
+          <span class="sh-chip">${b.level}</span>
+          <span class="sh-chip">${b.chapters.length} فصل</span>
+          <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
+        </div>
+        <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
+        <div class="sh-bar" style="margin-top:.5rem"><span style="width:${(doneCount / b.chapters.length) * 100}%"></span></div>
+      </div>
+    </a>`;
+  };
   root.innerHTML = `
     <h1>المكتبة</h1>
     <p class="sh-muted">
-      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. اختار اللي يناسب مستواك وابدأ.
+      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل — ابدأ بالسلسلة اللي على مستواك.
     </p>
-    <div class="sh-grid sh-grid-2">
-      ${BOOKS.map((b) => {
-        const c = coach(b.coach);
-        const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
-        return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
-          <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
-          <div class="sh-book-info">
-            <h3>${b.title}</h3>
-            <div class="author">${b.author} · ${b.year}</div>
-            <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
-              <span class="sh-chip">${b.level}</span>
-              <span class="sh-chip">${b.chapters.length} فصل</span>
-              <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
-            </div>
-            <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
-            <div class="sh-bar" style="margin-top:.5rem"><span style="width:${(doneCount / b.chapters.length) * 100}%"></span></div>
-          </div>
-        </a>`;
-      }).join('')}
-    </div>
+    ${groups.map((g) => `
+      <section class="lib-series">
+        <div class="sh-section-title">
+          <h2>${g.name}</h2>
+          <span class="sh-chip">${g.books.length} ${g.books.length === 1 ? 'كتاب' : 'كتب'}</span>
+        </div>
+        <div class="sh-grid sh-grid-2">${g.books.map(card).join('')}</div>
+      </section>`).join('')}
 `;
   return null;
 }

@@ -1198,6 +1198,10 @@ main h1:not(.tb-h1)::after,
 .nt-list a:hover b { color: var(--brand); }
 .nt-list a span { color: var(--muted); font-size: .82rem; }
 
+/* المكتبة بالسلاسل */
+.lib-series { margin-bottom: 1.6rem; }
+.lib-series .sh-section-title { margin: 1.4rem 0 .8rem; }
+
 </style>
 </head>
 <body>
@@ -5413,6 +5417,7 @@ const EXTRA_BOOKS = [
   /* ---------------------------------------------------------------- */
   {
     id: 'lasker-mastery',
+    series: 'كلاسيكيات',
     title: 'الطريق للإتقان: النهايات أولًا',
     titleEn: 'Chess and Checkers: the Way to Mastership',
     author: 'إدوارد لاسكر',
@@ -5559,6 +5564,7 @@ const EXTRA_BOOKS = [
   /* ---------------------------------------------------------------- */
   {
     id: 'blue-book',
+    series: 'كلاسيكيات',
     title: 'الكتاب الأزرق: أساسيات على طريقة ستونتون',
     titleEn: 'The Blue Book of Chess',
     author: 'مبني على أعمال ستونتون وخبراء آخرين',
@@ -5707,6 +5713,7 @@ const EXTRA_BOOKS = [
   /* ---------------------------------------------------------------- */
   {
     id: 'woodpecker-inspired',
+    series: 'سلسلة وودبيكر',
     title: 'تدريب نقار الخشب: خطة تكرار التكتيك',
     titleEn: 'Inspired by The Woodpecker Method',
     author: 'إعداد موقع شطرنجي',
@@ -5895,6 +5902,7 @@ __m["data-library.js"] = (function(){
 const BOOKS = [
   {
     id: 'fundamentals',
+    series: 'كلاسيكيات',
     title: 'أساسيات الشطرنج',
     titleEn: 'Chess Fundamentals',
     author: 'خوسيه راؤول كابابلانكا',
@@ -6070,6 +6078,7 @@ const BOOKS = [
 
   {
     id: 'strategy',
+    series: 'كلاسيكيات',
     title: 'الاستراتيجية في الشطرنج',
     titleEn: 'Chess Strategy',
     author: 'إدوارد لاسكر',
@@ -6237,6 +6246,7 @@ const BOOKS = [
 
   {
     id: 'mate3',
+    series: 'كلاسيكيات',
     title: 'كش مات بثلاث قطع',
     titleEn: 'Checkmates for Three Pieces',
     author: 'ويليام بريت فيشبورن',
@@ -6344,6 +6354,7 @@ const BOOKS = [
 
   {
     id: 'code',
+    series: 'دفاتر شطرنجي',
     title: 'الشطرنج بالكود',
     titleEn: 'Chess in Code',
     author: 'إعداد موقع شطرنجي',
@@ -6477,6 +6488,115 @@ const BOOKS = [
           'الكود مفتوح، جرّب وعدّل.',
         ],
         diagram: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', caption: 'كل مشروع شطرنج بيبدأ من هنا.' },
+      },
+    ],
+  },
+
+  {
+    id: 'tactics',
+    series: 'دفاتر شطرنجي',
+    title: 'دفتر التكتيكات',
+    titleEn: 'The Tactics Notebook',
+    author: 'إعداد موقع شطرنجي',
+    year: 2026,
+    coach: 'nour-coach',
+    icon: '📓',
+    level: 'متوسط',
+    pages: 6,
+    about:
+      'كتاب أصلي مكتوب للموقع: تلات أنماط تكتيكية بتظهر في أغلب المباريات. كل فصل بيشرح النمط، وبعدين بتلعبه بإيدك على الرقعة، وبعدين كويز سريع.',
+    why: 'التكتيك مش موهبة، التكتيك أنماط. تعرف التلاتة دول وبتكسب قطع أكتر.',
+    chapters: [
+      {
+        id: 'k1',
+        title: 'القرص: القطعة اللي مش بتقدر تتحرك',
+        titleEn: 'The Pin',
+        minutes: 8,
+        coachLine: 'القرص أخطر من الأكل نفسه. قطعة مقروصة بتبقى قطعة مش موجودة — بتشل حركتها من غير ما تاخدها.',
+        summary: 'القرص: قطعة الخصم محبوسة لأن حركتها هتكشف قطعة أغلى ورا منها. أسهل استغلال: هددها ببيدق أو بقطعة أرخص.',
+        body: [
+          'القرص بيحصل على خط واحد: قطعتك، قطعة الخصم، ووراها حاجة أغلى (الملك أو الوزير). القطعة اللي في النص مش بتقدر تتحرك، لأن أي حركة هتكشف الأغلى للهجوم.',
+          'لو القطعة المقروصة حصان أو فيل، فهي عمليًا مش بتشتغل. تقدر تهددها ببيدق أو بقطعة أرخص، وهي مش هتقدر تهرب. الخصم لازم يا يحرك الملك/الوزير، يا ياكل المهاجم، يا يخسر القطعة.',
+          'فرق مهم: القرص على الملك اسمه «قرص مطلق» والقطعة بتبقى مشلولة تمامًا. القرص على الوزير اسمه «قرص نسبي» — القطعة تقدر تتحرك لو الخصم قبل خسارة الوزير.',
+        ],
+        ideas: [
+          'القرص = حبس قطعة على خط.',
+          'القطعة المقروصة مش بتشتغل.',
+          'هدد المقروص بحاجة أرخص منه.',
+        ],
+        diagram: { fen: '3q2k1/ppp2ppp/4pn2/6B1/3PP3/8/PPP2PPP/3Q2K1 w - - 0 1', caption: 'الفيل على g5 قارص الحصان على f6 في اتجاه الوزير على d8.' },
+        task: {
+          fen: '3q2k1/ppp2ppp/4pn2/6B1/3PP3/8/PPP2PPP/3Q2K1 w - - 0 1',
+          prompt: 'استغل القرص: هدد الحصان المقروص ببيدق.',
+          solution: ['e5'],
+          hint: 'البيدق على e4 قدام الحصان بالظبط. خطوة واحدة.',
+          success: 'e5. الحصان مش هيقدر يهرب (هيكشف الوزير)، فمعاك قطعة مقابل بيدق.',
+        },
+        quiz: [
+          { q: 'القرص بيحصل على أي شكل؟', o: ['خط مستقيم أو قطر', 'شكل حرف L', 'مربع 2×2', 'مفيش شكل محدد'], a: 0, why: 'القرص محتاج خط: صف أو عمود أو قطر، وقطعتك وقطعة الخصم والقطعة الأغلى على نفس الخط.' },
+          { q: 'إيه أسهل استغلال للقطعة المقروصة؟', o: ['تهددها بحاجة أرخص', 'تعمل كش', 'تحرك ملكك', 'تبدلها'], a: 0, why: 'القطعة المقروصة مش بتقدر تهرب، فتهديدها ببيدق أو حصان بيكسبها.' },
+        ],
+      },
+      {
+        id: 'k2',
+        title: 'الكش المكشوف والهجوم المكشوف',
+        titleEn: 'Discovered attack',
+        minutes: 7,
+        coachLine: 'أقوى نقلة في الشطرنج هي اللي بتعمل حاجتين في نفس الوقت. الكش المكشوف هو أنضف مثال.',
+        summary: 'تحرك قطعة فتكشف هجوم قطعة تانية وراها. لو الهجوم كش، الخصم ملزم يرد عليه ومش بيلحق ينقذ التانية.',
+        body: [
+          'الفكرة: قطعتين على نفس الخط. القطعة اللي قدام بتتحرك، واللي ورا بتبقى مفتوحة على هدف الخصم. النقلة الواحدة عملت شغلين.',
+          'لو الهجوم المكشوف كش، الخصم لازم يرد على الكش فورًا، وأنت بتاخد الهدف التاني مجانًا. ده بيبقى أقوى تكتيك في المباراة.',
+          'اتعود تسأل في كل وضع: «لو حركت القطعة دي، إيه اللي وراها هيفتح؟». السؤال ده بيكشف تكتيكات محدش شايفها.',
+        ],
+        ideas: [
+          'قطعتين على خط واحد = فرصة.',
+          'لو الكش مكشوف، الخصم مش بيلحق يرد.',
+          'اسأل دايمًا: مين ورا القطعة دي؟',
+        ],
+        diagram: { fen: '3q2k1/5ppp/8/8/3N4/8/5PPP/3R2K1 w - - 0 1', caption: 'الحصان على d4 ساد عمود d. لو اتحرك، الرخ بيهاجم الوزير.' },
+        task: {
+          fen: '3q2k1/5ppp/8/8/3N4/8/5PPP/3R2K1 w - - 0 1',
+          prompt: 'حرّك الحصان بعيد عن عمود d عشان تفتح هجوم الرخ على الوزير.',
+          solution: ['Ne6'],
+          alternatives: ['Nf5', 'Nb5', 'Nc6'],
+          hint: 'أي مربع للحصان برة عمود d بيكشف الهجوم. Ne6 بيحط الحصان في مكان نشط.',
+          success: 'هجوم مكشوف. الوزير الأسود بقى تحت هجوم الرخ، والحصان كسب مكان أحسن في نفس النقلة.',
+        },
+        quiz: [
+          { q: 'الكش المكشوف معناه؟', o: ['قطعتين بيعملوا كش', 'حركة بتكشف هجوم قطعة تانية', 'كش من بعيد', 'كش على الوزير'], a: 1, why: 'القطعة اللي بتتحرك مش هي اللي بتهدد، هي بس بتفتح الطريق للي وراها.' },
+          { q: 'ليه الكش المكشوف أقوى من الهجوم المكشوف العادي؟', o: ['لأن الخصم ملزم يرد على الكش', 'لأنه أسرع', 'لأنه بالحصان', 'مفيش فرق'], a: 0, why: 'الكش بياخد دور الخصم كله، فمش بيلحق ينقذ القطعة التانية.' },
+        ],
+      },
+      {
+        id: 'k3',
+        title: 'الشوكة: تهديدين في نقلة',
+        titleEn: 'The Fork',
+        minutes: 7,
+        coachLine: 'الشوكة أرخص مكسب في الشطرنج. حركة واحدة، تهديدين، والخصم ينقذ واحدة بس.',
+        summary: 'أقوى شوكة هي اللي فيها كش: الخصم لازم يخلّص الكش، فبتاخد القطعة التانية من غير مقابل.',
+        body: [
+          'الشوكة بتشتغل مع كل قطعة، بس الحصان أشهرها لأن مربعاته مش خطوط مستقيمة، والخصم كتير مش شايفها.',
+          'قبل ما تلعب شوكة، احسب: هل فيه رد على الشوكة؟ هل القطعة اللي هتاخدها محمية؟ هل الملك عنده مربع يهرب منه ويكسر الشوكة؟',
+          'الشوكة على الملك والوزير اسمها «شوكة عائلية»، وهي أغلى شوكة ممكن تلعبها. لو لقيت فرصة زي دي، خدها على طول.',
+        ],
+        ideas: [
+          'حركة واحدة، تهديدين.',
+          'الشوكة بالكش هي الأقوى.',
+          'الحصان ملك الشوكة.',
+        ],
+        diagram: { fen: '2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1', caption: 'الحصان على d5 بيوصل لـ e7: كش على الملك وتهديد للوزير.' },
+        task: {
+          fen: '2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1',
+          prompt: 'اعمل شوكة على الملك والوزير.',
+          solution: ['Ne7+'],
+          hint: 'دور على المربع اللي الحصان بيوصل منه لـ g8 ولـ c8 في نفس الوقت.',
+          success: 'شوكة عائلية: كش وتهديد للوزير. الخصم لازم يحرك الملك، وأنت بتاخد الوزير.',
+        },
+        quiz: [
+          { q: 'الشوكة العائلية بتهدد إيه؟', o: ['الملك والوزير', 'رخين', 'الملك وبيدق', 'حصانين'], a: 0, why: 'الملك والوزير مع بعض: الخصم مجبر يخلّص الكش ويخسر الوزير.' },
+          { q: 'أنهي قطعة بتعمل شوكة صعب شوفها؟', o: ['الحصان', 'الرخ', 'البيدق', 'الملك'], a: 0, why: 'الحصان بيقفز على مربعات مش على خطوط، فكتير محدش بيشوف تهديده.' },
+        ],
       },
     ],
   },
@@ -6645,7 +6765,7 @@ const { createTrainer } = __m["trainer.js"];
 const { mountNotes } = __m["notes.js"];
 const { startDrill, itemsFromChapter } = __m["drill.js"];
 const { roundInfo, fmtTime } = __m["training.js"];
-const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
+const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x', tactics: 'n' };
 const { BOOKS, bookById } = __m["data-library.js"];
 const { OPENINGS, OPENING_PATH } = __m["data-openings.js"];
 const { COACHES } = __m["data-coaches.js"];
@@ -6666,31 +6786,44 @@ function libraryPage(root, ctx) {
 }
 
 function libraryList(root) {
+  const groups = [];
+  BOOKS.forEach((b) => {
+    const key = b.series || 'كتب';
+    let g = groups.find((x) => x.name === key);
+    if (!g) { g = { name: key, books: [] }; groups.push(g); }
+    g.books.push(b);
+  });
+  const card = (b) => {
+    const c = coach(b.coach);
+    const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
+    return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
+      <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
+      <div class="sh-book-info">
+        <h3>${b.title}</h3>
+        <div class="author">${b.author} · ${b.year}</div>
+        <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
+          <span class="sh-chip">${b.level}</span>
+          <span class="sh-chip">${b.chapters.length} فصل</span>
+          <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
+        </div>
+        <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
+        <div class="sh-bar" style="margin-top:.5rem"><span style="width:${(doneCount / b.chapters.length) * 100}%"></span></div>
+      </div>
+    </a>`;
+  };
   root.innerHTML = `
     <h1>المكتبة</h1>
     <p class="sh-muted">
-      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. اختار اللي يناسب مستواك وابدأ.
+      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل — ابدأ بالسلسلة اللي على مستواك.
     </p>
-    <div class="sh-grid sh-grid-2">
-      ${BOOKS.map((b) => {
-        const c = coach(b.coach);
-        const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
-        return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
-          <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
-          <div class="sh-book-info">
-            <h3>${b.title}</h3>
-            <div class="author">${b.author} · ${b.year}</div>
-            <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
-              <span class="sh-chip">${b.level}</span>
-              <span class="sh-chip">${b.chapters.length} فصل</span>
-              <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
-            </div>
-            <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
-            <div class="sh-bar" style="margin-top:.5rem"><span style="width:${(doneCount / b.chapters.length) * 100}%"></span></div>
-          </div>
-        </a>`;
-      }).join('')}
-    </div>
+    ${groups.map((g) => `
+      <section class="lib-series">
+        <div class="sh-section-title">
+          <h2>${g.name}</h2>
+          <span class="sh-chip">${g.books.length} ${g.books.length === 1 ? 'كتاب' : 'كتب'}</span>
+        </div>
+        <div class="sh-grid sh-grid-2">${g.books.map(card).join('')}</div>
+      </section>`).join('')}
 `;
   return null;
 }
