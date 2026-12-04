@@ -494,6 +494,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'bishop-path',
+    title: 'الفيل',
+    level: 'متوسط',
+    tag: 'لو فيلك قاعد ورا بيادقك',
+    blurb: 'الفيل بيشوف من أول الرقعة لآخرها، بس على لون واحد. المسار ده بيعلمك القطر المفتوح، الربط، وإزاي تطلع من الفيل الوحش.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر الفيل',
+        note: 'القطر، الربط، والفيل المحبوس.',
+        items: [
+          { t: 'book', id: 'bishop' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'مسائل ربط وأكل.',
+        items: [
+          { t: 'puzzle', id: 'p4' },
+          { t: 'puzzle', id: 'p10' },
+          { t: 'puzzle', id: 'p16' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز القطع والقواعد.',
+        items: [
+          { t: 'quiz', id: 'q2' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
