@@ -4,6 +4,7 @@
 export const NOTEBOOKS_22 = [
   {
     id: 'forkbook',
+    fresh: true,
     series: 'دفاتر شطرنجي',
     title: 'دفتر الشوكة',
     titleEn: 'The Fork Notebook',
@@ -11,7 +12,7 @@ export const NOTEBOOKS_22 = [
     year: 2026,
     coach: 'selim',
     icon: '📔',
-    plate: 'a',
+    plate: 'n',
     level: 'مبتدئ',
     pages: 6,
     about:

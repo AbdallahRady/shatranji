@@ -904,6 +904,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'knight-mates-path',
+    title: 'الحصان',
+    level: 'متوسط',
+    tag: 'قطعة بتقفز فوق كل حاجة',
+    blurb: 'الحصان بيعمل أشهر ماتين في الشطرنج: المخنوق والعربي، وبيكسب وزير بشوكة واحدة. المسار ده بيجمعهم مع مسائل تطبيق.',
+    minutes: 22,
+    units: [
+      {
+        title: 'دفتر الحصان',
+        note: 'المات المخنوق، المات العربي، وشوكة الوزير.',
+        items: [
+          { t: 'book', id: 'knightbook' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'ماتات وشوكات بالحصان.',
+        items: [
+          { t: 'puzzle', id: 'p5' },
+          { t: 'puzzle', id: 'p19' },
+          { t: 'puzzle', id: 'p22' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التكتيك وكويز القواعد.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q1' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];

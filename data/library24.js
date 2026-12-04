@@ -4,6 +4,7 @@
 export const NOTEBOOKS_24 = [
   {
     id: 'attackcastle',
+    fresh: true,
     series: 'دفاتر شطرنجي',
     title: 'دفتر الهجوم على الملك المحصّن',
     titleEn: 'Attacking the Castled King',

@@ -1272,3 +1272,6 @@ main h1:not(.tb-h1)::after,
 @media (max-width: 560px) {
   .ach-next { flex-wrap: wrap; }
 }
+
+/* شيب «جديد» للكتب الجديدة في المكتبة */
+.sh-chip.new { background: var(--wine); color: #f7e9dd; border-color: transparent; font-weight: 800; letter-spacing: .02em; }

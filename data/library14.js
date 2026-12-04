@@ -11,7 +11,7 @@ export const NOTEBOOKS_14 = [
     year: 2026,
     coach: 'selim',
     icon: '📘',
-    plate: 'd',
+    plate: 'q',
     level: 'متقدم',
     pages: 6,
     about:

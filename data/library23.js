@@ -4,6 +4,7 @@
 export const NOTEBOOKS_23 = [
   {
     id: 'activeking',
+    fresh: true,
     series: 'دفاتر شطرنجي',
     title: 'دفتر الملك النشيط',
     titleEn: 'The Active King Notebook',
@@ -11,7 +12,7 @@ export const NOTEBOOKS_23 = [
     year: 2026,
     coach: 'selim',
     icon: '📔',
-    plate: 'a',
+    plate: 'k',
     level: 'متوسط',
     pages: 6,
     about:

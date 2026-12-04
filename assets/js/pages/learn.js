@@ -46,6 +46,7 @@ function libraryList(root) {
         <div class="author">${b.author} · ${b.year}</div>
         <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
           <span class="sh-chip">${b.level}</span>
+          ${b.fresh ? '<span class="sh-chip new">جديد</span>' : ''}
           <span class="sh-chip">${b.chapters.length} فصل</span>
           <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
         </div>
