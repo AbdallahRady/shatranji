@@ -1195,6 +1195,10 @@ main h1:not(.tb-h1)::after,
 
 /* فلاتر التمارين */
 .pz-filter { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: .6rem; }
+[hidden] { display: none !important; }
+
+.lib-search { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .8rem 0 1rem; }
+.lib-search .sh-input { flex: 1; min-width: 200px; }
 .pz-n { font-size: .68em; opacity: .6; font-variant-numeric: tabular-nums; }
 .pz-filter .pz-f.is-on .pz-n { opacity: .85; }
 .pz-f { background: transparent; border: 1px solid var(--line-2); color: var(--muted); font: inherit; font-size: .76rem; font-weight: 700; padding: .22rem .5rem; cursor: pointer; letter-spacing: .04em; }
@@ -10291,10 +10295,11 @@ function libraryList(root) {
     if (!g) { g = { name: key, books: [] }; groups.push(g); }
     g.books.push(b);
   });
+  const hay = (b) => [b.title, b.titleEn, b.about, b.why, b.level, b.series, b.chapters.map((ch) => ch.title).join(' ')].join(' ').toLowerCase();
   const card = (b) => {
     const c = coach(b.coach);
     const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
-    return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
+    return `<a class="sh-book" data-book="${b.id}" data-hay="${hay(b).replace(/"/g, '')}" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
       <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
       <div class="sh-book-info">
         <h3>${b.title}</h3>
@@ -10314,15 +10319,63 @@ function libraryList(root) {
     <p class="sh-muted">
       كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل — ابدأ بالسلسلة اللي على مستواك.
     </p>
+    <div class="lib-search">
+      <input class="sh-input" id="libSearch" type="search" placeholder="دوّر على كتاب أو موضوع… مثال: الحصان، التبادل، التثبيت" />
+      <span class="sh-small sh-muted" id="libCount"></span>
+    </div>
+    <div id="libChapters"></div>
     ${groups.map((g) => `
-      <section class="lib-series">
+      <section class="lib-series" data-series="${g.name}">
         <div class="sh-section-title">
           <h2>${g.name}</h2>
-          <span class="sh-chip">${g.books.length} ${g.books.length === 1 ? 'كتاب' : 'كتب'}</span>
+          <span class="sh-chip" data-total="${g.books.length}">${g.books.length} ${g.books.length === 1 ? 'كتاب' : 'كتب'}</span>
         </div>
         <div class="sh-grid sh-grid-2">${g.books.map(card).join('')}</div>
       </section>`).join('')}
+    <p class="sh-small sh-muted" id="libEmpty" hidden>مفيش كتاب بالاسم ده. جرّب كلمة تانية زي «نهايات» أو «شوكة».</p>
 `;
+  const input = root.querySelector('#libSearch');
+  const countEl = root.querySelector('#libCount');
+  const emptyEl = root.querySelector('#libEmpty');
+  const chEl = root.querySelector('#libChapters');
+  const escQ = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function filter() {
+    const q = (input.value || '').trim().toLowerCase();
+    let shown = 0;
+    root.querySelectorAll('[data-book]').forEach((el) => {
+      const ok = !q || (el.dataset.hay || '').includes(q);
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    root.querySelectorAll('[data-series]').forEach((sec) => {
+      const shownInSec = sec.querySelectorAll('[data-book]:not([hidden])').length;
+      sec.hidden = shownInSec === 0;
+      const chip = sec.querySelector('.sh-chip');
+      const total = Number(chip.dataset.total || 0);
+      chip.textContent = q
+        ? `${shownInSec} من ${total} ${total === 1 ? 'كتاب' : 'كتب'}`
+        : `${total} ${total === 1 ? 'كتاب' : 'كتب'}`;
+    });
+    countEl.textContent = q ? `${shown} من ${BOOKS.length} كتاب` : `${BOOKS.length} كتاب في ${groups.length} سلاسل`;
+    emptyEl.hidden = !(q && shown === 0);
+    if (q) {
+      const hits = [];
+      BOOKS.forEach((b) => b.chapters.forEach((ch) => {
+        if (ch.title.toLowerCase().includes(q)) hits.push({ b, ch });
+      }));
+      chEl.innerHTML = hits.length ? `
+        <div class="sh-card" style="margin-bottom:1rem">
+          <b class="sh-small">فصول فيها «${escQ(input.value.trim())}»</b>
+          <div class="sh-row" style="gap:.35rem;flex-wrap:wrap;margin-top:.4rem">
+            ${hits.slice(0, 10).map((h) => `<a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/book/${h.b.id}/${h.ch.id}">${h.ch.title} · ${h.b.title}</a>`).join('')}
+          </div>
+        </div>` : '';
+    } else {
+      chEl.innerHTML = '';
+    }
+  }
+  input.addEventListener('input', filter);
+  filter();
   return null;
 }
 
