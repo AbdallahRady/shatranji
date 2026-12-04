@@ -1,6 +1,9 @@
 /* المكتبة (كتب مشروحة) + الافتتاحيات + مدرّب الافتتاحية */
 import { Board } from '../board.js';
 import { Chess } from '../engine.js';
+import { stepsHTML, mountTries, quizHTML, mountQuiz } from '../pages/lessons.js';
+import { plate, ornament } from '../art.js';
+const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
 import { BOOKS, LIBRARY_NOTE, bookById } from '../../../data/library.js';
 import { OPENINGS, OPENING_PATH } from '../../../data/openings.js';
 import { COACHES } from '../../../data/coaches.js';
@@ -24,15 +27,14 @@ function libraryList(root) {
   root.innerHTML = `
     <h1>المكتبة</h1>
     <p class="sh-muted">
-      كتب شطرنج كلاسيكية مجانية من <b>Project Gutenberg</b>، وكل كتاب بيشرحه مدرب من مدربي الموقع بالعربي.
-      الشرح أصلي ومكتوب للموقع، مش نسخ ولا ترجمة حرفية.
+      الكتب القديمة من <b>الملك العام (Project Gutenberg)</b>، وكل كتاب بيشرحه مدرب بالعربي بكلامنا. أما الكتب الحديثة المحمية بحقوق النشر فبنقدّم عنها سلسلة أصلية مُستوحاة منها ومكتوب عليها المصدر، من غير ما ننقل منها أي نص أو موقع.
     </p>
     <div class="sh-grid sh-grid-2">
       ${BOOKS.map((b) => {
         const c = coach(b.coach);
         const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
         return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
-          <div class="sh-book-cover">${em(b.icon)}</div>
+          <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
           <div class="sh-book-info">
             <h3>${b.title}</h3>
             <div class="author">${b.author} · ${b.year}</div>
@@ -65,7 +67,7 @@ function bookView(root, id) {
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/library" style="margin-bottom:1rem">${icon('arrowRight')} المكتبة</a>
     <div class="sh-split sh-split-book">
-      <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${em(book.icon)}</div>
+      <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
         <p class="sh-muted" style="margin:0 0 .5rem">${book.titleEn} · ${book.author} · ${book.year}</p>
@@ -113,17 +115,22 @@ function chapterView(root, bookId, chapterId) {
           <span class="sh-chip">${book.author}</span>
         </div>
         <h1>${ch.title}</h1>
-        <p class="sh-muted sh-small" style="margin-top:-.3rem">${ch.titleEn}</p>
+        ${ch.titleEn ? `<p class="sh-muted sh-small" style="margin-top:-.3rem">${ch.titleEn}</p>` : ''}
         <div class="sh-coach" style="margin:.8rem 0">
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>
         </div>
+        ${ch.question ? `<p class="st-lead">${ch.question}</p>` : ''}
         <div class="sh-prose">
           <p><b>${ch.summary}</b></p>
-          ${ch.body.map((p) => `<p>${p}</p>`).join('')}
+          ${(ch.body || []).map((p) => `<p>${p}</p>`).join('')}
+        </div>
+        ${ch.sections ? stepsHTML(ch.sections) + ornament() : ''}
+        <div class="sh-prose">
           <h3>أهم النقاط</h3>
           <ul>${ch.ideas.map((i) => `<li>${i}</li>`).join('')}</ul>
         </div>
+        ${quizHTML(ch.quiz)}
       </div>
       <div>
         <div class="sh-card" style="padding:.8rem">
@@ -144,6 +151,8 @@ function chapterView(root, bookId, chapterId) {
       </div>
     </div>`;
 
+  if (ch.sections) mountTries(root, ch.sections);
+  if (ch.quiz) mountQuiz(root, ch.quiz);
   const game = new Chess(ch.task ? ch.task.fen : ch.diagram.fen);
   const board = new Board(root.querySelector('#bookBoard'), {
     game,

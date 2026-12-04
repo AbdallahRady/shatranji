@@ -924,6 +924,70 @@ html, body { overflow-x: hidden; }
 .sh-move-row { direction: rtl; }
 pre, pre code { max-width: 100%; overflow-x: auto; direction: ltr; text-align: left; }
 
+/* ===== مرحلة ١: رسم وطباعة ===== */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .22 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+[data-theme='light'] body::before { opacity: .35; mix-blend-mode: multiply; }
+#app, main, .sh-main { position: relative; z-index: 1; }
+
+.dg { display: block; width: 100%; height: auto; }
+.orn { display: block; width: 240px; max-width: 70%; margin: 2rem auto; }
+.plate { display: block; width: 100%; height: auto; }
+
+.st-article h1 { font-size: clamp(2rem, 4vw, 3rem); margin: .2rem 0 .6rem; }
+.st-plate { border: 1px solid var(--line-2); max-width: 520px; }
+.st-lead { font-size: 1.12rem; line-height: 1.95; color: var(--text); border-inline-start: 3px solid var(--brand); padding-inline-start: 1rem; margin: 1rem 0 2.2rem; max-width: 62ch; }
+
+.st { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); gap: 1.6rem; padding: 1.6rem 0; border-top: 1px solid var(--line); }
+.st:first-of-type { border-top: 0; }
+.st-text h2 { font-size: 1.45rem; margin: .1rem 0 .5rem; }
+.st-text p { max-width: 58ch; margin: 0 0 .8rem; }
+.st-n {
+  font-family: var(--f-display); font-weight: 900; font-size: 2.4rem; line-height: 1; color: var(--brand); opacity: .9; margin-bottom: .2rem;
+}
+.st-fig { margin: 0; align-self: start; }
+.st-fig .dg { border: 1px solid var(--line-2); }
+.st-fig figcaption { font-size: .82rem; color: var(--muted); padding: .35rem .1rem 0; border-top: 0; font-style: normal; }
+.st-try { margin-top: 1rem; border: 1px solid var(--line-2); padding: .7rem; background: var(--card); }
+.st-try.solved { border-color: var(--good); }
+.st-try-h { font-weight: 800; font-size: .92rem; margin-bottom: .5rem; color: var(--brand); display: flex; gap: .4rem; align-items: center; }
+.try-fb { min-height: 1.6rem; margin-top: .4rem; color: var(--muted); }
+.try-fb .good { color: var(--good); }
+.try-fb .bad { color: var(--danger); }
+.sh-lesson-view > div:last-child { position: sticky; top: 4.5rem; align-self: start; }
+
+.card-plate { border: 1px solid var(--line); margin: .5rem 0; overflow: hidden; }
+.card-plate .plate { height: 110px; }
+.deep-tag { color: var(--brand); font-weight: 800; }
+.sh-lesson .top { margin-bottom: 0; }
+
+@media (max-width: 800px) {
+  .st { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .st-n { font-size: 2rem; }
+  .sh-lesson-view > div:last-child { position: static; }
+  .st-lead { font-size: 1.02rem; }
+}
+
+.sh-book-cover { background: none !important; box-shadow: none !important; border: 1px solid var(--line-2); width: 156px; min-width: 156px; height: 104px; padding: 0; display: block; }
+.sh-book-cover::after { display: none; }
+.sh-book-cover .plate { width: 100%; height: 100%; }
+.sh-split-book .sh-book-cover { width: 100% !important; height: auto !important; aspect-ratio: 5 / 3; }
+
+.qz { margin: 2rem 0; border-top: 1px solid var(--line-2); padding-top: 1rem; }
+.qz h3 { color: var(--brand); }
+.qz-q { margin: 1rem 0 1.4rem; }
+.qz-q p { margin: 0 0 .5rem; }
+.qz-o { display: grid; gap: .4rem; }
+.qz-b { text-align: start; font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line-2); padding: .55rem .8rem; cursor: pointer; }
+.qz-b:hover { border-color: var(--brand); }
+.qz-q.answered .qz-b { cursor: default; }
+.qz-b.right { border-color: var(--good); background: rgba(127,176,105,.14); }
+.qz-b.wrong { border-color: var(--danger); background: rgba(212,87,79,.12); }
+.qz-w { min-height: 1.4rem; margin-top: .4rem; color: var(--muted); }
+.qz-w .good { color: var(--good); } .qz-w .bad { color: var(--danger); }
+
 </style>
 </head>
 <body>
@@ -2689,6 +2753,553 @@ function em(ch) {
 return { icon, em, ICONS };
 })();
 
+__m["data-lessons_deep.js"] = (function(){
+/* شرح موسّع للدروس: كل درس مقسّم لخطوات، لكل خطوة شرح ورسم توضيحي، وبعضها فيه "جرّب" على رقعة تفاعلية.
+   fig:  { fen, reach?, marks?, arrows?, cap }
+   try:  { fen, prompt, solution:[SAN], alternatives?:[SAN], hint, success } */
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+const DEEP = {
+  board: {
+    lead: 'قبل أي حركة، لازم تعرف تقرا الرقعة. الدرس ده بيعلمك الأسماء والألوان وإزاي تكتب نقلة. كل ده نص ساعة شغل مرة واحدة، وبعدها هتحس إن الرقعة بتتكلم.',
+    steps: [
+      {
+        h: 'الرقعة: ٦٤ مربع بلونين',
+        p: [
+          'الرقعة مربعة، فيها ٨ صفوف و٨ أعمدة، يعني ٦٤ مربع. الألوان بتتبدل واحد فاتح وواحد غامق، من غير ما يتكرر لون جنب نفسه أبدًا.',
+          'كل لاعب معاه ١٦ قطعة: ملك، وزير، رخين، فيلين، حصانين، و٨ بيادق. القطع البيضاء بتبدأ من تحت، والسودا من فوق، وأنت بتشوف الرقعة من ناحية لونك.',
+        ],
+        fig: { fen: START, cap: 'وضع البداية: القطع البيضاء تحت.' },
+      },
+      {
+        h: 'الأعمدة بحروف والصفوف بأرقام',
+        p: [
+          'الأعمدة بتتسمى من الشمال لليمين بالحروف a b c d e f g h (من ناحية الأبيض). والصفوف بتتعد من تحت لفوق من ١ لـ ٨.',
+          'يعني العمود اللي في النص على الجنب ده هو العمود e، والصف التاني من تحت هو الصف ٢. في الصورة ده العمود e كله متلوّن.',
+        ],
+        fig: { fen: '8/8/8/8/8/8/8/8 w - - 0 1', marks: [1, 2, 3, 4, 5, 6, 7, 8].map((r) => ({ sq: 'e' + r, t: 'fill' })), cap: 'العمود e بالكامل.' },
+      },
+      {
+        h: 'اسم المربع: حرف ورقم',
+        p: [
+          'لما تجمع العمود مع الصف بتطلع باسم مربع واحد بس: e4 هو تقاطع العمود e مع الصف ٤. مفيش مربعين ليهم نفس الاسم.',
+          'ده أهم حاجة في الدرس. أي كتاب أو تحليل أو مدرب هيكلمك بالأسماء دي. اتعود إنك تقرا الاسم في دماغك قبل ما تحرك.',
+          'جرّب بنفسك: حرّك الحصان من g1 على f3.',
+        ],
+        fig: { fen: '8/8/8/8/8/8/8/8 w - - 0 1', marks: [{ sq: 'e4', t: 'from' }], cap: 'المربع e4.' },
+        try: {
+          fen: START, prompt: 'حرّك الحصان من g1 إلى f3.', solution: ['Nf3'],
+          hint: 'الحصان على الجنب الأيمن للأبيض، في الصف الأول.',
+          success: 'Nf3. النقلة دي مكتوبة بحرف القطعة (N للحصان) واسم المربع اللي راح له.',
+        },
+      },
+      {
+        h: 'قاعدة اللون: الفاتح على يمينك',
+        p: [
+          'علشان تتأكد إن الرقعة متحطة صح: المربع اللي في الركن الأيمن تحت (h1) لازم يكون فاتح. المربع الركن الشمال (a1) غامق.',
+          'ولو نسيت أي مربع لونه إيه: اللون بيتحدد من الحرف والرقم. أي مربع حرفه ورقمه من نوع واحد (زوجي مع زوجي أو فردي مع فردي) غامق، والباقي فاتح. ده مش لازم تحفظه، بس الأيام هتعلمك.',
+        ],
+        fig: { fen: '8/8/8/8/8/8/8/8 w - - 0 1', marks: [{ sq: 'a1', t: 'from' }, { sq: 'h1', t: 'ring' }], cap: 'a1 غامق، و h1 فاتح (الدايرة).' },
+      },
+      {
+        h: 'كل قطعة وأماكنها',
+        p: [
+          'الصف الأول: رخ، حصان، فيل، وزير، ملك، فيل، حصان، رخ. والبيادق في الصف التاني قدامهم.',
+          'الوزير دايمًا على لونه: الوزير الأبيض على مربع فاتح (d1) والوزير الأسود على مربع غامق (d8). والملك جنبه. لو لقيت الملك والوزير متبدلين، الرقعة متحطة غلط.',
+        ],
+        fig: { fen: START, marks: [{ sq: 'd1', t: 'from' }, { sq: 'd8', t: 'from' }], cap: 'الوزيرين على لونهم.' },
+      },
+      {
+        h: 'إزاي تقرا نقلة مكتوبة',
+        p: [
+          'الشطرنج له كتابة مختصرة. حرف للقطعة: K ملك، Q وزير، R رخ، B فيل، N حصان. والبيدق من غير حرف. بعد الحرف اسم المربع اللي رايح له.',
+          'علامة x معناها أكل: Bxf7 يعني الفيل أكل حاجة على f7. علامة + معناها كش، وعلامة # معناها كش مات. و O-O هي التبييت.',
+          'في الرقعة دي الأبيض لعب e4 وسود رد e5. جرّب تلعب الحصان الأبيض بشكل Nf3، ومعاه هتهاجم بيدق e5.',
+        ],
+        fig: { fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', arrows: [['g1', 'f3']], cap: '١. e4 e5 ٢. Nf3' },
+        try: {
+          fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', prompt: 'العب Nf3.', solution: ['Nf3'],
+          hint: 'نفس نقلة التمرين اللي فات، بس في وضع جديد.',
+          success: 'الحصان بقى بيهاجم e5 وبيحضّر للتبييت. دي افتتاحية كتير بتتلعب.',
+        },
+      },
+    ],
+  },
+
+  pawn: {
+    lead: 'البيدق أضعف قطعة، لكنه روح اللعبة. هو اللي بيحدد شكل الرقعة، وهو اللي ممكن يبقى وزير في الآخر. هنشوف كل حاجة بيعملها، حتى القاعدة اللي بتتنسي: الأكل بالمرور.',
+    steps: [
+      {
+        h: 'خطوة للأمام، وخطوتين من البداية',
+        p: [
+          'البيدق بيتحرك للأمام بس، خطوة واحدة في الدور. لكن لو لسه في مكانه الأصلي (الصف التاني للأبيض)، يقدر يختار خطوتين مرة واحدة.',
+          'النقط الصفرا دي هي اختياراتك: e3 أو e4. ولما تتحرك بعد كده مفيش غير خطوة واحدة.',
+        ],
+        fig: { fen: START, reach: 'e2', cap: 'بيدق الملك: اختيارين من الأول.' },
+      },
+      {
+        h: 'بعد الخطوة الأولى: خطوة واحدة بس',
+        p: [
+          'البيدق اللي اتحرك قبل كده، أو اللي مش في صفه الأصلي، بيمشي خطوة واحدة في الدور وخلاص.',
+          'ده بيخلي كل دفعة بيدق قرار مهم. المربعات اللي بتسيبها ما بتتغطيش تاني بنفس البيدق.',
+        ],
+        fig: { fen: '4k3/8/8/8/4P3/8/8/4K3 w - - 0 1', reach: 'e4', cap: 'بيدق على e4: مربع واحد قدامه.' },
+      },
+      {
+        h: 'البيدق ما بيأكلش للأمام',
+        p: [
+          'لو في قطعة قدام البيدق مباشرة، البيدق واقف. مش هيأكلها ومش هيعدّي عليها. حتى لو القطعة دي وزير.',
+          'ده الفرق بين البيدق وباقي القطع: بيمشي في اتجاه وبياكل في اتجاه تاني.',
+        ],
+        fig: { fen: '4k3/8/8/4p3/4P3/8/8/4K3 w - - 0 1', reach: 'e4', cap: 'بيدقين وش في وش: كل واحد قافل التاني.' },
+      },
+      {
+        h: 'الأكل بالقطر',
+        p: [
+          'البيدق بياكل القطعة اللي على القطر قدامه، مربع واحد يمين أو شمال. الدواير دي هي القطع اللي يقدر ياكلها.',
+          'مهم تفتكر: بيدقك بيهدد المربعين القطريين قدامه حتى لو فاضيين. أي قطعة خصم تدخلهم هتتاكل. ده بيخلي البيادق حراس ممتازين.',
+          'جرّب: كُل الحصان الأسود بالبيدق.',
+        ],
+        fig: { fen: '4k3/8/8/3n1n2/4P3/8/8/4K3 w - - 0 1', reach: 'e4', cap: 'البيدق بيهدد الحصانين على d5 و f5.' },
+        try: {
+          fen: '4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1', prompt: 'كُل الحصان على d5 بالبيدق.', solution: ['exd5'],
+          hint: 'البيدق على e4 والحصان على القطر قدامه على الشمال.',
+          success: 'exd5. لاحظ إن النقلة اتكتبت بحرف عمود البيدق (e) قبل علامة الأكل.',
+        },
+      },
+      {
+        h: 'الأكل بالمرور (en passant)',
+        p: [
+          'قاعدة غريبة لكن حقيقية. لو بيدقك على الصف الخامس، وبيدق الخصم المجاور اتحرك خطوتين فعدّى جنبك، تقدر تاكله كأنه وقف خطوة واحدة. بس لازم تعملها في نفس الدور على طول، وإلا الفرصة بتروح.',
+          'الفكرة إن الخطوتين مش تقدر تنقذ البيدق من بيدق مجاور له. هنا بيدق الأسود لعب d7-d5 وعدّى جنب بيدق الأبيض على e5.',
+        ],
+        fig: { fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', arrows: [['e5', 'd6']], cap: 'البيدق الأبيض ياكل على d6 كأن الأسود وقف على d6.' },
+        try: {
+          fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', prompt: 'كُل بيدق d5 بالمرور.', solution: ['exd6'],
+          hint: 'البيدق هيروح مربع d6، فاضي، بس هو الأكل.',
+          success: 'exd6 e.p. الأكل بالمرور مش بيتكرر: لازم تستغله في أول دور.',
+        },
+      },
+      {
+        h: 'الترقية: أحسن حاجة تحصل للبيدق',
+        p: [
+          'لما البيدق يوصل لآخر صف، لازم يتحول لوزير أو رخ أو فيل أو حصان، من اختيارك. مش ممكن يفضل بيدق، ومش ممكن يبقى ملك.',
+          'تقريبًا دايمًا بتختار وزير. بس في حالات نادرة الحصان أحسن، لما يعمل كش مات الوزير ما يعملوش، أو لما الوزير يعمل خنق (stalemate).',
+          'جرّب: رقّي البيدق على a8 لوزير.',
+        ],
+        fig: { fen: '7k/P7/8/8/8/8/8/K7 w - - 0 1', arrows: [['a7', 'a8']], cap: 'خطوة واحدة وتبقى وزير.' },
+        try: {
+          fen: '7k/P7/8/8/8/8/8/K7 w - - 0 1', prompt: 'رقّي البيدق لوزير.', solution: ['a8=Q+'], alternatives: ['a8=R+'],
+          hint: 'البيدق على a7، المربع قدامه a8.',
+          success: 'a8=Q+. الوزير الجديد بيدّي كش على الملك الأسود فورًا.',
+        },
+      },
+    ],
+  },
+
+  knight: {
+    lead: 'الحصان أغرب قطعة: بيتحرك بشكل مختلف تمامًا، وبيعمل حاجات مفيش قطعة غيره تعملها. اللي بيفهم الحصان بيكسب مباريات كتير بنقلة واحدة.',
+    steps: [
+      {
+        h: 'حرف L: خطوتين وخطوة',
+        p: [
+          'الحصان بيتحرك خطوتين في اتجاه (أفقي أو رأسي) وبعدها خطوة في الاتجاه العمودي. بيطلع شكل حرف L.',
+          'من أي مربع في النص عنده ٨ اختيارات. دي النقط الصفرا: كل واحدة بتبعد عنه ببعد الـ L.',
+        ],
+        fig: { fen: '4k3/8/8/8/3N4/8/8/4K3 w - - 0 1', reach: 'd4', cap: 'الحصان في النص: ٨ مربعات.' },
+      },
+      {
+        h: 'على الحرف يفقد قوته',
+        p: [
+          'الحصان على الحرف أو الركن بيقل اختياراته. على الحرف ٤ مربعات أو أقل، وفي الركن اتنين بس.',
+          'قاعدة شهيرة بتقول: «الحصان على الحرف ضلمة». المقصود إنه بعيد عن المعركة وقدرته على التهديد ضعيفة.',
+        ],
+        fig: { fen: '4k3/8/8/8/8/8/8/N3K3 w - - 0 1', reach: 'a1', cap: 'الركن: مربعين بس.' },
+      },
+      {
+        h: 'الحصان بيقفز',
+        p: [
+          'كل القطع التانية بتتسد لو قدامها قطعة. الحصان لأ: بيقفز فوق أي حاجة، سواء ليك أو للخصم.',
+          'علشان كده هو أول قطعة بتتحرك في البداية، من غير ما تحتاج تفتح بيدق. جرّب: طلّع الحصان على c3.',
+        ],
+        fig: { fen: START, reach: 'b1', cap: 'من الصف الأول: a3 أو c3 مع إن الطريق مقفول.' },
+        try: {
+          fen: START, prompt: 'طلّع حصان b1 على c3.', solution: ['Nc3'],
+          hint: 'الحصان على الجنب الشمال للأبيض.',
+          success: 'Nc3. حصان مطلوع للمركز من غير ما تحتاج تحرك أي بيدق.',
+        },
+      },
+      {
+        h: 'بيغيّر لون المربع في كل نقلة',
+        p: [
+          'لو الحصان على مربع غامق، بعد نقلته هيبقى على فاتح، والعكس. ده بيعني إنه ما يقدرش يهاجم قطعة على نفس لون مربعه الحالي في نقلة واحدة.',
+          'فكرة مفيدة جدًا في التكتيك: لو عايز تهاجم مربع بحصان وأنت على لون المربع ده، محتاج نقلة زيادة.',
+        ],
+        fig: { fen: '4k3/8/8/8/4N3/8/8/4K3 w - - 0 1', reach: 'e4', cap: 'كل مربعات الوصول لونها عكس مربع الحصان.' },
+      },
+      {
+        h: 'الحصان في المركز أقوى',
+        p: [
+          'حصان على e5 بيمسك ٨ مربعات كلها في قلب الرقعة. نفس الحصان على a5 بيمسك ٤ بس، ومعظمها بعيد.',
+          'القاعدة العملية: ودّي حصانك لأقرب مربع في المركز تقدر تثبّته فيه. لو ملقيتش، حطه في مكان بيدق الخصم ما يقدرش يطرده منه.',
+        ],
+        fig: { fen: '4k3/8/8/N3N3/8/8/8/4K3 w - - 0 1', marks: [{ sq: 'e5', t: 'from' }, { sq: 'a5', t: 'no' }], cap: 'نفس الحصان: مرة في المركز، ومرة على الحرف.' },
+      },
+      {
+        h: 'الشوكة: هجوم على اتنين مرة واحدة',
+        p: [
+          'الشوكة هي لما قطعة تهاجم قطعتين في نقلة واحدة. والحصان أحسن واحد في الشوكة لأن محدش بيصدّ هجومه بسهولة.',
+          'هنا الحصان لو راح d6 هيدّي كش على الملك، وفي نفس الوقت هيبقى مهدد الرخ على b7. الملك لازم يتحرك، والرخ بيتاكل.',
+          'جرّب بنفسك.',
+        ],
+        fig: { fen: '4k3/1r6/8/5N2/8/8/8/K7 w - - 0 1', arrows: [['f5', 'd6']], cap: 'Nd6+ بيهاجم الملك والرخ.' },
+        try: {
+          fen: '4k3/1r6/8/5N2/8/8/8/K7 w - - 0 1', prompt: 'اعمل الشوكة: كش على الملك وهجوم على الرخ.', solution: ['Nd6+'],
+          hint: 'الحصان على f5. ودّيه للمربع اللي بيهاجم e8 و b7 مع بعض.',
+          success: 'Nd6+ والملك لازم يتحرك. بعدها Nxb7 والرخ راح. دي الشوكة الكلاسيكية.',
+        },
+      },
+    ],
+  },
+
+  bishop: {
+    lead: 'الفيل والرخ هما القطع بعيدة المدى. بتمشي لحد ما تتسد. اللي بيفهم الاتجاهات المفتوحة بيسيطر على الرقعة كلها.',
+    steps: [
+      {
+        h: 'الفيل بيمشي على القطر',
+        p: [
+          'الفيل بيتحرك أي عدد من المربعات على القطر، لحد ما يخبط في قطعة. لو قطعة الخصم، بياكلها ويقف مكانها. لو قطعتك، بيقف قبلها.',
+          'في الوسط، فيل لوحده بيغطي ١٣ مربع. ده أكتر من حصان بكتير.',
+        ],
+        fig: { fen: '4k3/8/8/8/3B4/8/8/4K3 w - - 0 1', reach: 'd4', cap: 'الفيل في المركز: ١٣ مربع.' },
+      },
+      {
+        h: 'لونه ما بيتغيرش',
+        p: [
+          'كل فيل بيعيش عمره على نفس لون المربعات اللي بدأ فيها. فيل المربعات الفاتحة ما بيعدّيش على غامق أبدًا.',
+          'علشان كده كل لاعب ليه فيلين: واحد على كل لون. وقيمة إنك تحتفظ بالاتنين (زوج الفيلة) بتبان في النهايات.',
+        ],
+        fig: { fen: START, reach: 'c1', cap: 'فيل c1 غامق، و f1 فاتح.' },
+      },
+      {
+        h: 'الفيل محتاج طريق مفتوح',
+        p: [
+          'من البداية الفيل محبوس ورا البيادق. لازم تحرك بيدق علشان تفتحله القطر.',
+          'بعد e4 أصبح القطر f1 للـ a6 مفتوح. جرّب: اطلّع الفيل لـ c4.',
+        ],
+        fig: { fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', reach: 'f1', cap: 'بعد e4 الفيل بقى له طريق.' },
+        try: {
+          fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', prompt: 'اطلّع فيل f1 على c4.', solution: ['Bc4'],
+          hint: 'الفيل بيمشي على القطر، والمربع على بعد ٣ خطوات.',
+          success: 'Bc4. الفيل بيشاور على f7، أضعف نقطة في معسكر الأسود.',
+        },
+      },
+      {
+        h: 'الرخ: خطوط مستقيمة',
+        p: [
+          'الرخ بيتحرك أفقي ورأسي، أي عدد مربعات لحد ما يتسد. وفي الوسط بيغطي ١٤ مربع دايمًا، لأنه مش بيتأثر بالمكان زي الحصان.',
+          'قيمته ٥ بيادق. ده معناه إن رخ يساوي تقريبًا فيل وبيدقين.',
+        ],
+        fig: { fen: '4k3/8/8/8/3R4/8/8/4K3 w - - 0 1', reach: 'd4', cap: 'الرخ: ١٤ مربع من أي مكان.' },
+      },
+      {
+        h: 'العمود المفتوح والصف السابع',
+        p: [
+          'الرخ بيحب الأعمدة اللي مفيهاش بيادق. هناك بيمسك الرقعة كلها. وبيحب كمان الصف السابع (الصف التاني للخصم) لأن البيادق بتبقى لسه في مكانها.',
+          'هنا الرخ الأبيض على عمود e المفتوح. لو نط على الصف السابع هيهاجم بيادق الأسود من الجنب. جرّب.',
+        ],
+        fig: { fen: '6k1/pp3ppp/8/8/8/8/PP3PPP/4R1K1 w - - 0 1', arrows: [['e1', 'e7']], cap: 'العمود e مفتوح بالكامل.' },
+        try: {
+          fen: '6k1/pp3ppp/8/8/8/8/PP3PPP/4R1K1 w - - 0 1', prompt: 'اطلّع الرخ للصف السابع.', solution: ['Re7'],
+          hint: 'العمود e كله فاضي.',
+          success: 'Re7. الرخ على الصف السابع بيهاجم بيادق الأسود من ورا.',
+        },
+      },
+      {
+        h: 'القيمة: ٣ للفيل والحصان، ٥ للرخ',
+        p: [
+          'جدول بسيط بنقيس بيه: البيدق ١، الحصان ٣، الفيل ٣، الرخ ٥، الوزير ٩. الملك ما بيتقيّمش لأنه ما بيتبادلش.',
+          'ده مش قانون مقدس، بس دليل: أكل رخ بفيل مكسب ٢ نقط. جرّب: الفيل بياكل الرخ.',
+        ],
+        fig: { fen: '4k3/8/5r2/8/3B4/8/8/4K3 w - - 0 1', arrows: [['d4', 'f6']], cap: 'فيل (٣) ياكل رخ (٥).' },
+        try: {
+          fen: '4k3/8/5r2/8/3B4/8/8/4K3 w - - 0 1', prompt: 'كُل الرخ بالفيل.', solution: ['Bxf6'],
+          hint: 'الرخ على القطر قدام الفيل.',
+          success: 'Bxf6. بدّلت فيل بقيمة ٣ برخ بقيمة ٥. ده اسمه كسب مادة.',
+        },
+      },
+    ],
+  },
+
+  queen: {
+    lead: 'الوزير أقوى قطعة، والملك أهم قطعة. الاتنين مع بعض هما اللعبة كلها: واحد بيهاجم والتاني لازم يتحمي. وهنا أول مرة تعمل كش مات بإيدك.',
+    steps: [
+      {
+        h: 'الوزير = رخ + فيل',
+        p: [
+          'الوزير بيمشي زي الرخ وزي الفيل: أفقي ورأسي وقطري، أي عدد مربعات. من المركز بيغطي ٢٧ مربع.',
+          'قيمته ٩. اتحرك بحذر: قيمته الكبيرة بتخليه أول هدف لأي قطعة صغيرة. مش هتتبدل حاجة بوزير إلا لو الفرق في مصلحتك.',
+        ],
+        fig: { fen: '4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1', reach: 'd4', cap: 'الوزير في المركز: ٢٧ مربع.' },
+      },
+      {
+        h: 'الوزير اللي يطلع بدري يتطرد',
+        p: [
+          'خطأ المبتدئين الأول: يطلعوا الوزير في أول نقلتين علشان يهاجموا. الخصم ببساطة هيطلع قطعة صغيرة تهاجم الوزير، وأنت هتضيع وقت وأنت بتهرب.',
+          'القاعدة: طلّع الحصانين والفيلين أولًا، والوزير بعدهم.',
+        ],
+        fig: { fen: 'rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', arrows: [['d1', 'h5']], cap: 'وزير بدري: كل ده ممكن يتعمله هجوم.' },
+      },
+      {
+        h: 'الملك: خطوة في أي اتجاه',
+        p: [
+          'الملك بيتحرك مربع واحد في أي اتجاه. بسيط. لكنه أهم قطعة: لو اتعمله كش مات المباراة خلصت.',
+          'في بداية المباراة وفي الوسط، الملك بيتحمي ورا بيادقه. في النهاية (لما القطع تقل) بيبقى قطعة قوية بتشارك في الهجوم.',
+        ],
+        fig: { fen: '8/8/8/8/4K3/8/8/7k w - - 0 1', reach: 'e4', cap: 'الملك: ٨ اتجاهات.' },
+      },
+      {
+        h: 'الملك ما يدخلش مربع متهدد',
+        p: [
+          'الملك ما يقدرش يروح مربع قطعة خصم تهاجمه. ولو اتهدد وهو واقف، لازم تتحرك فورًا. في الصورة ده الرخ بيغطي الصف الأول.',
+          'علشان كده الملكين ما يقدروش يقفوا جنب بعض: كل واحد بيهاجم مربعات التاني.',
+        ],
+        fig: { fen: '3r4/8/8/8/8/8/8/4K2k w - - 0 1', marks: [{ sq: 'd1', t: 'no' }, { sq: 'd2', t: 'no' }, { sq: 'e2', t: 'dot' }, { sq: 'f1', t: 'dot' }, { sq: 'f2', t: 'dot' }], cap: 'المربعات المحمرة ممنوعة، والصفراء متاحة.' },
+      },
+      {
+        h: 'التبييت: حركة فريدة',
+        p: [
+          'التبييت هو النقلة الوحيدة اللي بتحرك فيها قطعتين مرة واحدة: الملك بيتحرك مربعين ناحية رخ، والرخ بيقفز فوقه وبيقف جنبه. بتحمي الملك وبتطلّع الرخ للعب.',
+          'مفيش تبييت لو الملك أو الرخ اتحركوا قبل كده، أو لو في قطعة بينهم، أو لو الملك في كش أو بيعدّي على مربع متهدد.',
+          'جرّب: بيّت ناحية الملك (O-O).',
+        ],
+        fig: { fen: 'r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQkq - 0 1', arrows: [['e1', 'g1'], ['h1', 'f1']], cap: 'الملك على g1 والرخ على f1.' },
+        try: {
+          fen: 'r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQkq - 0 1', prompt: 'بيّت ناحية الملك (O-O).', solution: ['O-O'],
+          hint: 'اسحب الملك مربعين ناحية الرخ اللي على h1.',
+          success: 'O-O. الملك بقى ورا البيادق، والرخ بقى في اللعب.',
+        },
+      },
+      {
+        h: 'أول كش مات: الصف الأخير',
+        p: [
+          'الكش مات هو كش مفيش منه هروب. الملك الأسود هنا محبوس ورا بيادقه الثلاثة، فمفيش مربع يهرب له.',
+          'ده اسمه مات الصف الأخير، ومن أكتر الماتات اللي بتحصل في الواقع. الرخ بينزل على الصف الثامن والكش دايمًا مات.',
+          'جرّب بنفسك.',
+        ],
+        fig: { fen: '6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1', arrows: [['a1', 'a8']], cap: 'الرخ على a8 والملك محبوس.' },
+        try: {
+          fen: '6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1', prompt: 'اعمل كش مات بالرخ.', solution: ['Ra8#'],
+          hint: 'الرخ على a1. الصف الثامن فاضي.',
+          success: 'Ra8#. الملك ما عندوش مربع يهرب له، المباراة خلصت. بيادقه هي اللي حبسته.',
+        },
+      },
+    ],
+  },
+};
+
+return { DEEP };
+})();
+
+__m["art.js"] = (function(){
+/* رسومات الموقع: رقعة توضيحية ثابتة، لوحات (plates) للدروس والكتب، وفواصل.
+   كلها SVG مولَّد بالكود. القطع من طقم cburnett (CC BY-SA 3.0). */
+const { pieceURI } = __m["pieces.js"];
+
+const FILES = 'abcdefgh';
+const TYPE_OF = { p: 1, n: 2, b: 3, r: 4, q: 5, k: 6 };
+
+function parseFen(fen) {
+  const board = {};
+  const rows = fen.split(' ')[0].split('/');
+  rows.forEach((row, i) => {
+    let f = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { f += +ch; continue; }
+      const color = ch === ch.toUpperCase() ? 'w' : 'b';
+      board[FILES[f] + (8 - i)] = { t: ch.toLowerCase(), c: color };
+      f++;
+    }
+  });
+  return board;
+}
+
+const STEPS = {
+  n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]],
+  k: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+};
+const SLIDE = {
+  b: [[1, 1], [1, -1], [-1, 1], [-1, -1]],
+  r: [[1, 0], [-1, 0], [0, 1], [0, -1]],
+  q: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+};
+const sqName = (f, r) => FILES[f] + (r + 1);
+const inside = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8;
+
+/* المربعات اللي القطعة بتوصلها (من غير كش): نقط للحركة وحلقات للأكل */
+function reach(board, sq) {
+  const p = board[sq];
+  const out = { dots: [], rings: [] };
+  if (!p) return out;
+  const f0 = FILES.indexOf(sq[0]), r0 = +sq[1] - 1;
+  const add = (f, r) => {
+    if (!inside(f, r)) return false;
+    const n = sqName(f, r), q = board[n];
+    if (!q) { out.dots.push(n); return true; }
+    if (q.c !== p.c) out.rings.push(n);
+    return false;
+  };
+  if (p.t === 'p') {
+    const d = p.c === 'w' ? 1 : -1;
+    const start = p.c === 'w' ? 1 : 6;
+    if (inside(f0, r0 + d) && !board[sqName(f0, r0 + d)]) {
+      out.dots.push(sqName(f0, r0 + d));
+      if (r0 === start && !board[sqName(f0, r0 + 2 * d)]) out.dots.push(sqName(f0, r0 + 2 * d));
+    }
+    for (const df of [-1, 1]) {
+      const f = f0 + df, r = r0 + d;
+      if (inside(f, r)) { const q = board[sqName(f, r)]; if (q && q.c !== p.c) out.rings.push(sqName(f, r)); }
+    }
+  } else if (STEPS[p.t]) {
+    for (const [df, dr] of STEPS[p.t]) add(f0 + df, r0 + dr);
+  } else {
+    for (const [df, dr] of SLIDE[p.t]) {
+      let f = f0 + df, r = r0 + dr;
+      while (inside(f, r)) { if (!add(f, r)) break; f += df; r += dr; }
+    }
+  }
+  return out;
+}
+
+const S = 50, M = 16;
+
+function xy(sq, flip) {
+  let f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
+  if (flip) { f = 7 - f; r = 7 - r; }
+  return [M + f * S, M + (7 - r) * S];
+}
+
+/* diagram({ fen, reach:'e4', marks:[{sq,t}], arrows:[['e2','e4']], coords, flip })
+   t: dot | ring | fill | no */
+function diagram(spec) {
+  const board = parseFen(spec.fen);
+  const flip = !!spec.flip;
+  const marks = [...(spec.marks || [])];
+  if (spec.reach) {
+    const r = reach(board, spec.reach);
+    r.dots.forEach((sq) => marks.push({ sq, t: 'dot' }));
+    r.rings.forEach((sq) => marks.push({ sq, t: 'ring' }));
+    marks.push({ sq: spec.reach, t: 'from' });
+  }
+  const W = M * 2 + S * 8;
+  let s = `<svg class="dg" viewBox="0 0 ${W} ${W}" role="img" aria-label="${spec.label || 'رقعة توضيحية'}" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#000" stroke-opacity=".16" stroke-width="1.2"/></pattern>
+    <marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9a03c"/></marker>
+  </defs>`;
+  s += `<rect x="${M - 3}" y="${M - 3}" width="${S * 8 + 6}" height="${S * 8 + 6}" fill="none" stroke="var(--line-2)" stroke-width="1"/>`;
+  for (let f = 0; f < 8; f++) {
+    for (let r = 0; r < 8; r++) {
+      const df = flip ? 7 - f : f, dr = flip ? 7 - r : r;
+      const light = (f + r) % 2 === 1;
+      const x = M + df * S, y = M + (7 - dr) * S;
+      s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${light ? 'var(--sq-light)' : 'var(--sq-dark)'}"/>`;
+      if (!light) s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="url(#hatch)"/>`;
+    }
+  }
+  for (const m of marks) {
+    if (!m.sq) continue;
+    const [x, y] = xy(m.sq, flip);
+    if (m.t === 'fill') s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#e9a03c" fill-opacity=".55"/>`;
+    else if (m.t === 'from') s += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${S - 3}" height="${S - 3}" fill="none" stroke="#e9a03c" stroke-width="3"/>`;
+    else if (m.t === 'no') s += `<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#7a2e3a" fill-opacity=".62"/><path d="M${x + 14} ${y + 14}L${x + S - 14} ${y + S - 14}M${x + S - 14} ${y + 14}L${x + 14} ${y + S - 14}" stroke="#f1e0d8" stroke-width="3" stroke-linecap="square"/>`;
+    else if (m.t === 'ring') s += `<circle cx="${x + S / 2}" cy="${y + S / 2}" r="${S / 2 - 4}" fill="none" stroke="#e9a03c" stroke-width="4"/>`;
+    else s += `<circle cx="${x + S / 2}" cy="${y + S / 2}" r="7" fill="#e9a03c" fill-opacity=".95"/>`;
+  }
+  if (spec.coords !== false) {
+    for (let i = 0; i < 8; i++) {
+      const fl = flip ? FILES[7 - i] : FILES[i];
+      const rk = flip ? i + 1 : 8 - i;
+      s += `<text x="${M + i * S + S / 2}" y="${W - 3}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="monospace">${fl}</text>`;
+      s += `<text x="${M - 8}" y="${M + i * S + S / 2 + 3.5}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="monospace">${rk}</text>`;
+    }
+  }
+  for (const [sq, p] of Object.entries(board)) {
+    const [x, y] = xy(sq, flip);
+    s += `<image href="${pieceURI(TYPE_OF[p.t], p.c)}" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}"/>`;
+  }
+  for (const a of spec.arrows || []) {
+    const [x1, y1] = xy(a[0], flip), [x2, y2] = xy(a[1], flip);
+    const cx1 = x1 + S / 2, cy1 = y1 + S / 2, cx2 = x2 + S / 2, cy2 = y2 + S / 2;
+    const dx = cx2 - cx1, dy = cy2 - cy1, len = Math.hypot(dx, dy) || 1;
+    const sh = 9;
+    s += `<line x1="${cx1 + (dx / len) * 8}" y1="${cy1 + (dy / len) * 8}" x2="${cx2 - (dx / len) * sh}" y2="${cy2 - (dy / len) * sh}" stroke="#e9a03c" stroke-width="6" stroke-linecap="butt" marker-end="url(#ah)" stroke-opacity=".92"/>`;
+  }
+  s += '</svg>';
+  return s;
+}
+
+/* لوحة مطبوعة: قطعة كبيرة مع ظل بلون العنابي مزاح، وخلفية خطوط */
+const PATTERNS = {
+  p: (c) => hatchLines(c, 0),
+  n: (c) => rays(c),
+  b: (c) => hatchLines(c, 45),
+  r: (c) => grid(c),
+  q: (c) => rays(c, 16),
+  k: (c) => rings(c),
+  default: (c) => hatchLines(c, 20),
+};
+function hatchLines(c, a) {
+  let s = '';
+  for (let i = -300; i < 600; i += 9) s += `<line x1="${i}" y1="0" x2="${i + 180}" y2="180" stroke="${c}" stroke-width="1"/>`;
+  return `<g transform="rotate(${a - 45} 150 90)" opacity=".35">${s}</g>`;
+}
+function rays(c, n = 24) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    s += `<line x1="150" y1="90" x2="${150 + Math.cos(a) * 340}" y2="${90 + Math.sin(a) * 340}" stroke="${c}" stroke-width="1"/>`;
+  }
+  return `<g opacity=".4">${s}</g>`;
+}
+function grid(c) {
+  let s = '';
+  for (let i = 0; i <= 300; i += 20) s += `<line x1="${i}" y1="0" x2="${i}" y2="180" stroke="${c}" stroke-width="1"/>`;
+  for (let j = 0; j <= 180; j += 20) s += `<line x1="0" y1="${j}" x2="300" y2="${j}" stroke="${c}" stroke-width="1"/>`;
+  return `<g opacity=".35">${s}</g>`;
+}
+function rings(c) {
+  let s = '';
+  for (let r = 14; r < 260; r += 14) s += `<circle cx="150" cy="90" r="${r}" fill="none" stroke="${c}" stroke-width="1"/>`;
+  return `<g opacity=".4">${s}</g>`;
+}
+
+let plateId = 0;
+function plate(kind, label) {
+  const id = ++plateId;
+  const t = TYPE_OF[kind] ? kind : null;
+  const uri = t ? pieceURI(TYPE_OF[t], 'w') : null;
+  const bg = (PATTERNS[kind] || PATTERNS.default)('#e9a03c');
+  return `<svg class="plate" viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs><filter id="wn${id}" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="130%" height="130%"><feColorMatrix type="matrix" values="0 0 0 0 .48  0 0 0 0 .18  0 0 0 0 .23  0 0 0 1 0"/></filter></defs>
+    <rect width="300" height="180" fill="var(--card-2)"/>
+    ${bg}
+    <rect x="9" y="9" width="282" height="162" fill="none" stroke="var(--brand)" stroke-width="1"/>
+    <rect x="14" y="14" width="272" height="152" fill="none" stroke="var(--brand)" stroke-width=".5" stroke-opacity=".6"/>
+    ${uri ? `<image href="${uri}" x="95" y="22" width="130" height="130" filter="url(#wn${id})" transform="translate(6 5)"/><image href="${uri}" x="95" y="22" width="130" height="130"/>` : ''}
+    ${label ? `<text x="24" y="40" font-size="22" font-weight="900" fill="var(--brand)" font-family="Cairo,Tajawal,sans-serif">${label}</text>` : ''}
+  </svg>`;
+}
+
+const ornament = () => `<svg class="orn" viewBox="0 0 240 14" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M0 7H100M140 7H240" stroke="var(--line-2)" stroke-width="1"/><path d="M120 1L127 7L120 13L113 7z" fill="var(--brand)"/><path d="M104 7L107 4.5L110 7L107 9.5zM130 7L133 4.5L136 7L133 9.5z" fill="none" stroke="var(--brand)" stroke-width="1"/></svg>`;
+
+const AR_NUM = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (n) => String(n).split('').map((d) => AR_NUM[+d]).join('');
+
+return { parseFen, reach, diagram, plate, ornament, arNum };
+})();
+
 __m["page-lessons.js"] = (function(){
 /* الدروس: قائمة + صفحة درس تفاعلي */
 const { Board } = __m["board.js"];
@@ -2699,6 +3310,119 @@ const { store } = __m["store.js"];
 const { toast } = __m["ui.js"];
 const { sounds } = __m["sounds.js"];
 const { icon, em } = __m["icons.js"];
+const { DEEP } = __m["data-lessons_deep.js"];
+const { diagram, plate, ornament, arNum } = __m["art.js"];
+
+const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', castle: 'r', promotion: 'p', fork: 'n', opening: 'p' };
+
+function mountTry(host, spec) {
+  const game = new Chess(spec.fen);
+  const all = spec.solution.concat(spec.alternatives || []).map((san) => new Chess(spec.fen).sanToMove(san)).filter(Boolean);
+  const fb = host.querySelector('.try-fb');
+  const board = new Board(host.querySelector('.try-board'), {
+    game, playerColor: 'both', showCoords: false,
+    onMove: (move) => {
+      const ok = all.some((w) => w.from === move.from && w.to === move.to && (w.promo || 0) === (move.promo || 0));
+      if (ok) {
+        sounds.win();
+        fb.innerHTML = `<b class="good">${icon('check')} صح.</b> ${spec.success}`;
+        host.classList.add('solved');
+        board.setInteractive(false);
+      } else {
+        sounds.error();
+        game.undoMove(); board.lastMove = null; board.render();
+        fb.innerHTML = '<b class="bad">مش دي.</b> جرّب تاني أو خد تلميح.';
+      }
+    },
+  });
+  host.querySelector('.try-hint').addEventListener('click', () => {
+    fb.innerHTML = `${icon('bulb')} ${spec.hint}`;
+    const w = all[0];
+    const hm = game.legalMoves().find((mv) => w && mv.from === w.from && mv.to === w.to);
+    if (hm) board.showHint(hm);
+  });
+  host.querySelector('.try-reset').addEventListener('click', () => {
+    game.load(spec.fen); board.lastMove = null; board.hintMove = null; board.setInteractive(true); board.render();
+    host.classList.remove('solved'); fb.textContent = '';
+  });
+}
+
+
+function stepsHTML(steps) {
+  return steps.map((st, i) => `
+        <section class="st">
+          <div class="st-text">
+            <div class="st-n">${String(i + 1).padStart(2, '0')}</div>
+            <h2>${st.h}</h2>
+            ${st.p.map((t) => `<p>${t}</p>`).join('')}
+          </div>
+          <figure class="st-fig">
+            ${diagram(st.fig)}
+            <figcaption>${st.fig.cap || ''}</figcaption>
+            ${st.try ? `<div class="st-try" data-i="${i}">
+              <div class="st-try-h">${icon('target')} جرّب: ${st.try.prompt}</div>
+              <div class="try-board"></div>
+              <div class="try-fb sh-small"></div>
+              <div class="sh-row" style="margin-top:.4rem">
+                <button class="sh-btn sh-btn-ghost sh-btn-sm try-hint">${icon('bulb')} تلميح</button>
+                <button class="sh-btn sh-btn-ghost sh-btn-sm try-reset">${icon('undo')} من الأول</button>
+              </div>
+            </div>` : ''}
+          </figure>
+        </section>`).join('');
+}
+
+function mountTries(root, steps) {
+  root.querySelectorAll('.st-try').forEach((h) => mountTry(h, steps[+h.dataset.i].try));
+}
+
+function quizHTML(quiz) {
+  if (!quiz || !quiz.length) return '';
+  return `<div class="qz"><h3>كويز سريع</h3>${quiz.map((q, i) => `
+    <div class="qz-q" data-i="${i}">
+      <p><b>${i + 1}. ${q.q}</b></p>
+      <div class="qz-o">${q.o.map((o, j) => `<button type="button" class="qz-b" data-j="${j}">${o}</button>`).join('')}</div>
+      <div class="qz-w sh-small"></div>
+    </div>`).join('')}</div>`;
+}
+
+function mountQuiz(root, quiz) {
+  root.querySelectorAll('.qz-q').forEach((el) => {
+    const q = quiz[+el.dataset.i];
+    el.querySelectorAll('.qz-b').forEach((btn) => btn.addEventListener('click', () => {
+      if (el.classList.contains('answered')) return;
+      el.classList.add('answered');
+      const j = +btn.dataset.j;
+      el.querySelectorAll('.qz-b').forEach((x) => { if (+x.dataset.j === q.a) x.classList.add('right'); });
+      if (j !== q.a) btn.classList.add('wrong');
+      el.querySelector('.qz-w').innerHTML = `${j === q.a ? '<b class="good">صح.</b>' : '<b class="bad">لأ.</b>'} ${q.why}`;
+    }));
+  });
+}
+
+function deepArticle(lesson, deep, idx, coach) {
+  return `
+    <article class="st-article">
+      <div class="st-plate">${plate(PLATE_KIND[lesson.id], String(idx + 1).padStart(2, '0'))}</div>
+      <div class="sh-row" style="margin:.8rem 0 .3rem">
+        <span class="sh-chip brand">${lesson.level}</span>
+        <span class="sh-chip">${deep.steps.length} خطوات</span>
+        <span class="sh-chip">${lesson.minutes + deep.steps.length * 2} دقيقة تقريبًا</span>
+      </div>
+      <h1>${lesson.title}</h1>
+      <p class="st-lead">${deep.lead}</p>
+      ${stepsHTML(deep.steps)}
+      ${ornament()}
+      <div class="sh-prose">
+        <h3>الخلاصة</h3>
+        <ul>${lesson.points.map((p) => `<li>${p}</li>`).join('')}</ul>
+      </div>
+      <div class="sh-coach" style="margin-top:1rem">
+        <div class="sh-avatar">${em(coach.emoji)}</div>
+        <div><b class="sh-small">${coach.name}</b><p>${lesson.task ? 'خلصت الشرح. التمرين الأخير على الرقعة اللي جنب: ' + lesson.task.prompt : 'اقرأ الشرح، وبعدين جرّب التمرين.'}</p></div>
+      </div>
+    </article>`;
+}
 
 function coachOf(id) { return COACHES.find((c) => c.id === id) || COACHES[0]; }
 
@@ -2724,10 +3448,10 @@ function renderList(root) {
       ${LESSONS.map((l, i) => `
         <a class="sh-lesson ${done[l.id] ? 'done' : ''}" href="#/lesson/${l.id}">
           <div class="top">
-            <span class="ico">${em(l.icon)}</span>
             <h3>${i + 1}. ${l.title}</h3>
           </div>
-          <div class="meta"><span>${l.level}</span><span>${l.minutes} دقايق</span><span>${coachOf(l.coach).name}</span></div>
+          <div class="card-plate">${plate(PLATE_KIND[l.id], String(i + 1).padStart(2, '0'))}</div>
+          <div class="meta"><span>${l.level}</span><span>${l.minutes + (DEEP[l.id] ? DEEP[l.id].steps.length * 2 : 0)} دقيقة</span>${DEEP[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
           <p class="sh-small sh-muted" style="margin:0">${l.summary || (l.intro && l.intro[0].slice(0, 80) + '…') || ''}</p>
         </a>`).join('')}
     </div>`;
@@ -2747,7 +3471,7 @@ function renderLesson(root, id, ctx) {
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/lessons" style="margin-bottom:1rem">${icon('arrowRight')} كل الدروس</a>
     <div class="sh-lesson-view">
-      <div>
+      ${DEEP[lesson.id] ? `<div>${deepArticle(lesson, DEEP[lesson.id], idx, coach)}</div>` : `      <div>
         <div class="sh-row" style="margin-bottom:.4rem">
           <span class="sh-chip brand">${lesson.level}</span>
           <span class="sh-chip">${lesson.minutes} دقايق</span>
@@ -2765,6 +3489,8 @@ function renderLesson(root, id, ctx) {
         </div>
       </div>
 
+`}
+
       <div>
         <div class="sh-card" style="padding:.8rem">
           <div id="taskBoard"></div>
@@ -2781,6 +3507,7 @@ function renderLesson(root, id, ctx) {
       </div>
     </div>`;
 
+  if (DEEP[lesson.id]) mountTries(root, DEEP[lesson.id].steps);
   const fb = root.querySelector('#taskFeedback');
   let board = null;
   let solved = false;
@@ -2849,7 +3576,508 @@ function renderLesson(root, id, ctx) {
   return null;
 }
 
-return { render };
+return { stepsHTML, mountTries, quizHTML, mountQuiz, render };
+})();
+
+__m["data-library2.js"] = (function(){
+/* كتب المرحلة الأولى. الأسلوب موحّد: كل فصل يبدأ بسؤال، شرح على رسومات، تمرين على رقعة، وكويز.
+   الشرح بالعربي من تأليف الموقع. المواقع مبنية بإيدينا ومتراجعة بالمحرك. */
+
+const EXTRA_BOOKS = [
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'lasker-mastery',
+    title: 'الطريق للإتقان: النهايات أولًا',
+    titleEn: 'Chess and Checkers: the Way to Mastership',
+    author: 'إدوارد لاسكر',
+    year: 1918,
+    coach: 'selim',
+    icon: '📗',
+    plate: 'r',
+    level: 'مبتدئ',
+    pages: 4,
+    about: 'لاسكر بيقول حاجة مفاجئة للمبتدئ: متبدأش بالافتتاحيات. ابدأ بالنهايات، لأن فيها قطع قليلة وكل قطعة بتبان على حقيقتها. فصول السلسلة دي مبنية على الجزء الخاص بالتكتيك الأولي والنهايات الأساسية في الجزء الأول من الكتاب.',
+    why: 'لو عايز تعرف كل قطعة تعمل إيه فعلًا، شوفها لوحدها قدام ملك بس.',
+    source: {
+      name: 'Project Gutenberg, eBook #4913',
+      url: 'https://www.gutenberg.org/ebooks/4913',
+      license: 'ملك عام (Public Domain) في الولايات المتحدة، نُشر سنة 1918',
+      note: 'الشرح والأمثلة العربية من إعداد الموقع بكلامنا، مش ترجمة للنص. الأفكار مأخوذة من فصل «التكتيك الأولي» و«النهايات الأساسية».',
+    },
+    chapters: [
+      {
+        id: 'ls1', title: 'ليه نبدأ من النهاية؟', titleEn: '', minutes: 7,
+        question: 'إنت عارف حركات القطع، ليه لسه بتضيّع مباريات؟',
+        coachLine: 'لاسكر شبّه المبتدئ بجندي اتعلم يمشي في طابور وفاكر نفسه جنرال. الحركات بداية، مش النهاية.',
+        summary: 'معرفة الحركات مش كفاية. لازم تعرف قدرة كل قطعة وهي بتشتغل مع غيرها، وأسهل مكان تشوف ده فيه هو النهايات.',
+        body: [],
+        ideas: ['الحركات شيء، والتعاون بين القطع شيء تاني.', 'النهاية فيها قطع قليلة فالصورة واضحة.', 'الهدف: تعرف تعمل مات بأقل قوة ممكنة.'],
+        sections: [
+          {
+            h: 'الجندي والجنرال',
+            p: ['تخيل واحد اتعلم يمشي في طابور وبعدها قال لنفسه «أنا أقدر أقود جيش». ده بالظبط حال اللي يتعلم حركات القطع ويتخيل إنه بقى يلعب شطرنج.', 'القيادة محتاجة تعرف إيه اللي كل وحدة في الجيش تقدر تعمله، وفين الأرض اللي بتتحرك عليها. في الشطرنج: القطع هي الوحدات، والرقعة هي الأرض.'],
+            fig: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', cap: 'جيشين كاملين: صعب تشوف دور كل واحد.' },
+          },
+          {
+            h: 'ازاي تتعلم دور كل قطعة؟',
+            p: ['الأسهل إنك تشيل الزحمة. في النهاية ما يتبقاش على الرقعة غير ملك وقطعة أو اتنين، فتشوف القطعة بتعمل إيه بدون تشويش.', 'قول لنفسك قبل كل تمرين: «القطعة دي بتغطي كام مربع؟ وبتتسد بإيه؟». السؤال ده هو التدريب كله.'],
+            fig: { fen: '4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1', reach: 'd4', cap: 'الوزير لوحده: كل اختياراته ظاهرة.' },
+          },
+          {
+            h: 'ملك الخصم: الهدف الوحيد',
+            p: ['الكش مات هو اللي بيحسم. لو الخصم معاه ملك بس، لازم تعرف أقل قوة بتكفي علشان تمسكه. ده السؤال اللي هنجاوب عليه في الفصول الجاية.', 'جرّب مات سريع علشان تحس بالفكرة: الوزير على الصف الأخير بدعم الملك.'],
+            fig: { fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', arrows: [['d1', 'd8']], cap: 'ملكك بيغطي المربعات، والوزير بيكش.' },
+            try: { fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', prompt: 'اعمل كش مات في نقلة.', solution: ['Qd8#'], hint: 'ملكك على g6 غطى الهروب. الصف الثامن مفتوح.', success: 'Qd8#. الوزير لوحده ما كانش هيعمل ده، الملك هو اللي قفل الباب.' },
+          },
+        ],
+        quiz: [
+          { q: 'إيه أحسن طريقة تتعلم قدرة كل قطعة؟', o: ['تلعب مباريات كتير بسرعة', 'تدرس مواقع نهايات فيها قطع قليلة', 'تحفظ افتتاحيات'], a: 1, why: 'القطع القليلة بتخلي دور كل قطعة واضح من غير تشويش.' },
+          { q: 'في المثال، مين اللي قفل مربعات الهروب؟', o: ['الوزير لوحده', 'ملكك', 'محدش'], a: 1, why: 'ملك الأبيض على g6 بيغطي f7 و g7 و h7.' },
+        ],
+        diagram: { fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', caption: 'الدور للأبيض.' },
+        task: { fen: '6k1/8/6K1/8/8/8/8/3Q4 w - - 0 1', prompt: 'اعمل كش مات.', solution: ['Qd8#'], hint: 'الوزير على الصف الأول.', success: 'مات من نقلة واحدة.' },
+      },
+      {
+        id: 'ls2', title: 'اقفل الملك: وزير وملك', titleEn: '', minutes: 9,
+        question: 'ليه ملك الخصم ينتهي دايمًا في الحرف؟',
+        coachLine: 'في الوسط الملك عنده ٨ مربعات، وفي الركن ٣. مساحة أقل يعني مات أسرع.',
+        summary: 'اخنق مساحة الملك شوية شوية، ووصّله للحرف أو الركن. وخد بالك من الخنق (stalemate).',
+        body: [],
+        ideas: ['الملك في الوسط ٨ مربعات، على الحرف ٥، في الركن ٣.', 'متهاجمش الملك مباشرة بوزير من غير دعم، هيتاكل.', 'لو الخصم ما عندوش حركة وهو مش في كش، ده تعادل بالخنق.'],
+        sections: [
+          {
+            h: 'المساحة هي العدو',
+            p: ['الملك في قلب الرقعة عنده ٨ مربعات. على الحرف ٥. في الركن ٣ بس. ده أهم رقم في النهايات.', 'علشان كده بنزق الملك للحرف: كل ما قلت المساحة كل ما احتجت تغطي مربعات أقل.'],
+            fig: { fen: '8/8/8/3k4/8/8/8/K7 w - - 0 1', reach: 'd5', cap: '٨ مربعات في الوسط.' },
+          },
+          {
+            h: 'تحاصره بالتدريج',
+            p: ['الوزير على d3 بيقفل عمود d وصف ٣. الملك الأسود على e6 ما يقدرش يرجع ناحية d. كل نقلة بتحصره في مساحة أصغر.', 'ملكك لازم يقرب كمان: من غيره، الوزير بيتاكل لو اقترب.'],
+            fig: { fen: '8/8/4k3/8/8/2KQ4/8/8 w - - 0 1', marks: [{ sq: 'd1', t: 'fill' }, { sq: 'd2', t: 'fill' }, { sq: 'd4', t: 'fill' }, { sq: 'd5', t: 'fill' }], cap: 'الوزير بيقفل الأعمدة والصفوف.' },
+          },
+          {
+            h: 'الخنق: الخطأ اللي يضيّع الكسب',
+            p: ['لو سبت الخصم من غير ولا حركة قانونية، وهو مش في كش، المباراة بتتعادل. وهو أكتر خطأ بيحصل لمّا تكون كسبان.', 'في الرقعة دي لو لعبت الوزير إلى b6 هتخنق الأسود. لازم دايمًا تسيبله حركة، أو تدّيله كش.'],
+            fig: { fen: 'k7/8/2K5/8/8/8/8/1Q6 w - - 0 1', marks: [{ sq: 'b6', t: 'no' }], cap: 'Qb6 هنا خنق، يعني تعادل.' },
+            try: { fen: 'k7/8/2K5/8/8/8/8/1Q6 w - - 0 1', prompt: 'اعمل مات من غير ما تخنق.', solution: ['Qb7#'], hint: 'الوزير على b1، العمود b مفتوح لحد b7.', success: 'Qb7#. الملك على c6 بيحمي الوزير.' },
+          },
+        ],
+        quiz: [
+          { q: 'كام مربع بيقدر الملك يروح لو كان في الركن؟', o: ['٣', '٥', '٨'], a: 0, why: 'في الركن بيدور فقط على ٣ مربعات.' },
+          { q: 'الخنق معناه:', o: ['كش مات', 'الخصم ما عندوش حركة وهو مش في كش، تعادل', 'الوزير اتاكل'], a: 1, why: 'الخنق تعادل، فخسّرت كسبك.' },
+        ],
+        diagram: { fen: '8/8/3k4/8/8/2K4Q/8/8 w - - 0 1', caption: 'وزير بعيد وملك قريب.' },
+        task: { fen: '8/8/3k4/8/8/2K4Q/8/8 w - - 0 1', prompt: 'ابدأ تحاصر الملك: اطلّع الوزير على f5.', solution: ['Qf5'], hint: 'الوزير على h3. f5 بتقفل الصف ٥ والعمود f.', success: 'Qf5. الملك الأسود دلوقتي مقيّد في الجنب الشمال.' },
+      },
+      {
+        id: 'ls3', title: 'مات الرخ: النقلة الانتظارية', titleEn: '', minutes: 9,
+        question: 'إزاي تكسب نقلة من غير ما تتحرك؟',
+        coachLine: 'الرخ بياخد وقت أطول من الوزير، ومعاه سلاح جديد: النقلة الانتظارية.',
+        summary: 'الرخ والملك بيعملوا مات برضه، بس بيحتاجوا صبر. السر في نقلة انتظارية تسيب الخصم يضطر يتحرك.',
+        body: [],
+        ideas: ['الرخ بيعمل مات على أي حرف، مش لازم في الركن.', 'النقلة الانتظارية: بتسيب الخصم يخسر المربع.', 'ملكك دايمًا بيقفل ٣ مربعات من ٦ في المات.'],
+        sections: [
+          {
+            h: 'الرخ بيقطع الرقعة',
+            p: ['الرخ لما ينزل على خط، بيفصل الرقعة نصفين. ملك الخصم محبوس في نص واحد، وبتضيّق عليه بخطوة خطوة.', 'الفرق عن الوزير إن الرخ مش بيغطي القطر، فبتحتاج نقلات أكتر. بس الفكرة واحدة: مساحة أقل.'],
+            fig: { fen: '8/8/8/3k4/8/2K1R3/8/8 w - - 0 1', arrows: [['e3', 'e4']], marks: [{ sq: 'e1', t: 'fill' }, { sq: 'e2', t: 'fill' }, { sq: 'e3', t: 'from' }], cap: 'الرخ على e3 بيقطع الرقعة.' },
+          },
+          {
+            h: 'النقلة الانتظارية',
+            p: ['أحيانًا الوضع المثالي بقى موجود، بس الدور عليك. هنا لازم تلعب نقلة ما بتغيّرش حاجة، وتسيب الخصم هو اللي يبوّظ مكانه.', 'مثلًا الرخ بيتحرك على نفس العمود مربع واحد. الملك الأسود لازم يترك مكانه، وده اللي إنت عايزه.'],
+            fig: { fen: '8/8/8/3k4/8/2K5/8/4R3 w - - 0 1', arrows: [['e1', 'e2']], cap: 'نقلة انتظارية: الرخ بس بيتحرك.' },
+          },
+          {
+            h: 'شكل المات النهائي',
+            p: ['في مات الرخ، ٣ مربعات من ٦ بيغطيهم ملكك، والتلاتة التانيين بيغطيهم الرخ. ده المبدأ.', 'جرّب بنفسك: ملك الأسود في الركن، وملكك على b6.'],
+            fig: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', arrows: [['h1', 'h8']], cap: 'Rh8#.' },
+            try: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', prompt: 'اعمل كش مات بالرخ.', solution: ['Rh8#'], hint: 'الرخ على h1. الصف الثامن مفتوح.', success: 'Rh8#. ملكك غطى a7 و b7، والرخ غطى الصف الثامن.' },
+          },
+        ],
+        quiz: [
+          { q: 'إيه ميزة النقلة الانتظارية؟', o: ['بتاكل قطعة', 'بتجبر الخصم يسيب مكانه الجيد', 'بتعمل كش'], a: 1, why: 'لما الدور عليه هو اللي يغلط.' },
+          { q: 'في المات بالرخ، الملك والرخ بيغطوا مع بعض:', o: ['٣ و٣', '٤ و٢', 'كله بالرخ'], a: 0, why: 'ملكك ٣ مربعات والرخ ٣.' },
+        ],
+        diagram: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', caption: 'مات في نقلة.' },
+        task: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', prompt: 'اعمل مات.', solution: ['Rh8#'], hint: 'الرخ للصف الثامن.', success: 'تمام.' },
+      },
+      {
+        id: 'ls4', title: 'ليه الفيل والحصان لوحدهم مش بيكفوا؟', titleEn: '', minutes: 7,
+        question: 'ملك وفيل ضد ملك: ليه ما فيش مات؟',
+        coachLine: 'فهم السبب أهم من حفظ القاعدة. لما تفهم، هتعرف تتجنب الخطأ في نهايات تانية.',
+        summary: 'علشان تعمل مات لازم قطعة تهاجم الملك وفي نفس الوقت تغطي مربع جنبه. الفيل والحصان مش بيعملوا الاتنين مع بعض.',
+        body: [],
+        ideas: ['المات محتاج هجوم + تغطية مربع مجاور.', 'الفيل بيهاجم القطر بس، والحصان بيهاجم بعيد.', 'ملك + فيل، أو ملك + حصان ضد ملك = تعادل.'],
+        sections: [
+          {
+            h: 'شرط المات',
+            p: ['علشان يحصل مات لازم يتحقق شرطين: الملك متهدد، وكل المربعات اللي حواليه متغطية أو مسدودة.', 'يعني قطعتك لازم تهدد الملك، ومربع تاني جنبه يتغطى من قطعة تانية أو من ملكك.'],
+            fig: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', marks: [{ sq: 'a7', t: 'no' }, { sq: 'b7', t: 'no' }, { sq: 'b8', t: 'no' }], cap: 'المربعات المغطاة (المحمرة) + الكش.' },
+          },
+          {
+            h: 'الفيل: بيكش من بعيد بس',
+            p: ['الفيل بيهاجم قطريًا. لو كشّ الملك على مربع، هو نفسه مش بيغطي أي مربع جنب الملك (لأن المربعات اللي جنبه كلها على لون تاني أو على خط تاني).', 'النتيجة: الملك دايمًا لاقي مربع يهرب له. مهما حاولت.'],
+            fig: { fen: 'k7/8/8/8/3B4/8/8/K7 w - - 0 1', reach: 'd4', cap: 'الفيل بيشوف a7 بس ما بيغطيش b8 و b7.' },
+          },
+          {
+            h: 'الحصان نفس القصة',
+            p: ['الحصان بيكش بقفزة L، لكن مربعات الهروب جنب الملك بتفضل مفتوحة. ما فيش وضع فيه حصان بيعمل الشرطين مع بعض من غير مساعدة قطعة ثانية.', 'الدرس العملي: لو معاك فيل أو حصان بس، متضيعش وقت تحاول. أضف قطعة أو بيدق.'],
+            fig: { fen: 'k7/8/8/8/3N4/8/8/K7 w - - 0 1', reach: 'd4', cap: 'الحصان وحده: مفيش مات.' },
+            try: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', prompt: 'مع رخ، المات ممكن. اعمله.', solution: ['Rh8#'], hint: 'نفس مات الرخ اللي عدّى.', success: 'الرخ بيعمل الشرطين: كش وتغطية. الفيل والحصان لأ.' },
+          },
+        ],
+        quiz: [
+          { q: 'ملك وحصان ضد ملك:', o: ['مات بالقوة', 'تعادل مهما حصل', 'الأبيض يكسب بالبيدق فقط'], a: 1, why: 'مفيش قدرة على المات من غير قطعة إضافية.' },
+          { q: 'إيه اللي بيحتاجه المات؟', o: ['وزيرين دايمًا', 'كش مع تغطية كل مربعات الهروب', 'أكل كل قطع الخصم'], a: 1, why: 'ده تعريف المات.' },
+        ],
+        diagram: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', caption: 'الرخ بيعمل الاتنين.' },
+        task: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', prompt: 'اعمل المات.', solution: ['Rh8#'], hint: 'الصف الثامن.', success: 'تمام.' },
+      },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'blue-book',
+    title: 'الكتاب الأزرق: أساسيات على طريقة ستونتون',
+    titleEn: 'The Blue Book of Chess',
+    author: 'مبني على أعمال ستونتون وخبراء آخرين',
+    year: 1890,
+    coach: 'hassan-coach',
+    icon: '📘',
+    plate: 'n',
+    level: 'مبتدئ',
+    pages: 4,
+    about: 'كتاب من القرن التاسع عشر كان مرجع المبتدئين بالإنجليزي. بيشرح الرقعة والقطع بأسلوب كلاسيكي، وبيقسّم الافتتاحيات على ٦ أبواب. السلسلة هنا بتاخد منه الأساسيات اللي ما اتغيّرتش، وبتشرحها لك بأمثلة على الرقعة.',
+    why: 'الكتب القديمة بتشرح القواعد بتأنٍّ. هتلاقي تفاصيل صغيرة بتتنسي، زي إن الوزير على لونه.',
+    source: {
+      name: 'Project Gutenberg, eBook #16377',
+      url: 'https://www.gutenberg.org/ebooks/16377',
+      license: 'ملك عام (Public Domain)، كتاب منشور في القرن التاسع عشر',
+      note: 'الشرح العربي بالكامل من إعداد الموقع. ما اتنسخش أي نص، والمواقع اتبنت بإيدينا.',
+    },
+    chapters: [
+      {
+        id: 'bb1', title: 'الجيش على الرقعة', titleEn: '', minutes: 6,
+        question: 'يمين ولا شمال؟ إزاي تحط القطع من غير ما تغلط؟',
+        coachLine: 'الكتاب بيبدأ بتفصيلة بسيطة بتغلّط ناس كتير: الوزير على لونها.',
+        summary: 'كل لاعب عنده ١٦ قطعة: ٨ قطع كبيرة و٨ بيادق. الترتيب ثابت، وفي طريقة سهلة تتأكد بيها.',
+        body: [],
+        ideas: ['١٦ قطعة لكل طرف.', 'الوزير على لونه.', 'مربع فاتح في الركن اليمين.'],
+        sections: [
+          {
+            h: 'ست أنواع من القطع',
+            p: ['كل طرف: ملك واحد، وزير واحد، رخين، فيلين، حصانين، وثمانية بيادق. الكتاب بيسمي القطع الكبيرة «Pieces» والبيادق لوحدها.', 'القطع الكبيرة في الصف الأول، والبيادق قدامها.'],
+            fig: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', cap: 'وضع البداية.' },
+          },
+          {
+            h: 'ناحية الملك وناحية الوزير',
+            p: ['الرقعة بتتقسم نصفين: ناحية الملك (من ملك لعمود h) وناحية الوزير (من الوزير لعمود a). كل قطعة بتتسمى على ناحيتها: حصان الملك، رخ الوزير.', 'التسمية دي قديمة، النهارده بنستخدم الأحرف (Nf3) بس القراءات القديمة لسه بتستخدمها.'],
+            fig: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', marks: [{ sq: 'g1', t: 'ring' }, { sq: 'b1', t: 'from' }], cap: 'الدايرة: حصان الملك. المربع: حصان الوزير.' },
+          },
+          {
+            h: 'تأكد إن الرقعة صح',
+            p: ['قاعدتين تغنيك: المربع في الركن اليمين لازم يكون فاتح. والوزير على مربع لونه زي لونها: الأبيض على فاتح (d1) والأسود على غامق (d8).', 'جرّب ابدأ المباراة بنقلة البيدق e4.'],
+            fig: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', marks: [{ sq: 'h1', t: 'ring' }, { sq: 'd1', t: 'from' }], cap: 'h1 فاتح، والوزير على d1.' },
+            try: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', prompt: 'العب e4.', solution: ['e4'], hint: 'بيدق الملك خطوتين.', success: 'e4. افتتاحية الملك: أشهر بداية في التاريخ.' },
+          },
+        ],
+        quiz: [
+          { q: 'الوزير الأسود بيبدأ على مربع لونه:', o: ['فاتح', 'غامق', 'أي لون'], a: 1, why: 'الوزير دايمًا على لونه: d8 غامق.' },
+          { q: 'كام قطعة معاك في البداية؟', o: ['٨', '١٦', '٣٢'], a: 1, why: '٨ قطع كبيرة و٨ بيادق.' },
+        ],
+        diagram: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', caption: 'ابدأ.' },
+        task: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', prompt: 'العب e4.', solution: ['e4'], hint: 'بيدق الملك.', success: 'تمام.' },
+      },
+      {
+        id: 'bb2', title: 'الملك: ٨ و٥ و٣', titleEn: '', minutes: 6,
+        question: 'ليه الملك في الركن أضعف منه في النص؟',
+        coachLine: 'الكتاب بيذكر الأرقام دي صراحة: ٨ في الوسط و٥ على الحرف و٣ في الركن. كل قطعة ليها أرقام زيها.',
+        summary: 'قدرة كل قطعة بتعتمد على مكانها. الملك مثال واضح، وبعد كده نطبقها على الحصان والفيل.',
+        body: [],
+        ideas: ['الملك: ٨ في الوسط، ٥ على الحرف، ٣ في الركن.', 'مينفعش ملكين يقفوا جنب بعض.', 'الملك مش بيروح مربع متهدد.'],
+        sections: [
+          {
+            h: 'الأرقام',
+            p: ['الملك في النص: ٨ مربعات. على الحرف: ٥. في الركن: ٣. الأرقام دي مش صدفة: كل ما قرّبت من الحرف قلّت الاختيارات.', 'نفس الكلام ينطبق على القطع كلها بدرجات متفاوتة.'],
+            fig: { fen: '4k3/8/8/8/4K3/8/8/8 w - - 0 1', reach: 'e4', cap: 'ملك في الوسط.' },
+          },
+          {
+            h: 'الملك مبيدخلش مربع متهدد',
+            p: ['الكتاب بيحذر صراحة: ملك ما يتحركش لمربع قطعة معادية بتغطيه. ومش ممكن يقرب لملك الخصم لحد المربع المجاور.', 'نتيجة ده: ملكين في نهاية بيتناوبوا على «المعارضة»، وهي هنشوفها في سلسلة تانية.'],
+            fig: { fen: '8/8/8/3k4/8/3K4/8/8 w - - 0 1', marks: [{ sq: 'c4', t: 'no' }, { sq: 'd4', t: 'no' }, { sq: 'e4', t: 'no' }], cap: 'المربعات الحمرا ممنوعة على ملكك.' },
+          },
+          {
+            h: 'ملك يقرب من البيدق',
+            p: ['في النهايات الملك قطعة هجوم. تقدر تاكل بيدق حر بملكك لو مفيش قطعة بتحميه.', 'جرّب: ملكك ياكل البيدق.'],
+            fig: { fen: '8/8/8/8/8/3p4/4K3/7k w - - 0 1', arrows: [['e2', 'd3']], cap: 'البيدق على d3 مش محمي.' },
+            try: { fen: '8/8/8/8/8/3p4/4K3/7k w - - 0 1', prompt: 'كُل البيدق بملكك.', solution: ['Kxd3'], hint: 'الملك على e2، والبيدق على قطره.', success: 'Kxd3. الملك قطعة قوية في النهايات.' },
+          },
+        ],
+        quiz: [
+          { q: 'كام مربع للملك في الركن؟', o: ['٣', '٥', '٨'], a: 0, why: 'ركن = ٣.' },
+          { q: 'ممكن ملكين يتجاوروا؟', o: ['أيوه', 'لأ، كل واحد بيغطي مربعات التاني', 'لو الدور على الأبيض بس'], a: 1, why: 'ممنوع، لأنه هيبقى بيدخل مربع متهدد.' },
+        ],
+        diagram: { fen: '8/8/8/8/8/3p4/4K3/7k w - - 0 1', caption: 'الدور للأبيض.' },
+        task: { fen: '8/8/8/8/8/3p4/4K3/7k w - - 0 1', prompt: 'كُل البيدق.', solution: ['Kxd3'], hint: 'ملكك بيأكل.', success: 'تمام.' },
+      },
+      {
+        id: 'bb3', title: 'قواعد خاصة: التبييت والأكل بالمرور والترقية', titleEn: '', minutes: 8,
+        question: 'ثلاث نقلات بتغيّر قاعدة الحركة. هتفتكرهم؟',
+        coachLine: 'كل لعبة مدرسة فيها «الاستثناءات». الشطرنج فيه ثلاثة بس.',
+        summary: 'التبييت يحمي الملك، الأكل بالمرور يمنع تجاوز البيدق، والترقية تحوّل البيدق لقطعة. لكل واحدة شروط.',
+        body: [],
+        ideas: ['التبييت: ملك + رخ في نقلة، بشروط.', 'الأكل بالمرور في أول دور بس.', 'الترقية لأي قطعة ما عدا الملك.'],
+        sections: [
+          {
+            h: 'التبييت: متى ممنوع؟',
+            p: ['ممنوع لو الملك أو الرخ اتحركوا قبل كده. ممنوع لو في قطعة بينهم. ممنوع لو الملك في كش، أو بيعدّي على مربع متهدد، أو هيوصل لمربع متهدد.', 'في الوضع ده كل الشروط متحققة، فالتبييت مسموح.'],
+            fig: { fen: 'r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQkq - 0 1', arrows: [['e1', 'g1'], ['h1', 'f1']], cap: 'ناحية الملك.' },
+            try: { fen: 'r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQkq - 0 1', prompt: 'بيّت ناحية الملك.', solution: ['O-O'], hint: 'الملك مربعين ناحية h1.', success: 'O-O. تمام.' },
+          },
+          {
+            h: 'الأكل بالمرور في الواقع',
+            p: ['بيدقك على الصف الخامس وبيدق الخصم اتحرك خطوتين جنبه. فرصتك: كُله كأنه خطا خطوة واحدة. لو سبتها دور، فاتت.', 'علشان تتأكد، اسأل نفسك: «هل بيدقه لسه وصل خطوتين دلوقتي؟». لو آه، الفرصة موجودة.'],
+            fig: { fen: '4k3/8/8/2pP4/8/8/8/4K3 w - c6 0 1', arrows: [['d5', 'c6']], cap: 'dxc6 بالمرور.' },
+            try: { fen: '4k3/8/8/2pP4/8/8/8/4K3 w - c6 0 1', prompt: 'كُل البيدق بالمرور.', solution: ['dxc6'], hint: 'البيدق هيروح c6.', success: 'dxc6 e.p.' },
+          },
+          {
+            h: 'الترقية: وزير في العادة، وأحيانًا حصان',
+            p: ['البيدق على الصف السابع بيوصل للأخير في نقلة. أغلب الوقت بنختار وزير. بس أحيانًا الحصان بيعمل حاجة الوزير ما يقدرش يعملها.', 'هنا لو رقّيت لوزير على b8 مفيش كش. لكن لو رقّيت لحصان، بيكش على d7 وبيهاجم الرخ على a6 في نفس الوقت: شوكة.'],
+            fig: { fen: '8/1P1k4/r7/8/8/8/8/7K w - - 0 1', arrows: [['b7', 'b8']], cap: 'b8=N+ شوكة على الملك والرخ.' },
+            try: { fen: '8/1P1k4/r7/8/8/8/8/7K w - - 0 1', prompt: 'رقّي البيدق لحصان واعمل شوكة.', solution: ['b8=N+'], hint: 'الحصان على b8 بيشوف d7 و a6.', success: 'b8=N+. الملك يتحرك وبعدها Nxa6 ياخد الرخ.' },
+          },
+        ],
+        quiz: [
+          { q: 'الأكل بالمرور لازم يتنفذ:', o: ['في أي وقت', 'في الدور اللي بعد خطوة الخصم مباشرة', 'بعد ٣ أدوار'], a: 1, why: 'بيروح لو سبت دور.' },
+          { q: 'ليه نرقّي لحصان أحيانًا؟', o: ['علشان أرخص', 'علشان بيعمل حاجة الوزير ما يعملهاش، زي شوكة بكش', 'علشان أسرع'], a: 1, why: 'اختيار القطعة بيفرق في النتيجة.' },
+        ],
+        diagram: { fen: '8/1P1k4/r7/8/8/8/8/7K w - - 0 1', caption: 'ترقية.' },
+        task: { fen: '8/1P1k4/r7/8/8/8/8/7K w - - 0 1', prompt: 'رقّي لحصان.', solution: ['b8=N+'], hint: 'الحصان.', success: 'تمام.' },
+      },
+      {
+        id: 'bb4', title: 'الافتتاحيات: ست أبواب', titleEn: '', minutes: 7,
+        question: 'ليه تحفظ افتتاحية لو ممكن تفهم فكرتها؟',
+        coachLine: 'الكتاب بيقسّم الافتتاحيات لأبواب. أنا بقولك: ابدأ بالفكرة.',
+        summary: 'الافتتاحية اتفاق غير مكتوب على أول نقلات. الكتاب بيجمعها في أبواب (حصان الملك، فيل الملك، الجامبيت وغيره). لكن لو فهمت المركز والتطوير، مش هتحتاج تحفظ.',
+        body: [],
+        ideas: ['الافتتاحيات تتبع أول نقلة وردها.', 'المبدأ: المركز + تطوير + تبييت.', 'الفكرة أهم من الحفظ.'],
+        sections: [
+          {
+            h: 'أول نقلتين',
+            p: ['اللاعب الأبيض بيفتح بـ e4، والأسود بيرد بـ e5. ده بيشكل «لعبة الملك المفتوحة». من هنا الأبواب بتتفرع.', 'النقلة التالية الطبيعية للأبيض: Nf3، تطوير حصان وهجوم على e5.'],
+            fig: { fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', arrows: [['g1', 'f3']], cap: '١. e4 e5 ٢. Nf3' },
+          },
+          {
+            h: 'ثلاث حاجات تعملها في كل افتتاحية',
+            p: ['خدّ مركز بالبيادق. اطلّع القطع الصغيرة. بيّت علشان تحمي الملك. بعد كده ابدأ فكّر في الهجوم.', 'مفيش حاجة تانية مهمة قبل الحاجات دي.'],
+            fig: { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', arrows: [['f1', 'c4']], cap: '٣. Bc4: الفيل ينزل للمربع النشط.' },
+            try: { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', prompt: 'اطلّع الفيل على c4.', solution: ['Bc4'], hint: 'فيل الملك.', success: 'Bc4. ده اسمه اللعبة الإيطالية. فكرتها: تطوير سريع وتهديد على f7.' },
+          },
+          {
+            h: 'مش لازم تحفظ',
+            p: ['لو فهمت إن الهدف مركز وتطوير وتبييت، هتعرف تلعب نقلة معقولة حتى لو الخصم خرج عن الحفظ.', 'ومن ناحية تانية، شوية معرفة من الأبواب بتوفر وقت. افتح قسم الافتتاحيات في الموقع وجرّب «درّبني».'],
+            fig: { fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', cap: 'اللعبة الإيطالية بعد ٣ نقلات.' },
+          },
+        ],
+        quiz: [
+          { q: 'إيه المبادئ التلاتة للافتتاحية؟', o: ['مركز، تطوير، تبييت', 'وزير بدري، هجوم، فخ', 'حصان واحد بس'], a: 0, why: 'ده الأساس.' },
+          { q: 'إيه أفضل طريقة تتعلم افتتاحية؟', o: ['حفظ حرفي', 'فهم الفكرة وتجربتها', 'التجاهل'], a: 1, why: 'الفكرة تفيدك لما الخصم يتغير.' },
+        ],
+        diagram: { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', caption: 'الدور للأبيض.' },
+        task: { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', prompt: 'اعمل Bc4.', solution: ['Bc4'], hint: 'الفيل.', success: 'تمام.' },
+      },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- */
+  {
+    id: 'woodpecker-inspired',
+    title: 'تدريب نقار الخشب: خطة تكرار التكتيك',
+    titleEn: 'Inspired by The Woodpecker Method',
+    author: 'إعداد موقع شطرنجي (مُستوحى من فكرة سميث وتيكانن)',
+    year: 2026,
+    coach: 'nour-coach',
+    icon: '📕',
+    plate: 'p',
+    level: 'متوسط',
+    pages: 5,
+    about: 'سلسلة أصلية من تأليفنا عن فكرة التدريب بالتكرار: تحل مجموعة تمارين ثابتة، وبعدين تحلها تاني وتالت بسرعة أكبر. المواقع والشرح كلهم من عندنا. مفيش أي موقع أو تمرين من الكتاب التجاري.',
+    why: 'التكتيك بيتحسن بالتكرار المنظم. السلسلة دي تدّيك خطة تبدأ بيها حالًا من غير ما تشتري حاجة.',
+    source: {
+      name: 'مُستوحى من: The Woodpecker Method، أكسل سميث وهانس تيكانن (Quality Chess)',
+      url: 'https://www.newinchess.com/the-woodpecker-method',
+      license: 'الكتاب الأصلي تجاري ومحمي بحقوق النشر. الموقع لا يعرض أي نص أو موقع أو تمرين منه. ما لقيناش نسخة مجانية قانونية، فلو عايز التمارين الأصلية اشتري الكتاب من الناشر.',
+      note: 'اللي اتاخد هو الفكرة العامة فقط (حل مجموعة كبيرة من التمارين ورا بعض، وبعدها إعادتها بسرعة أكبر) زي ما بتوصفها صفحة الناشر. التفاصيل والأمثلة والجدول هنا من عندنا.',
+    },
+    chapters: [
+      {
+        id: 'wp1', title: 'الفكرة: كرّر نفس المجموعة', titleEn: '', minutes: 6,
+        question: 'ليه حل ١٠٠٠ تمرين مختلف ممكن يفيدك أقل من حل ٥٠ تمرين ٥ مرات؟',
+        coachLine: 'التكرار مش كسل. ده بيحوّل الحل من تفكير بطيء لحدس سريع.',
+        summary: 'خدّ مجموعة تمارين ثابتة، حلها كلها بتأنٍّ، وبعدين كررها بسرعة أكبر. المخ بيبني أنماط جاهزة بدل ما يحسب كل مرة.',
+        body: [],
+        ideas: ['مجموعة ثابتة، مش تمارين عشوائية.', 'كل دورة أسرع من اللي قبلها.', 'الهدف: رؤية النمط من غير حساب.'],
+        sections: [
+          {
+            h: 'الفكرة في جملة',
+            p: ['حل كمية معتبرة من التمارين ورا بعض، وبعدين حلها تاني وتاني بس أسرع. ده مش اختصار للنجاح، ده شغل صعب، بس مكافأته إن عقلك الباطن بيتبرمج.', 'عندنا هنا نسخة بسيطة وأصلية للفكرة دي.'],
+            fig: { fen: '4k3/8/8/3n1n2/4P3/8/8/4K3 w - - 0 1', reach: 'e4', cap: 'نمط شهير: البيدق بيهاجم حصانين.' },
+          },
+          {
+            h: 'ليه التكرار؟',
+            p: ['أول مرة بتحل: بتحسب كل حاجة. المرة الخامسة: بتشوف النمط. المخ بيخزّنه كصورة، مش كحساب.', 'علشان كده نفس الوضع، لما يظهر في مباراة حقيقية، بتتعرف عليه في ثانية.'],
+            fig: { fen: '4k3/8/8/2n1n3/8/3P4/8/K7 w - - 0 1', arrows: [['d3', 'd4']], cap: 'd4 بيهاجم الحصانين مرة واحدة.' },
+            try: { fen: '4k3/8/8/2n1n3/8/3P4/8/K7 w - - 0 1', prompt: 'اعمل شوكة البيدق.', solution: ['d4'], hint: 'البيدق على d3 بيتحرك خطوة.', success: 'd4. البيدق بيهاجم c5 و e5 في نفس الوقت، والحصان لازم يتحرك.' },
+          },
+          {
+            h: 'قبل ما تبدأ',
+            p: ['اتأكد إنك عندك ٣ حاجات: مجموعة ثابتة، وقت تسجله، ومواظبة. من غيرهم الفكرة بتتحول لحل عشوائي.', 'الفصل الجاي بيعلمك تبني المجموعة.'],
+            fig: { fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1', cap: 'ابدأ من الصفر.' },
+          },
+        ],
+        quiz: [
+          { q: 'إيه اللي بيتغيّر في الدورات المتتالية؟', o: ['التمارين', 'السرعة', 'اللون'], a: 1, why: 'التمارين ثابتة والسرعة هي اللي بتزيد.' },
+          { q: 'إيه الهدف الحقيقي؟', o: ['حفظ الحل بالنص', 'تعرّف النمط من غير حساب طويل', 'كسب مباراة بسرعة'], a: 1, why: 'الهدف الحدس.' },
+        ],
+        diagram: { fen: '4k3/8/8/2n1n3/8/3P4/8/K7 w - - 0 1', caption: 'الدور للأبيض.' },
+        task: { fen: '4k3/8/8/2n1n3/8/3P4/8/K7 w - - 0 1', prompt: 'شوكة البيدق.', solution: ['d4'], hint: 'بيدق d.', success: 'تمام.' },
+      },
+      {
+        id: 'wp2', title: 'ابني مجموعتك', titleEn: '', minutes: 7,
+        question: 'كام تمرين تحتاج، وإزاي تختارهم؟',
+        coachLine: 'مجموعتك الصغيرة اللي بتعرفها أحسن من ألف تمرين بتنساهم.',
+        summary: 'اختار ٤٠ لـ ٦٠ موقع تكتيكي من مصادر متنوعة، متوازنة بين المواضيع، ومتدرجة الصعوبة. ثبّتها ومتغيّرهاش.',
+        body: [],
+        ideas: ['٤٠ لـ ٦٠ تمرين كبداية معقولة.', 'نوّع المواضيع: شوكة، مسمار، اكتشاف، مات.', 'متضيفش وتشيل أثناء الدورات.'],
+        sections: [
+          {
+            h: 'حجم المجموعة',
+            p: ['ابدأ بحجم تقدر تخلصه في جلسة أو اتنين. ٤٠ لـ ٦٠ تمرين رقم مناسب للمبتدئ في التكرار.', 'ممكن تكبّرها بعد كده لما الدورات تبقى سهلة.'],
+            fig: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', arrows: [['d1', 'd8']], cap: 'مثال: مات الصف الأخير.' },
+            try: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', prompt: 'مات في نقلة.', solution: ['Qd8#'], hint: 'الوزير على العمود d.', success: 'Qd8#. نمط أساسي لازم يكون في مجموعتك.' },
+          },
+          {
+            h: 'نوّع المواضيع',
+            p: ['لو المجموعة كلها ماتات، هتتعلم المات بس. خلّيها مخلوطة: شوكة، مسمار، هجوم مكشوف، مات، دفاع.', 'ولو عندك نقطة ضعف، زوّد من نوعها شوية.'],
+            fig: { fen: '4k3/8/8/4n3/8/3P4/8/4R1K1 w - - 0 1', marks: [{ sq: 'e5', t: 'ring' }], cap: 'المسمار: الحصان على e5 مربوط بالملك.' },
+          },
+          {
+            h: 'ثبّتها',
+            p: ['بعد ما تختار، متبدلش. السبب: لو غيّرت التمارين، فقدت أثر التكرار.', 'ومتحلش من غير حساب: أول دورة بتأنٍّ كامل، وتتأكد إنك فاهم الحل.'],
+            fig: { fen: '4k3/8/8/4n3/8/3P4/8/4R1K1 w - - 0 1', arrows: [['d3', 'd4']], cap: 'd4 يهاجم الحصان المربوط.' },
+          },
+        ],
+        quiz: [
+          { q: 'إيه حجم المجموعة المناسب كبداية؟', o: ['٥', '٤٠ إلى ٦٠', '٥٠٠٠'], a: 1, why: 'عدد تقدر تكرره بسرعة.' },
+          { q: 'لو غيّرت تمارين المجموعة وسط الدورات:', o: ['ده بيحسّن', 'بتفقد أثر التكرار', 'مفيش فرق'], a: 1, why: 'التكرار يعتمد على ثبات المجموعة.' },
+        ],
+        diagram: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', caption: 'الدور للأبيض.' },
+        task: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', prompt: 'مات.', solution: ['Qd8#'], hint: 'العمود d.', success: 'تمام.' },
+      },
+      {
+        id: 'wp3', title: 'جدول الدورات', titleEn: '', minutes: 7,
+        question: 'كام مرة تكرر؟ وكل مرة أسرع بكام؟',
+        coachLine: 'الجدول ده من عندنا، بسيط. غيّره حسب وقتك.',
+        summary: 'خطة بسيطة: الدورة الأولى بتأنٍّ، وكل دورة بعدها بنصف الوقت تقريبًا. سجّل وقتك وأخطاءك.',
+        body: [],
+        ideas: ['الدورة ١: خد وقتك واتأكد من الحل.', 'كل دورة بعدها بنص الوقت تقريبًا.', 'سجّل الوقت والأخطاء.'],
+        sections: [
+          {
+            h: 'خطة مقترحة من عندنا',
+            p: ['الدورة الأولى: ٣ دقايق للتمرين لو احتجت، والمهم الفهم. الثانية: دقيقتين. الثالثة: دقيقة. بعدها نص دقيقة. لو غلطت في تمرين، ارجع له الأول في الدورة اللي بعدها.', 'مفيش قدسية في الأرقام. لو التمارين سهلة، زوّد السرعة.'],
+            fig: { fen: '7k/P7/8/8/8/8/8/K7 w - - 0 1', cap: 'تمرين بسيط: نقلة واحدة.' },
+          },
+          {
+            h: 'سجّل',
+            p: ['اكتب وقت كل دورة وعدد الأخطاء. هتشوف تحسّن بالأرقام وده بيحفزك.', 'لو الوقت ما نزلش، يمكن المجموعة صعبة. قلل صعوبتها.'],
+            fig: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', arrows: [['h1', 'h8']], cap: 'مثال سريع: مات بالرخ.' },
+            try: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', prompt: 'مات سريع.', solution: ['Rh8#'], hint: 'الرخ على h1.', success: 'Rh8#. تمرين من نقلة واحدة، المفروض يتحل في ثانيتين بعد ٣ دورات.' },
+          },
+          {
+            h: 'اتعامل مع التعب',
+            p: ['ما تعملش الجدول كله في يوم. خدّ جلسات قصيرة. الجودة أهم من الكمية.', 'ولو حسيت إنك بتحل بالتخمين، وقّف. التخمين ما بيبنيش حدس.'],
+            fig: { fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1', cap: 'استراحة قصيرة.' },
+          },
+        ],
+        quiz: [
+          { q: 'لو غلطت في تمرين، تعمل إيه؟', o: ['تشيله', 'تعيده في الدورة اللي بعدها', 'تتجاهله'], a: 1, why: 'علشان تبني النمط.' },
+          { q: 'الجودة ولا الكمية؟', o: ['الكمية', 'الجودة', 'مفيش فرق'], a: 1, why: 'التخمين مش بيبني حدس.' },
+        ],
+        diagram: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', caption: 'الدور للأبيض.' },
+        task: { fen: 'k7/8/1K6/8/8/8/8/7R w - - 0 1', prompt: 'مات.', solution: ['Rh8#'], hint: 'الرخ.', success: 'تمام.' },
+      },
+      {
+        id: 'wp4', title: 'أنماط المجموعة: المسمار والاكتشاف والسيخ', titleEn: '', minutes: 9,
+        question: 'تلات أنماط تتكرر في كل مجموعة. تعرفهم؟',
+        coachLine: 'كل نمط له شكل. لما تشوفه ٥ مرات هتتعرّف عليه من النظرة الأولى.',
+        summary: 'المسمار بيربط قطعة بقطعة أغلى منها. الاكتشاف بيكشف هجوم بتحريك قطعة مسدودة. السيخ بيجبر قطعة تتحرك فتكشف اللي وراها.',
+        body: [],
+        ideas: ['المسمار: قطعة مربوطة بملك أو بقطعة أغلى.', 'الاكتشاف: تحرّك قطعة وتكشف هجوم من قطعة وراها.', 'السيخ: هجوم على قطعة غالية لازم تتحرك وتسيب اللي وراها.'],
+        sections: [
+          {
+            h: 'المسمار',
+            p: ['الحصان على e5 مربوط: لو اتحرك، الرخ بيكش على الملك. يعني الحصان مش بيتحرك. وده معناه إنك تهاجمه بسهولة.', 'الخطوة: هاجم القطعة المربوطة ببيدق أو قطعة أقل قيمة.'],
+            fig: { fen: '4k3/8/8/4n3/8/3P4/8/4R1K1 w - - 0 1', arrows: [['d3', 'd4']], cap: 'd4 يهاجم الحصان المربوط.' },
+            try: { fen: '4k3/8/8/4n3/8/3P4/8/4R1K1 w - - 0 1', prompt: 'هاجم الحصان المربوط بالبيدق.', solution: ['d4'], hint: 'بيدق d3.', success: 'd4. الحصان ما يقدرش يتحرك، فهيتاكل.' },
+          },
+          {
+            h: 'الاكتشاف',
+            p: ['حصانك على e5 بيسد الرخ عن الملك الأسود. لو الحصان اتحرك وأكل وزير على c6، الرخ بيكشف كش، والوزير راح. الأسود مش هيلحق ينقذ الوزير.', 'ده من أقوى الأسلحة: نقلة واحدة، هجومين.'],
+            fig: { fen: '4k3/8/2q5/4N3/8/8/8/4R1K1 w - - 0 1', arrows: [['e5', 'c6']], cap: 'Nxc6+ كش مكتشف وأكل وزير.' },
+            try: { fen: '4k3/8/2q5/4N3/8/8/8/4R1K1 w - - 0 1', prompt: 'كُل الوزير واكشف الملك.', solution: ['Nxc6+'], hint: 'الحصان على e5.', success: 'Nxc6+. الأسود لازم يحمي ملكه، وده يكلفه الوزير.' },
+          },
+          {
+            h: 'السيخ',
+            p: ['السيخ عكس المسمار: هتهاجم القطعة الغالية (هنا الملك)، وبعد ما تتحرك، بتاخد اللي وراها. هنا الفيل بيكش على الملك والرخ وراه على نفس القطر.', 'خطوة: دوّر على قطعتين على خط واحد.'],
+            fig: { fen: '7r/6k1/8/8/8/8/8/K5B1 w - - 0 1', arrows: [['g1', 'd4']], cap: 'Bd4+ ويبقى الرخ على h8 هدف.' },
+            try: { fen: '7r/6k1/8/8/8/8/8/K5B1 w - - 0 1', prompt: 'اعمل سيخ على الملك والرخ.', solution: ['Bd4+'], hint: 'القطر ده بيوصل g7 و h8.', success: 'Bd4+ والملك لازم يتحرك. بعدها Bxh8 والرخ راح.' },
+          },
+        ],
+        quiz: [
+          { q: 'المسمار معناه:', o: ['قطعة ما تتحركش بسبب اللي وراها', 'أكل قطعة', 'تبادل'], a: 0, why: 'تحريكها بيكشف قطعة أغلى أو الملك.' },
+          { q: 'الاكتشاف بيعمل:', o: ['هجومين في نقلة', 'نقلتين في دور', 'مفيش فايدة'], a: 0, why: 'التحريك بيكشف هجوم من قطعة وراها.' },
+        ],
+        diagram: { fen: '4k3/8/2q5/4N3/8/8/8/4R1K1 w - - 0 1', caption: 'الدور للأبيض.' },
+        task: { fen: '4k3/8/2q5/4N3/8/8/8/4R1K1 w - - 0 1', prompt: 'اكتشاف.', solution: ['Nxc6+'], hint: 'الحصان.', success: 'تمام.' },
+      },
+      {
+        id: 'wp5', title: 'قبل ما تلعب: الكش والأكل والتهديد', titleEn: '', minutes: 7,
+        question: 'من أين تبدأ حسابك؟',
+        coachLine: 'ما تحسبش كل حاجة. ابدأ بالنقلات القسرية.',
+        summary: 'رتب تفكيرك: الأول الكشات، بعدها الأكلات، بعدها التهديدات. النقلات القسرية بتقلل الاحتمالات وبتديك حسابًا واضحًا.',
+        body: [],
+        ideas: ['الكشات الأول، الأكلات بعدها، التهديدات بعدها.', 'النقلة القسرية بتقلل رد الخصم.', 'راجع الحل قبل ما تلعبه.'],
+        sections: [
+          {
+            h: 'ترتيب البحث',
+            p: ['قبل ما تحسب، اعمل قائمة سريعة: كل الكشات ممكنة؟ كل الأكلات؟ كل التهديدات؟ ابدأ بيهم بالترتيب ده.', 'السبب: الكش بيجبر الخصم على رد واحد غالبًا، فالحساب سهل.'],
+            fig: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', arrows: [['d1', 'd8']], cap: 'كش وحيد: Qd8#.' },
+          },
+          {
+            h: 'النقلة القسرية',
+            p: ['الكش، والأكل اللي بيحتاج رد، والتهديد بمات: ده كله بيقلل اختيارات الخصم.', 'لو لقيت نقلة قسرية، حسبها لآخرها قبل أي حاجة تانية.'],
+            fig: { fen: '4k3/8/2q5/4N3/8/8/8/4R1K1 w - - 0 1', arrows: [['e5', 'c6']], cap: 'الكش المكتشف قسري: الملك لازم يتحرك.' },
+            try: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', prompt: 'ابدأ بالكش: اعمل مات.', solution: ['Qd8#'], hint: 'الوزير على d1.', success: 'Qd8#. أول ما شفت الكش، حسبته لآخره.' },
+          },
+          {
+            h: 'راجع قبل ما تلعب',
+            p: ['قبل ما تحرّك: هل الخصم عنده رد غير متوقع؟ هل النقلة تسيب قطعة من غير حماية؟ ثانيتين مراجعة بتوفر مباراة.', 'ده اسمه «فحص الأمان». عوّد نفسك عليه في كل دورة.'],
+            fig: { fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1', cap: 'فحص أخير.' },
+          },
+        ],
+        quiz: [
+          { q: 'ابدأ حسابك بـ:', o: ['الهدوء', 'الكشات ثم الأكلات ثم التهديدات', 'أي نقلة'], a: 1, why: 'النقلات القسرية تقلل الاحتمالات.' },
+          { q: 'ليه نراجع قبل اللعب؟', o: ['علشان نتأخر', 'علشان ما نسيبش قطعة بدون حماية', 'مفيش سبب'], a: 1, why: 'فحص أمان سريع.' },
+        ],
+        diagram: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', caption: 'الدور للأبيض.' },
+        task: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', prompt: 'مات.', solution: ['Qd8#'], hint: 'العمود d.', success: 'تمام.' },
+      },
+    ],
+  },
+];
+
+return { EXTRA_BOOKS };
 })();
 
 __m["data-library.js"] = (function(){
@@ -3471,8 +4699,11 @@ const BOOKS = [
   },
 ];
 
+const { EXTRA_BOOKS } = __m["data-library2.js"];
+BOOKS.push(...EXTRA_BOOKS);
+
 const LIBRARY_NOTE =
-  'كل الكتب المذكورة هنا متاحة مجانًا من Project Gutenberg وموثقة المصدر والرخصة. الشرح العربي مكتوب خصيصًا للموقع، وليس ترجمة حرفية ولا نسخًا من نص الكتاب الأصلي.';
+  'الكتب القديمة هنا من الملك العام (Project Gutenberg) وموثقة المصدر والرخصة. ولو كتاب حديث محمي بحقوق النشر، بنقدّم سلسلة أصلية من تأليفنا مُستوحاة من فكرته ومعلّمة بوضوح، من غير ما ننقل منه أي نص أو موقع. الشرح العربي مكتوب خصيصًا للموقع، وليس ترجمة حرفية ولا نسخًا من نص الكتاب الأصلي.';
 
 function bookById(id) { return BOOKS.find((b) => b.id === id) || null; }
 
@@ -3627,6 +4858,9 @@ __m["page-learn.js"] = (function(){
 /* المكتبة (كتب مشروحة) + الافتتاحيات + مدرّب الافتتاحية */
 const { Board } = __m["board.js"];
 const { Chess } = __m["engine.js"];
+const { stepsHTML, mountTries, quizHTML, mountQuiz } = __m["page-lessons.js"];
+const { plate, ornament } = __m["art.js"];
+const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x' };
 const { BOOKS, LIBRARY_NOTE, bookById } = __m["data-library.js"];
 const { OPENINGS, OPENING_PATH } = __m["data-openings.js"];
 const { COACHES } = __m["data-coaches.js"];
@@ -3650,15 +4884,14 @@ function libraryList(root) {
   root.innerHTML = `
     <h1>المكتبة</h1>
     <p class="sh-muted">
-      كتب شطرنج كلاسيكية مجانية من <b>Project Gutenberg</b>، وكل كتاب بيشرحه مدرب من مدربي الموقع بالعربي.
-      الشرح أصلي ومكتوب للموقع، مش نسخ ولا ترجمة حرفية.
+      الكتب القديمة من <b>الملك العام (Project Gutenberg)</b>، وكل كتاب بيشرحه مدرب بالعربي بكلامنا. أما الكتب الحديثة المحمية بحقوق النشر فبنقدّم عنها سلسلة أصلية مُستوحاة منها ومكتوب عليها المصدر، من غير ما ننقل منها أي نص أو موقع.
     </p>
     <div class="sh-grid sh-grid-2">
       ${BOOKS.map((b) => {
         const c = coach(b.coach);
         const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
         return `<a class="sh-book" href="#/book/${b.id}" style="text-decoration:none;color:inherit">
-          <div class="sh-book-cover">${em(b.icon)}</div>
+          <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
           <div class="sh-book-info">
             <h3>${b.title}</h3>
             <div class="author">${b.author} · ${b.year}</div>
@@ -3691,7 +4924,7 @@ function bookView(root, id) {
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/library" style="margin-bottom:1rem">${icon('arrowRight')} المكتبة</a>
     <div class="sh-split sh-split-book">
-      <div class="sh-book-cover" style="width:100%;height:250px;font-size:3rem">${em(book.icon)}</div>
+      <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
         <p class="sh-muted" style="margin:0 0 .5rem">${book.titleEn} · ${book.author} · ${book.year}</p>
@@ -3739,17 +4972,22 @@ function chapterView(root, bookId, chapterId) {
           <span class="sh-chip">${book.author}</span>
         </div>
         <h1>${ch.title}</h1>
-        <p class="sh-muted sh-small" style="margin-top:-.3rem">${ch.titleEn}</p>
+        ${ch.titleEn ? `<p class="sh-muted sh-small" style="margin-top:-.3rem">${ch.titleEn}</p>` : ''}
         <div class="sh-coach" style="margin:.8rem 0">
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>
         </div>
+        ${ch.question ? `<p class="st-lead">${ch.question}</p>` : ''}
         <div class="sh-prose">
           <p><b>${ch.summary}</b></p>
-          ${ch.body.map((p) => `<p>${p}</p>`).join('')}
+          ${(ch.body || []).map((p) => `<p>${p}</p>`).join('')}
+        </div>
+        ${ch.sections ? stepsHTML(ch.sections) + ornament() : ''}
+        <div class="sh-prose">
           <h3>أهم النقاط</h3>
           <ul>${ch.ideas.map((i) => `<li>${i}</li>`).join('')}</ul>
         </div>
+        ${quizHTML(ch.quiz)}
       </div>
       <div>
         <div class="sh-card" style="padding:.8rem">
@@ -3770,6 +5008,8 @@ function chapterView(root, bookId, chapterId) {
       </div>
     </div>`;
 
+  if (ch.sections) mountTries(root, ch.sections);
+  if (ch.quiz) mountQuiz(root, ch.quiz);
   const game = new Chess(ch.task ? ch.task.fen : ch.diagram.fen);
   const board = new Board(root.querySelector('#bookBoard'), {
     game,
