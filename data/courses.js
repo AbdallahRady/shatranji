@@ -699,6 +699,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'outpost-path',
+    title: 'المربع الأمامي',
+    level: 'متوسط',
+    tag: 'حصان مش بيتطرد',
+    blurb: 'المربع الأمامي هو بيت الحصان: مربع محمي ببيدقك ومفيش بيدق للخصم يوصله. المسار ده بيوريك المربع الأمامي، ليه الحصان بيبقى مزعج عليه، وإزاي تعمله.',
+    minutes: 28,
+    units: [
+      {
+        title: 'دفتر المربع الأمامي',
+        note: 'المربع، الحصان الثابت، وإزاي تعمله.',
+        items: [
+          { t: 'book', id: 'outpost' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'حصان ومساحة.',
+        items: [
+          { t: 'puzzle', id: 'p5' },
+          { t: 'puzzle', id: 'p18' },
+          { t: 'puzzle', id: 'p30' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز القطع والخطة.',
+        items: [
+          { t: 'quiz', id: 'q1' },
+          { t: 'quiz', id: 'q6' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];

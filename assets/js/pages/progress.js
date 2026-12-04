@@ -69,6 +69,8 @@ const ACHIEVEMENTS = [
   { id: 'courses_twelve', title: 'اتناشر مسار', desc: 'خلّص ١٢ مسار كورس لآخرهم', icon: 'medal', goal: 12, now: coursesComplete },
   { id: 'books_twentyfour', title: 'أربعة وعشرين كتاب', desc: 'خلّص ٢٤ كتاب كاملة', icon: 'book', goal: 24, now: booksComplete },
   { id: 'courses_thirteen', title: 'تلاتاشر مسار', desc: 'خلّص ١٣ مسار كورس لآخرهم', icon: 'medal', goal: 13, now: coursesComplete },
+  { id: 'books_twentyfive', title: 'خمسة وعشرين كتاب', desc: 'خلّص ٢٥ كتاب كاملة', icon: 'book', goal: 25, now: booksComplete },
+  { id: 'courses_fourteen', title: 'أربعتاشر مسار', desc: 'خلّص ١٤ مسار كورس لآخرهم', icon: 'medal', goal: 14, now: coursesComplete },
   { id: 'first_game', title: 'أول مباراة', desc: 'العب مباراة كاملة', icon: 'play', goal: 1, now: gamesPlayed },
   { id: 'win_game', title: 'أول فوز', desc: 'اكسب مباراة', icon: 'flag', goal: 1, now: gamesWon },
   { id: 'ten_games', title: 'لاعب منتظم', desc: 'العب ١٠ مباريات', icon: 'dice', goal: 10, now: gamesPlayed },
