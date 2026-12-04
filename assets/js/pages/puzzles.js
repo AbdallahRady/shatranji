@@ -17,6 +17,7 @@ function setWrong(id, on) {
 }
 
 export function render(root, ctx) {
+  const themes = [...new Set(PUZZLES.map((p) => p.theme))];
   const done = store.get('puzzles', {}) || {};
   const doneCount = Object.keys(done).length;
   const stats = setStats('puzzles');
@@ -90,6 +91,10 @@ export function render(root, ctx) {
             <button class="pz-f" data-lv="3">صعب</button>
             <button class="pz-f" data-lv="x" id="onlyWrong">اللي غلطت فيه</button>
           </div>
+          <div class="pz-filter" id="pzThemes">
+            <button class="pz-f is-on" data-th="">كل الأنواع</button>
+            ${themes.map((t) => `<button class="pz-f" data-th="${t}" title="${arabicNumber(PUZZLES.filter((p) => p.theme === t).length)} تمرين">${t} <span class="pz-n">${arabicNumber(PUZZLES.filter((p) => p.theme === t).length)}</span></button>`).join('')}
+          </div>
           <div class="sh-row" style="gap:.35rem;flex-wrap:wrap" id="pzGrid">
             ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" data-lvl="${p.level}" data-theme="${p.theme}" title="${p.title}">${i + 1}</button>`).join('')}
           </div>
@@ -160,7 +165,7 @@ export function render(root, ctx) {
         }
         refreshChips();
         clearTimeout(autoNext);
-        autoNext = setTimeout(() => { if (index === i) go(i + 1); }, 1500);
+        autoNext = setTimeout(() => { if (index === i) step(1); }, 1500);
       },
     };
   }
@@ -211,8 +216,8 @@ export function render(root, ctx) {
     paintFilter();
   }
 
-  root.querySelector('#nextBtn').addEventListener('click', () => go(index + 1));
-  root.querySelector('#prevBtn').addEventListener('click', () => go(index - 1));
+  root.querySelector('#nextBtn').addEventListener('click', () => step(1));
+  root.querySelector('#prevBtn').addEventListener('click', () => step(-1));
   root.querySelectorAll('[data-jump]').forEach((btn) => {
     btn.addEventListener('click', () => go(Number(btn.dataset.jump)));
   });
@@ -237,17 +242,43 @@ export function render(root, ctx) {
 
   let filterLv = 0;
   let filterWrong = false;
+  let filterTheme = '';
+
+  /* قايمة الأرقام الظاهرة حسب الفلاتر — التنقل (التالي/السابق) بيمشي عليها */
+  function visibleList() {
+    const w = wrongMap();
+    return PUZZLES.map((p, i) => i).filter((i) => {
+      const p = PUZZLES[i];
+      if (filterLv && p.level !== filterLv) return false;
+      if (filterTheme && p.theme !== filterTheme) return false;
+      if (filterWrong && !w[p.id]) return false;
+      return true;
+    });
+  }
+
+  function step(dir) {
+    const list = visibleList();
+    if (!list.length) { toast('مفيش تمارين بالفلاتر دي. غيّر الفلتر.', 'info'); return; }
+    const at = list.indexOf(index);
+    if (at < 0) {
+      /* التمرين الحالي مش في الفلتر: نروح لأقرب واحد في اتجاه التنقل بدل ما نرجع لأول واحد كل مرة */
+      const next = dir > 0 ? list.find((i) => i > index) : list.slice().reverse().find((i) => i < index);
+      go(next !== undefined ? next : (dir > 0 ? list[0] : list[list.length - 1]));
+      return;
+    }
+    go(list[(at + dir + list.length) % list.length]);
+  }
   function paintFilter() {
     const w = wrongMap();
     let shown = 0;
     root.querySelectorAll('[data-jump]').forEach((b) => {
       const p = PUZZLES[Number(b.dataset.jump)];
-      const ok = (!filterLv || p.level === filterLv) && (!filterWrong || w[p.id]);
+      const ok = (!filterLv || p.level === filterLv) && (!filterTheme || p.theme === filterTheme) && (!filterWrong || w[p.id]);
       b.hidden = !ok;
       if (ok) shown++;
     });
     const c = root.querySelector('#pzCount');
-    if (c) c.textContent = `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
+    if (c) c.textContent = `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${filterTheme ? ` · ${filterTheme}` : ''}${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
     const wb = root.querySelector('#wrongBtn');
     if (wb) {
       const n = Object.keys(w).length;
@@ -269,6 +300,13 @@ export function render(root, ctx) {
         root.querySelectorAll('.pz-f[data-lv]').forEach((b) => b.classList.toggle('is-on', b === btn));
         root.querySelector('#onlyWrong').classList.remove('is-on');
       }
+      paintFilter();
+    });
+  });
+  root.querySelectorAll('#pzThemes [data-th]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filterTheme = btn.dataset.th || '';
+      root.querySelectorAll('#pzThemes [data-th]').forEach((b) => b.classList.toggle('is-on', b === btn));
       paintFilter();
     });
   });
