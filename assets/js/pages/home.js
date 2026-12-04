@@ -10,6 +10,7 @@ import { COACHES } from '../../../data/coaches.js';
 import { icon } from '../icons.js';
 import { COURSES } from '../../../data/courses.js';
 import { dailyPuzzle, dailyState, isDailySolvedToday, ar } from '../daily.js';
+import { roundInfo } from '../training.js';
 
 const DEMO = ['e4', 'e5', 'Nf3', 'd6', 'd4', 'Bg4', 'dxe5', 'Bxf3', 'Qxf3', 'dxe5',
   'Bc4', 'Nf6', 'Qb3', 'Qe7', 'Nc3', 'c6', 'Bg5', 'b5', 'Nxb5', 'cxb5',
@@ -33,6 +34,22 @@ export function render(root, ctx) {
     ['#/library', 'المكتبة', `${BOOKS.length} كتب مشروحة بالعربي`],
     ['#/engine', 'المحرك', 'التقييم والبحث بالتفصيل'],
   ];
+  // المراجعة: مجموعات التكرار اللي دورها النهاردة
+  const dueItems = [];
+  const pzRound = roundInfo('puzzles');
+  if (pzRound.n > 0 && pzRound.ready) dueItems.push({ title: 'التمارين', href: '#/puzzles', kind: 'جولة تمارين' });
+  Object.entries(store.get('books', {}) || {}).forEach(([bid, chs]) => {
+    const book = BOOKS.find((b) => b.id === bid);
+    if (!book) return;
+    Object.keys(chs || {}).forEach((cid) => {
+      const r = roundInfo(`book:${bid}:${cid}`);
+      if (r.n > 0 && r.ready) {
+        const ch = book.chapters.find((c) => c.id === cid);
+        dueItems.push({ title: ch ? ch.title : cid, href: `#/book/${bid}/${cid}`, kind: book.title });
+      }
+    });
+  });
+
   const daily = dailyPuzzle();
   const dstate = dailyState();
   const dailyDone = isDailySolvedToday();
@@ -69,6 +86,10 @@ export function render(root, ctx) {
         <div class="sh-bar"><span style="width:${pct}%"></span></div>
         <small>${doneLessons} من ${LESSONS.length} درس · ${donePuzzles} من ${PUZZLES.length} تمرين · ${xp} نقطة</small>
       </div>
+      ${dueItems.length ? `<div class="tb-due">
+        <small>مستني مراجعة</small>
+        ${dueItems.slice(0, 3).map((d) => `<a href="${d.href}"><b>${d.title}</b><span>${d.kind}</span></a>`).join('')}
+      </div>` : ''}
       <nav class="tb-index">
         ${idx.map((r) => `<a href="${r[0]}"><b>${r[1]}</b><span>${r[2]}</span></a>`).join('')}
       </nav>
