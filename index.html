@@ -20406,7 +20406,7 @@ const LS_RES = 'shatranji.cc.results';
 const LS_MS = 'shatranji.cc.msper';
 const DEPTH = 12;
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-const OUT = { win: 'كسب', lose: 'خسر', draw: 'تعادل' };
+const OUT = { win: 'فوز', lose: 'خسارة', draw: 'تعادل' };
 const ymLabel = (ym) => { const [y, m] = ym.split('/'); return `${MONTHS[Number(m) - 1]} ${ARN(y)}`; };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dateOf = (end) => { const d = new Date(end * 1000); return `${ARN(d.getDate())}/${ARN(d.getMonth() + 1)}`; };
@@ -20434,7 +20434,7 @@ function render(root, ctx) {
 
   root.innerHTML = `
     <h1>ماتشاتي من chess.com</h1>
-    <p class="sh-muted">اكتب اسم المستخدم بتاعك. بنسحب ماتشاتك من الـ API العام لـ chess.com، وتحلل اللي تختاره بـ Stockfish جوه المتصفح، ويطلعلك ملخص من التحليل الفعلي بس: الدقة، الأخطاء الكبيرة، افتتاحياتك وأسوأ ماتشاتك.</p>
+    <p class="sh-muted">اكتب اسم المستخدم على chess.com (حسابك أو أي حساب). بنسحب الماتشات من الـ API العام، وتحلل اللي تختاره بـ Stockfish جوه المتصفح، ويطلعلك ملخص من التحليل الفعلي بس: الدقة، الأخطاء الكبيرة، الافتتاحيات وأسوأ الماتشات.</p>
     <div class="sh-card">
       <label class="sh-small sh-muted">اسم المستخدم على chess.com</label>
       <div class="sh-row" style="gap:.4rem;margin:.25rem 0 .2rem">
@@ -20531,7 +20531,7 @@ function render(root, ctx) {
 
   function rowHTML(g) {
     const r = st.res[g.id];
-    const acc = r ? `<span class="gm-acc" title="دقتك في الماتش">${ARN(r.acc[g.color])}٪</span>` : '';
+    const acc = r ? `<span class="gm-acc" title="دقة صاحب الحساب في الماتش">${ARN(r.acc[g.color])}٪</span>` : '';
     const cur = st.cur === g.id ? '<span class="sh-chip">بيتحلل…</span>' : '';
     return `<div class="gm-row">
       <label class="gm-sel"><input type="checkbox" data-sel="${g.id}" ${st.sel.has(g.id) ? 'checked' : ''} ${r ? 'disabled' : ''}></label>
@@ -20587,7 +20587,7 @@ function render(root, ctx) {
     if (n >= 6) {
       const h = Math.floor(n / 2);
       const a1 = avg(accs.slice(0, h)), a2 = avg(accs.slice(h));
-      trend = a2 === a1 ? `دقتك ثابتة: ${ARN(a1)}٪ في أول النص و${ARN(a2)}٪ في التاني.` : `دقتك ${a2 > a1 ? 'زادت' : 'قلّت'} من ${ARN(a1)}٪ (أول ${ARN(h)} ماتش) لـ ${ARN(a2)}٪ (آخر ${ARN(n - h)}).`;
+      trend = a2 === a1 ? `الدقة ثابتة: ${ARN(a1)}٪ في أول النص و${ARN(a2)}٪ في التاني.` : `الدقة ${a2 > a1 ? 'زادت' : 'قلّت'} من ${ARN(a1)}٪ (أول ${ARN(h)} ماتش) لـ ${ARN(a2)}٪ (آخر ${ARN(n - h)}).`;
     }
     const op = {};
     for (const r of list) { const k = r.opening || r.eco || 'غير معروفة'; (op[k] = op[k] || []).push(r); }
@@ -20599,21 +20599,21 @@ function render(root, ctx) {
     host.innerHTML = `<div class="sh-card" style="margin-top:1rem">
       <div class="sh-between"><b>ملخص ${ARN(n)} ماتش اتحللوا</b><span class="sh-small sh-muted">${esc(st.user)}</span></div>
       <div class="gm-stats">
-        <div><b>${ARN(avg(accs))}٪</b><span>متوسط دقتك</span></div>
+        <div><b>${ARN(avg(accs))}٪</b><span>متوسط الدقة</span></div>
         <div><b>${ARN((bl / n).toFixed(1)).replace('.', '٫')}</b><span>خطأ فادح في الماتش</span></div>
         <div><b>${ARN((ms / n).toFixed(1)).replace('.', '٫')}</b><span>خطأ في الماتش</span></div>
-        <div><b>${w.length ? ARN(avg(w.map(mine))) + '٪' : '—'}</b><span>دقتك بالأبيض (${ARN(w.length)})</span></div>
-        <div><b>${b.length ? ARN(avg(b.map(mine))) + '٪' : '—'}</b><span>دقتك بالأسود (${ARN(b.length)})</span></div>
+        <div><b>${w.length ? ARN(avg(w.map(mine))) + '٪' : '—'}</b><span>الدقة بالأبيض (${ARN(w.length)})</span></div>
+        <div><b>${b.length ? ARN(avg(b.map(mine))) + '٪' : '—'}</b><span>الدقة بالأسود (${ARN(b.length)})</span></div>
       </div>
-      <div class="gm-h">دقتك ماتش ورا ماتش</div>
+      <div class="gm-h">الدقة ماتش ورا ماتش</div>
       ${accs.length > 1 ? sparkline(accs) : '<p class="sh-small sh-muted">محتاجين ماتشين على الأقل للرسم.</p>'}
       <p class="sh-small" style="margin:.3rem 0 0">${trend}</p>
-      <div class="gm-h">افتتاحياتك</div>
+      <div class="gm-h">الافتتاحيات</div>
       ${ops.map(([k, rs]) => `<div class="gm-op"><span>${esc(k)}</span><span class="sh-small sh-muted">${ARN(rs.length)} ماتش · ${ARN(rs.filter((r) => r.outcome === 'win').length)} كسب / ${ARN(rs.filter((r) => r.outcome === 'draw').length)} تعادل / ${ARN(rs.filter((r) => r.outcome === 'lose').length)} خسارة · دقة ${ARN(avg(rs.map(mine)))}٪</span></div>`).join('')}
       <p class="sh-small sh-muted" style="margin:.3rem 0 0">الاسم من تصنيف chess.com للماتش نفسه.</p>
-      <div class="gm-h">فين بتغلط (خطأ أو خطأ فادح)</div>
+      <div class="gm-h">فين الغلطات (خطأ أو خطأ فادح)</div>
       ${bandTot ? `<p class="sh-small" style="margin:0">أول ١٠ نقلات: ${ARN(band.a)} · من ١١ لـ ٢٥: ${ARN(band.b)} · بعد ٢٥: ${ARN(band.c)} (من ${ARN(bandTot)} غلطة).</p>` : '<p class="sh-small sh-muted">مفيش أخطاء كبيرة في الماتشات دي.</p>'}
-      <div class="gm-h">أسوأ ماتشاتك</div>
+      <div class="gm-h">أسوأ الماتشات</div>
       ${worst.map((r) => `<div class="gm-op"><span>${dateOf(r.end)} ضد <b dir="ltr">${esc(r.opp)}</b> ${OUT[r.outcome]}</span><span class="sh-small sh-muted">دقة ${ARN(mine(r))}٪ · ${ARN(r.cnt[r.color].blunder)} فادح · <a href="#/analyze?p=${encodeURIComponent(r.pgn)}">افتح</a></span></div>`).join('')}
       <p class="sh-small sh-muted" style="margin:.6rem 0 0">كل الأرقام من تحليل Stockfish ${ARN(DEPTH)} على الماتشات اللي اتحللت بس، ومتخزنة في متصفحك. مش مقارنة برقم chess.com.</p>
     </div>`;
@@ -20702,7 +20702,7 @@ function render(root, ctx) {
   });
   $('#ccUser').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUser(); });
 
-  if (st.user) { st.res = loadRes(st.user); if (Object.keys(st.res).length) setStatus(`عندك ${ARN(Object.keys(st.res).length)} ماتش متحللين ومحفوظين على الجهاز ده. دوس «هات ماتشاتي» عشان تكمل.`); }
+  if (st.user) { st.res = loadRes(st.user); if (Object.keys(st.res).length) setStatus(`فيه ${ARN(Object.keys(st.res).length)} ماتش متحللين ومحفوظين على الجهاز ده. دوس «هات ماتشاتي» عشان تكمل.`); }
   if (ctx.params && ctx.params.get('u')) { $('#ccUser').value = ctx.params.get('u'); loadUser(); }
 
   return () => { alive = false; st.stop = true; };
