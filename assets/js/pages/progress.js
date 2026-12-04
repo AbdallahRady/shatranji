@@ -85,6 +85,7 @@ const ACHIEVEMENTS = [
   { id: 'five_wins', title: 'خمسة فوز', desc: 'اكسب ٥ مباريات', icon: 'crown', goal: 5, now: gamesWon },
   { id: 'drills_ten', title: 'مدمن تدريب', desc: 'خلص ١٠ جولات تدريب', icon: 'refresh', goal: 10, now: roundsDone },
   { id: 'notes_five', title: 'دفتر ملاحظات', desc: 'اكتب ٥ ملاحظات على دروسك', icon: 'book', goal: 5, now: notesCount },
+  { id: 'review_fifty', title: 'مراجع ناصح', desc: 'راجع ٥٠ فكرة من كتبك', icon: 'refresh', goal: 50, now: (d) => Object.keys(((d.review || {}).known) || {}).length },
   { id: 'daily_three', title: 'روتين يومي', desc: 'حل تمرين النهاردة ٣ أيام ورا بعض', icon: 'clock', goal: 3, now: dailyStreak },
   { id: 'daily_week', title: 'أسبوع كامل', desc: 'حل تمرين النهاردة ٧ أيام ورا بعض', icon: 'clock', goal: 7, now: dailyStreak },
   { id: 'weekly_first', title: 'تمرين الأسبوع', desc: 'حل تمرين الأسبوع', icon: 'flag', goal: 1, now: (d) => ((d.weekly || {}).total || 0) },
