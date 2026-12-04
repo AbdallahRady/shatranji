@@ -42,6 +42,7 @@ export function render(root, ctx) {
       <div class="tb-stage">
         <span class="tb-tag">مباراة الأوبرا، مورفي ١٨٥٨</span>
         <div id="heroBoard"></div>
+        <div class="tb-cap"><span>مورفي — أندرسن</span><span class="tb-cap-dots">·</span><span>باريس ١٨٥٨</span><span class="tb-cap-dots">·</span><span>إعادة المباراة نقلات متتابعة</span></div>
       </div>
     </section>
     <aside class="tb-side">

@@ -1185,3 +1185,32 @@ main h1:not(.tb-h1)::after,
 /* المكتبة بالسلاسل */
 .lib-series { margin-bottom: 1.6rem; }
 .lib-series .sh-section-title { margin: 1.4rem 0 .8rem; }
+
+/* ===== الرئيسية: اللوحة المطبوعة ===== */
+.tb-home {
+  border: 1px solid var(--line-2);
+  background:
+    linear-gradient(180deg, rgba(233,160,60,.05), transparent 220px),
+    var(--bg);
+  padding: 1.4rem 1.4rem 1.6rem;
+  position: relative;
+}
+.tb-home::before {
+  content: ''; position: absolute; inset: 5px; border: 1px solid var(--line);
+  pointer-events: none;
+}
+.tb-home > * { position: relative; }
+.tb-stage { padding: .55rem; border: 1px solid var(--line-2); background: var(--bg-2); }
+.tb-stage .tb-tag { inset-inline-start: -.55rem; top: -.55rem; }
+.tb-cap {
+  display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+  border-top: 1px solid var(--line); margin-top: .55rem; padding-top: .45rem;
+  font-size: .72rem; color: var(--muted); letter-spacing: .02em;
+}
+.tb-cap-dots { color: var(--brand); }
+.tb-h1 { position: relative; padding-bottom: .55rem; }
+.tb-h1::after { content: ''; position: absolute; inset-inline-start: 0; bottom: 0; width: 64px; height: 3px; background: var(--brand); }
+@media (max-width: 900px) {
+  .tb-home { padding: 1rem .8rem 1.2rem; }
+  .tb-home::before { inset: 3px; }
+}
