@@ -6,9 +6,14 @@ export function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/* تمرين اليوم من السهل والمتوسط، وتمرين الأسبوع من الصعب */
+const POOL_D = PUZZLES.map((x, i) => (x.level <= 2 ? i : -1)).filter((i) => i >= 0);
+const POOL_W = PUZZLES.map((x, i) => (x.level >= 3 ? i : -1)).filter((i) => i >= 0);
+
 export function dailyIndex(d = new Date()) {
   const days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  return ((days * 7 + 3) % PUZZLES.length + PUZZLES.length) % PUZZLES.length;
+  const pool = POOL_D.length ? POOL_D : PUZZLES.map((x, i) => i);
+  return pool[((days * 7 + 3) % pool.length + pool.length) % pool.length];
 }
 
 export function dailyPuzzle(d = new Date()) {
@@ -60,7 +65,9 @@ export function weeklyIndex(d = new Date()) {
   const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const day = t.getDay() || 7;
   t.setDate(t.getDate() - (day - 1));
-  return (dailyIndex(t) + 8) % PUZZLES.length;
+  const pool = POOL_W.length ? POOL_W : PUZZLES.map((x, i) => i);
+  const days = Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 86400000);
+  return pool[(Math.floor(days / 7) * 5 + 2) % pool.length];
 }
 
 export function weeklyPuzzle(d = new Date()) {
