@@ -326,6 +326,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'openings-path',
+    title: 'أول عشر نقلات',
+    level: 'مبتدئ',
+    tag: 'لو بتلعب عشوائي في الأول',
+    blurb: 'مش محتاج تحفظ افتتاحيات. تلات حاجات بس: خد المركز، طوّر القطع الصغيرة، وبيّت بدري. المسار ده بيمشيك عليهم بالترتيب.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر الافتتاحيات',
+        note: 'المركز، التطوير، والتبييت.',
+        items: [
+          { t: 'book', id: 'open' },
+          { t: 'link', href: '#/openings', title: 'شوف الافتتاحيات', note: 'رسومات لأشهر الافتتاحيات على الرقعة' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'تمارين على المركز والتطوير.',
+        items: [
+          { t: 'puzzle', id: 'p1' },
+          { t: 'puzzle', id: 'p4' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز الافتتاحية والقواعد.',
+        items: [
+          { t: 'quiz', id: 'q2' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];

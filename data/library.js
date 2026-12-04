@@ -721,5 +721,8 @@ BOOKS.push(...NOTEBOOKS_6);
 import { NOTEBOOKS_7 } from '../data/library7.js';
 BOOKS.push(...NOTEBOOKS_7);
 
+import { NOTEBOOKS_8 } from '../data/library8.js';
+BOOKS.push(...NOTEBOOKS_8);
+
 
 export function bookById(id) { return BOOKS.find((b) => b.id === id) || null; }
