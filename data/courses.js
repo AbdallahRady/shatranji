@@ -870,6 +870,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'castle-attack-path',
+    title: 'الهجوم على الملك المحصّن',
+    level: 'متوسط',
+    tag: 'الملك المستخبي ورا بيادقه',
+    blurb: 'الملك بعد التبييت بتحميه بيادقه وبتحبسه في نفس الوقت. المسار ده بيوريك تلات ماتات جاهزة على الملك المحصّن: h7 و g7 والصف الثامن.',
+    minutes: 22,
+    units: [
+      {
+        title: 'دفتر الهجوم على الملك المحصّن',
+        note: 'h7، g7، والصف الثامن.',
+        items: [
+          { t: 'book', id: 'attackcastle' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'ماتات جاهزة على الملك المحصّن.',
+        items: [
+          { t: 'puzzle', id: 'p1' },
+          { t: 'puzzle', id: 'p5' },
+          { t: 'puzzle', id: 'p12' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التكتيك وكويز الافتتاحيات.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q5' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
