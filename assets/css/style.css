@@ -1592,3 +1592,11 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .vo-msg { flex-basis: 100%; margin: 0; color: #8a5a00; }
 :root[data-theme='dark'] .vo-msg { color: #E3B341; }
 .vo-play svg { width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
+
+/* wide lesson steps: text on one side, figure on the other, read-aloud bar stays under the text */
+.st > .st-text { grid-column: 1; grid-row: 1; }
+.st > .vo-bar { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
+.st > .st-fig { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 800px) {
+  .st > .st-text, .st > .vo-bar, .st > .st-fig { grid-column: 1; grid-row: auto; }
+}
