@@ -90,6 +90,8 @@ const ACHIEVEMENTS = [
   { id: 'drills_ten', title: 'مدمن تدريب', desc: 'خلص ١٠ جولات تدريب', icon: 'refresh', goal: 10, now: roundsDone },
   { id: 'notes_five', title: 'دفتر ملاحظات', desc: 'اكتب ٥ ملاحظات على دروسك', icon: 'book', goal: 5, now: notesCount },
   { id: 'review_fifty', title: 'مراجع ناصح', desc: 'راجع ٥٠ فكرة من كتبك', icon: 'refresh', goal: 50, now: (d) => Object.keys(((d.review || {}).known) || {}).length },
+  { id: 'exam_first', title: 'امتحان', desc: 'خلّص أول اختبار مختلط', icon: 'flag', goal: 1, now: (d) => ((d.exam || {}).taken || 0) },
+  { id: 'exam_perfect', title: 'عشرة من عشرة', desc: 'جبت ١٠ من ١٠ في اختبار مختلط', icon: 'crown', goal: 10, now: (d) => ((d.exam || {}).best || 0) },
   { id: 'daily_three', title: 'روتين يومي', desc: 'حل تمرين النهاردة ٣ أيام ورا بعض', icon: 'clock', goal: 3, now: dailyStreak },
   { id: 'daily_week', title: 'أسبوع كامل', desc: 'حل تمرين النهاردة ٧ أيام ورا بعض', icon: 'clock', goal: 7, now: dailyStreak },
   { id: 'weekly_first', title: 'تمرين الأسبوع', desc: 'حل تمرين الأسبوع', icon: 'flag', goal: 1, now: (d) => ((d.weekly || {}).total || 0) },

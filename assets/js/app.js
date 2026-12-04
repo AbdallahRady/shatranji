@@ -19,6 +19,7 @@ import * as courses from './pages/courses.js';
 import * as quiz from './pages/quiz.js';
 import * as search from './pages/search.js';
 import * as review from './pages/review.js';
+import * as exam from './pages/exam.js';
 
 const ROUTES = [
   { path: '/', title: 'الرئيسية', page: home },
@@ -30,6 +31,7 @@ const ROUTES = [
   { path: '/openings', title: 'الافتتاحيات', page: { render: learn.openingsPage } },
   { path: '/library', title: 'المكتبة', page: { render: learn.libraryPage } },
   { path: '/review', title: 'مراجعة', page: review },
+  { path: '/exam', title: 'اختبار', page: exam },
   { path: '/coaches', title: 'المدربون', page: coaches },
   { path: '/engine', title: 'المحرك', page: engineLab },
   { path: '/progress', title: 'تقدّمي', page: progress },

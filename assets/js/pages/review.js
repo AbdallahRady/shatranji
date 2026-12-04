@@ -51,6 +51,7 @@ export function render(root) {
       <div class="sh-row" style="gap:.35rem">
         <span class="sh-chip brand" id="rvCount">${arabicNumber(knownCount)} من ${arabicNumber(cards.length)} عرفتها</span>
         <button class="sh-btn sh-btn-ghost sh-btn-sm" id="rvReset">${icon('undo')} ابدأ من الأول</button>
+        <a class="sh-btn sh-btn-sm sh-btn-ghost" href="#/exam">${icon('target')} اختبار مختلط</a>
       </div>
     </div>
 
