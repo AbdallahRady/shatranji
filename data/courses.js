@@ -563,6 +563,40 @@ export const COURSES = [
       },
     ],
   },
+  {
+    id: 'holes-path',
+    title: 'المربعات الضعيفة',
+    level: 'متوسط',
+    tag: 'فين تحط قطعك عشان متتطردش',
+    blurb: 'المربع اللي مفيش بيدق بيحميه بيبقى بيت مفتوح لقطعك. المسار ده بيوريك تلاقي المربعات دي، تحط الحصان عليها، وتكسب بيه مادة.',
+    minutes: 30,
+    units: [
+      {
+        title: 'دفتر المربعات الضعيفة',
+        note: 'الضعف، المربع الأمامي، والشوكة.',
+        items: [
+          { t: 'book', id: 'holes' },
+        ],
+      },
+      {
+        title: 'طبق على مسائل',
+        note: 'شوكات وتثبيت.',
+        items: [
+          { t: 'puzzle', id: 'p18' },
+          { t: 'puzzle', id: 'p19' },
+          { t: 'puzzle', id: 'p32' },
+        ],
+      },
+      {
+        title: 'اختبر نفسك',
+        note: 'كويز التكتيك والقطع.',
+        items: [
+          { t: 'quiz', id: 'q3' },
+          { t: 'quiz', id: 'q4' },
+        ],
+      },
+    ],
+  },
 ];
 
 export const courseById = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
