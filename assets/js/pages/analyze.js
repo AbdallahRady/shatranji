@@ -1,14 +1,54 @@
-/* التحليل: لينك مباراة أو PGN → شرح مصوّر لكل نقلة، وتمرير على الرقعة */
-import { Chess, WHITE, typeOf, sqName } from '../engine.js';
-import { searchBestMove } from '../engine.js';
-import { parsePgn, quickEval } from '../analysis.js';
-import { classify, describeMove, arabicSan } from '../coach.js';
+/* التحليل: لينك أو PGN → مراجعة المباراة على رقعة حيّة بمحرك Stockfish */
+import { Board } from '../board.js';
+import { Chess, WHITE, nameToSq, sqName, typeOf, fileOf, rankOf } from '../engine.js';
+import { parsePgn } from '../analysis.js';
+import { describeMove, arabicSan } from '../coach.js';
+import { analyse, engineReady, toWhiteCp, stopEngine } from '../sf.js';
 import { store } from '../store.js';
-import { toast, ring } from '../ui.js';
+import { toast } from '../ui.js';
 import { icon } from '../icons.js';
-import { diagram } from '../art.js';
 
-/* ---------------- قراءة اللينك ---------------- */
+function fmtEv(c) {
+  if (Math.abs(c) >= 9000) return (c > 0 ? '+#' : '-#') + Math.max(1, Math.round((10000 - Math.abs(c)) / 10));
+  const e = c / 100;
+  return (e > 0 ? '+' : '') + e.toFixed(1);
+}
+const VAL = { 1: 100, 2: 320, 3: 330, 4: 500, 5: 900, 6: 0 };
+
+const CLS = {
+  brilliant: { label: 'جريئة', icon: '!!', color: 'best' },
+  best: { label: 'أفضل نقلة', icon: '★', color: 'best' },
+  excellent: { label: 'ممتاز', icon: '✓', color: 'ok' },
+  good: { label: 'جيد', icon: '·', color: 'ok' },
+  inaccuracy: { label: 'غير دقيق', icon: '?!', color: 'warn' },
+  mistake: { label: 'خطأ', icon: '?', color: 'bad' },
+  blunder: { label: 'خطأ فادح', icon: '??', color: 'blunder' },
+};
+
+const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+function classifyMove(uci, bestUci, loss, sacrifice) {
+  if (uci && uci === bestUci) {
+    if (sacrifice) return 'brilliant';
+    return 'best';
+  }
+  if (loss < 30) return 'excellent';
+  if (loss < 80) return 'good';
+  if (loss < 150) return 'inaccuracy';
+  if (loss < 300) return 'mistake';
+  return 'blunder';
+}
+
+function materialFor(game, color) {
+  let sum = 0;
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (!p) continue;
+    if (((p >> 3) & 1) === color) sum += VAL[p & 7] || 0;
+  }
+  return sum;
+}
 
 function detectLink(text) {
   const t = (text || '').trim();
@@ -22,18 +62,6 @@ function detectLink(text) {
   return null;
 }
 
-function lichessUrl(id) { return 'https://lichess.org/game/export/' + id + '.pgn'; }
-
-async function fetchLichessPgn(id) {
-  const res = await fetch(lichessUrl(id), { headers: { Accept: 'application/x-chess-pgn' } });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const txt = await res.text();
-  if (!txt || txt.length < 20) throw new Error('ملف فاضي');
-  return txt;
-}
-
-/* ---------------- الصفحة ---------------- */
-
 export function render(root, ctx) {
   const last = store.lastGame();
   const preset = ctx.params.get('p') || '';
@@ -41,7 +69,7 @@ export function render(root, ctx) {
 
   root.innerHTML = `
     <h1>تحليل المباراة</h1>
-    <p class="sh-muted">حط لينك المباراة (Lichess) أو الصق PGN من chess.com، والموقع هيشرحلك كل نقلة برسم للوضع وأفضل نقلة كانت إيه.</p>
+    <p class="sh-muted">حلّل مباراة كاملة على رقعة حيّة: تقييم كل نقلة بمحرك Stockfish جوه المتصفح، وتصنيف كل نقلة، وأفضل نقلة كانت إيه — مع سهم على الرقعة.</p>
 
     <div class="sh-card">
       <label class="sh-small sh-muted">لينك المباراة</label>
@@ -50,16 +78,25 @@ export function render(root, ctx) {
         <button class="sh-btn sh-btn-primary" id="linkBtn">${icon('search')} حلّل اللينك</button>
       </div>
       <details id="pgnBox" ${preset ? 'open' : ''}>
-        <summary class="sh-small sh-muted" style="cursor:pointer">أو الصق PGN</summary>
+        <summary class="sh-small sh-muted" style="cursor:pointer">أو الصق PGN / حمّل ملف</summary>
         <textarea class="sh-textarea" id="pgn" placeholder='[Event "Game"]&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 ...'>${preset}</textarea>
-        <div class="sh-row" style="margin-top:.5rem">
+        <div class="sh-row" style="margin-top:.5rem;gap:.4rem;flex-wrap:wrap">
           <button class="sh-btn sh-btn-primary" id="runBtn">${icon('search')} حلّل النص</button>
           <button class="sh-btn sh-btn-ghost" id="pasteBtn">الصق من الحافظة</button>
+          <label class="sh-btn sh-btn-ghost" style="cursor:pointer">ملف PGN<input type="file" id="fileIn" accept=".pgn,.txt" style="display:none"></label>
           ${last && last.pgn ? '<button class="sh-btn sh-btn-ghost" id="lastBtn">حلّل آخر مباراة</button>' : ''}
-          <span class="sh-small sh-muted" id="status"></span>
         </div>
         ${last && last.pgn ? `<p class="sh-small sh-muted" style="margin:.5rem 0 0">آخر مباراة: ضد ${last.bot} — ${last.result}</p>` : ''}
       </details>
+      <div class="sh-row" style="gap:.5rem;margin-top:.6rem;flex-wrap:wrap">
+        <span class="sh-small sh-muted">قوة التحليل:</span>
+        <select class="sh-input" id="depthSel" style="width:auto;padding:.3rem .5rem">
+          <option value="10">سريع (عمق ١٠)</option>
+          <option value="12" selected>متوازن (عمق ١٢)</option>
+          <option value="14">دقيق (عمق ١٤)</option>
+        </select>
+        <span class="sh-small sh-muted" id="engState">المحرك: لسه</span>
+      </div>
       <p class="sh-small sh-muted" id="linkNote" style="margin:.6rem 0 0"></p>
     </div>
 
@@ -67,17 +104,19 @@ export function render(root, ctx) {
 
   const linkEl = root.querySelector('#linkIn');
   const pgnEl = root.querySelector('#pgn');
-  const statusEl = root.querySelector('#status');
   const noteEl = root.querySelector('#linkNote');
+  const engEl = root.querySelector('#engState');
+  const depthSel = root.querySelector('#depthSel');
   const results = root.querySelector('#results');
-  const state = { cancelled: false, rows: [], idx: 0, timer: null, pgn: '' };
+  const state = { cancelled: false, rows: [], idx: 0, timer: null, pgn: '', board: null };
 
-  if (last && last.pgn) {
-    pgnEl.value = preset || last.pgn;
-    root.querySelector('#lastBtn').addEventListener('click', () => { pgnEl.value = last.pgn; startFromText(); });
-  }
+  engineReady()
+    .then(() => { engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; })
+    .catch(() => { engEl.textContent = 'المحرك: مش راضي يشتغل هنا'; });
+
   root.querySelector('#runBtn').addEventListener('click', startFromText);
   root.querySelector('#linkBtn').addEventListener('click', startFromLink);
+  linkEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') startFromLink(); });
   root.querySelector('#pasteBtn').addEventListener('click', async () => {
     try {
       const t = await navigator.clipboard.readText();
@@ -88,7 +127,14 @@ export function render(root, ctx) {
       toast('المتصفح مش سامح باللصق لوحده — الصق بإيدك في الخانة', 'bad');
     }
   });
-  linkEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') startFromLink(); });
+  root.querySelector('#fileIn').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => { pgnEl.value = String(fr.result || ''); root.querySelector('#pgnBox').open = true; startFromText(); };
+    fr.readAsText(f);
+  });
+  if (last && last.pgn) root.querySelector('#lastBtn').addEventListener('click', () => { pgnEl.value = last.pgn; startFromText(); });
 
   function startFromText() {
     const txt = (pgnEl.value || '').trim();
@@ -111,12 +157,15 @@ export function render(root, ctx) {
     if (link.kind === 'lichess') {
       results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>بنجيب المباراة من Lichess…</b></div>`;
       try {
-        const pgn = await fetchLichessPgn(link.id);
+        const res = await fetch('https://lichess.org/game/export/' + link.id + '.pgn', { headers: { Accept: 'application/x-chess-pgn' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const pgn = await res.text();
+        if (!pgn || pgn.length < 20) throw new Error('ملف فاضي');
         pgnEl.value = pgn;
         runAnalysis(pgn);
       } catch (err) {
         results.innerHTML = '';
-        noteEl.innerHTML = `مقدرتش أجيب المباراة من اللينك (${String(err.message || err)}). اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN.`;
+        noteEl.textContent = 'مقدرتش أجيب المباراة من اللينك (' + String(err.message || err) + '). اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN.';
       }
       return;
     }
@@ -149,133 +198,169 @@ export function render(root, ctx) {
     noteEl.textContent = 'اللينك ده مش من Lichess ولا chess.com. الصق الـ PGN من الموقع اللي لعبت عليه.';
   }
 
-  function runAnalysis(text) {
+  async function runAnalysis(text) {
     const parsed = parsePgn(text);
-    if (!parsed.moves.length) {
-      toast('مفيش نقلات مفهومة في النص. تأكد من صيغة PGN.', 'bad');
-      return;
-    }
+    if (!parsed.moves.length) { toast('مفيش نقلات مفهومة في النص. تأكد من صيغة PGN.', 'bad'); return; }
     state.pgn = text;
     state.cancelled = false;
+    const depth = Number(depthSel.value) || 12;
+    const moves = parsed.moves;
+    const total = moves.length;
+
     results.innerHTML = `
       <div class="sh-card" style="margin-top:1rem">
-        <div class="sh-between"><b>بيتم التحليل…</b><span class="sh-small sh-muted" id="progText">٠٪</span></div>
+        <div class="sh-between"><b>المحرك بيحلّل المباراة…</b><span class="sh-small sh-muted" id="progText">٠٪</span></div>
         <div class="sh-bar" style="margin-top:.6rem"><span id="progBar" style="width:0%"></span></div>
-        <p class="sh-small sh-muted" style="margin:.6rem 0 0">بنقيّم كل موضع بالمحرك. المباريات الطويلة بتاخد وقت أطول.</p>
+        <p class="sh-small sh-muted" style="margin:.6rem 0 0" id="progLine">بنشغّل المحرك…</p>
       </div>`;
-    statusEl.textContent = '';
 
-    const moves = parsed.moves;
-    const rows = [];
-    let i = 0;
+    try {
+      await engineReady();
+    } catch (e) {
+      results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>المحرك مش راضي يشتغل في المتصفح ده</b>
+        <p class="sh-small sh-muted" style="margin:.4rem 0 0">جرّب تحديث الصفحة أو متصفح تاني (Chrome أو Safari جديد). التحليل محتاج WebAssembly.</p></div>`;
+      return;
+    }
+    engEl.textContent = 'المحرك: بيحلّل…';
 
-    function step() {
+    const fens = moves.map((m) => m.fenBefore).concat([parsed.finalFen]);
+    const evals = [];
+    const bests = [];
+    for (let i = 0; i < fens.length; i++) {
       if (state.cancelled) return;
-      if (i >= moves.length) { finish(rows, parsed); return; }
-      const item = moves[i];
-      const game = new Chess(item.fenBefore);
-      const mover = game.turn;
-      const best = searchBestMove(game, { depth: 2, timeMs: 900 });
-      const bestWhite = Math.round(best.score * (mover === WHITE ? 1 : -1));
-      const played = game.clone();
-      played.makeMove(item.move);
-      const afterEval = quickEval(played, 1);
-      const beforeForMover = bestWhite * (mover === WHITE ? 1 : -1);
-      const afterForMover = afterEval * (mover === WHITE ? 1 : -1);
-      const loss = Math.max(0, beforeForMover - afterForMover);
-      const bestSan = best.move ? game.moveToSan(best.move) : null;
-      rows.push({
+      const g = new Chess(fens[i]);
+      const turnWhite = g.turn === WHITE;
+      let res = null;
+      try {
+        res = await analyse(fens[i], { depth });
+      } catch (e) {
+        res = null;
+      }
+      const cp = res ? toWhiteCp(res.score, turnWhite) : 0;
+      evals.push(cp);
+      bests.push(res ? res.best : null);
+      const pct = Math.round(((i + 1) / fens.length) * 100);
+      const bar = document.getElementById('progBar');
+      const txt = document.getElementById('progText');
+      const line = document.getElementById('progLine');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = AR(pct) + '٪';
+      if (line) line.textContent = 'بيحلّل الموضع ' + AR(i + 1) + ' من ' + AR(fens.length);
+    }
+    if (state.cancelled) return;
+    engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
+    build(parsed, evals, bests, depth);
+  }
+
+  function build(parsed, evals, bests, depth) {
+    const moves = parsed.moves;
+    const rows = moves.map((item, i) => {
+      const g = new Chess(item.fenBefore);
+      const mover = g.turn;
+      const uci = sqName(item.move.from) + sqName(item.move.to) + ({ 5: 'q', 4: 'r', 3: 'b', 2: 'n' }[item.move.promo] || '');
+      const bestUci = bests[i];
+      const before = evals[i];
+      const after = evals[i + 1];
+      const loss = Math.max(0, Math.round(mover === WHITE ? before - after : after - before));
+      // هل النقلة دي تضحية؟ (بتدي مادة ولسه الأفضل)
+      let sacrifice = false;
+      if (uci === bestUci) {
+        const matBefore = materialFor(g, mover) - materialFor(g, mover === WHITE ? 1 : 0);
+        const after2 = g.clone();
+        after2.makeMove(item.move);
+        const matAfter = materialFor(after2, mover) - materialFor(after2, mover === WHITE ? 1 : 0);
+        sacrifice = matBefore - matAfter >= 150 && Math.abs(after) < 700;
+      }
+      const key = classifyMove(uci, bestUci, loss, sacrifice);
+      const cls = CLS[key];
+      const bestMove = bestUci ? g.moveFromUci(bestUci) : null;
+      const bestSan = bestMove ? g.moveToSan(bestMove) : null;
+      return {
+        i,
         number: Math.floor(i / 2) + 1,
         color: mover === WHITE ? 'w' : 'b',
         san: item.san,
         arSan: arabicSan(item.san, item.pieceType),
-        eval: afterEval,
-        loss,
-        cls: classify(loss),
+        uci,
+        from: item.move.from,
+        to: item.move.to,
+        bestUci,
         bestSan,
-        bestArSan: bestSan ? arabicSan(bestSan, typeOf(best.move.piece)) : null,
-        from: sqName(item.move.from),
-        to: sqName(item.move.to),
-        bestFrom: best.move ? sqName(best.move.from) : null,
-        bestTo: best.move ? sqName(best.move.to) : null,
-        explain: describeMove(game, item.move),
-        fen: played.fen(),
-      });
-      i++;
-      const pct = Math.round((i / moves.length) * 100);
-      const bar = document.getElementById('progBar');
-      const txt = document.getElementById('progText');
-      if (bar) bar.style.width = pct + '%';
-      if (txt) txt.textContent = ar(pct) + '٪';
-      setTimeout(step, 0);
-    }
-    step();
-  }
+        bestArSan: bestSan ? arabicSan(bestSan, typeOf(bestMove.piece)) : null,
+        bestFrom: bestMove ? bestMove.from : null,
+        bestTo: bestMove ? bestMove.to : null,
+        eval: after,
+        loss,
+        key,
+        cls,
+        explain: describeMove(g, item.move),
+        fen: after2Fen(item, parsed),
+      };
+    });
 
-  function finish(rows, parsed) {
+    function after2Fen(item, p) { const gg = new Chess(item.fenBefore); gg.makeMove(item.move); return gg.fen(); }
+
     state.rows = rows;
-    const n = rows.length;
-    const wRows = rows.filter((r) => r.color === 'w');
-    const bRows = rows.filter((r) => r.color === 'b');
     const acc = (list) => {
       if (!list.length) return 100;
-      const loss = list.reduce((a, r) => a + r.loss, 0);
-      return Math.max(0, Math.min(100, Math.round(100 - loss / (list.length * 2.2))));
+      const loss = list.reduce((a, r) => a + Math.min(300, r.loss), 0);
+      return Math.max(0, Math.min(100, Math.round(100 - loss / (list.length * 3))));
     };
-    const accW = acc(wRows);
-    const accB = acc(bRows);
+    const accW = acc(rows.filter((r) => r.color === 'w'));
+    const accB = acc(rows.filter((r) => r.color === 'b'));
+    const bad = rows.filter((r) => r.key === 'blunder' || r.key === 'mistake');
     const counts = {
-      blunder: rows.filter((r) => r.cls.key === 'blunder').length,
-      mistake: rows.filter((r) => r.cls.key === 'mistake').length,
-      inaccuracy: rows.filter((r) => r.cls.key === 'inaccuracy').length,
+      brilliant: rows.filter((r) => r.key === 'brilliant').length,
+      blunder: rows.filter((r) => r.key === 'blunder').length,
+      mistake: rows.filter((r) => r.key === 'mistake').length,
+      inaccuracy: rows.filter((r) => r.key === 'inaccuracy').length,
     };
-    const worst = rows.slice().sort((a, b) => b.loss - a.loss).slice(0, 3);
 
     results.innerHTML = `
       <div class="sh-card" style="margin-top:1rem">
         <div class="sh-between" style="margin-bottom:.6rem">
-          <b>شرح النقلات بالصور</b>
-          <button class="sh-btn sh-btn-ghost sh-btn-sm" id="shareBtn">${icon('handshake')} لينك التحليل</button>
+          <b>مراجعة المباراة</b>
+          <div class="sh-row" style="gap:.35rem">
+            <span class="sh-chip">عمق ${AR(depth)}</span>
+            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="shareBtn">${icon('handshake')} لينك التحليل</button>
+          </div>
         </div>
         <div class="an-vis">
-          <div id="visBoard"></div>
+          <div>
+            <div id="liveBoard"></div>
+          </div>
           <div class="an-vis-side">
-            <div class="sh-row" style="gap:.35rem;margin-bottom:.5rem">
+            <div class="sh-row" style="gap:.35rem;margin-bottom:.4rem;flex-wrap:wrap">
               <span class="sh-chip" id="visNum">—</span>
               <span class="sh-chip" id="visCls">—</span>
+              <span class="sh-chip" id="visEval">—</span>
             </div>
-            <div id="visMove" style="font-size:1.15rem;font-weight:800;margin-bottom:.3rem">—</div>
-            <p class="sh-small" id="visExplain" style="margin:.1rem 0 .5rem;line-height:1.8">—</p>
+            <div id="visMove" style="font-size:1.25rem;font-weight:800;margin-bottom:.25rem">—</div>
+            <p class="sh-small" id="visExplain" style="margin:.1rem 0 .45rem;line-height:1.8">—</p>
             <p class="sh-small" id="visBest" style="margin:0 0 .6rem;color:var(--brand-2)"></p>
             <div class="sh-row" style="gap:.35rem;flex-wrap:wrap">
-              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="firstBtn">⏮ الأول</button>
-              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">◀ اللي قبله</button>
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="firstBtn">⏮</button>
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">◀</button>
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="playBtn">▶ تشغيل</button>
-              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="nextBtn">اللي بعده ▶</button>
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="nextBtn">▶</button>
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="flipBtn">اقلب</button>
             </div>
-            <p class="sh-small sh-muted" style="margin:.6rem 0 0">السهم = النقلة اللي اتلعبت. المربع المعلّم = مكانها. في «أهم اللحظات» تحت فيه رسم للنقلة الصح.</p>
+            <p class="sh-small sh-muted" style="margin:.5rem 0 0">السهم العنابي = النقلة اللي اتلعبت. السهم الأخضر = النقلة اللي كانت أحسن. (الأسهم في الاتجاهين على الموبايل كمان)</p>
           </div>
         </div>
       </div>
 
       <div class="sh-card" style="margin-top:1rem">
         <div class="sh-grid sh-grid-3">
-          <div style="text-align:center">
-            ${ring(accW, 92)}
-            <div class="sh-small sh-muted">دقة الأبيض</div>
-            <b>${ar(accW)}٪</b>
-          </div>
-          <div style="text-align:center">
-            ${ring(accB, 92)}
-            <div class="sh-small sh-muted">دقة الأسود</div>
-            <b>${ar(accB)}٪</b>
-          </div>
+          <div style="text-align:center"><b style="font-size:1.4rem">${AR(accW)}٪</b><div class="sh-small sh-muted">دقة الأبيض</div></div>
+          <div style="text-align:center"><b style="font-size:1.4rem">${AR(accB)}٪</b><div class="sh-small sh-muted">دقة الأسود</div></div>
           <div>
-            <div class="sh-small sh-muted">إحصائية المباراة (${ar(n)} نقلة)</div>
+            <div class="sh-small sh-muted">${AR(rows.length)} نقلة</div>
             <p class="sh-small" style="margin:.3rem 0 0">
-              <span class="cls-blunder">${ar(counts.blunder)}</span> خطأ فادح ·
-              <span class="cls-bad">${ar(counts.mistake)}</span> خطأ ·
-              <span class="cls-warn">${ar(counts.inaccuracy)}</span> غير دقيق
+              <span class="cls-blunder">${AR(counts.blunder)}</span> خطأ فادح ·
+              <span class="cls-bad">${AR(counts.mistake)}</span> خطأ ·
+              <span class="cls-warn">${AR(counts.inaccuracy)}</span> غير دقيق
+              ${counts.brilliant ? ` · <span class="cls-best">${AR(counts.brilliant)}</span> جريئة` : ''}
             </p>
           </div>
         </div>
@@ -287,42 +372,50 @@ export function render(root, ctx) {
         ${evalGraph(rows)}
       </div>
 
-      <div class="sh-card" style="margin-top:1rem">
-        <b>أهم ٣ لحظات</b>
-        ${worst.map((r) => `
-          <div class="an-moment">
-            <div>${diagram({ fen: r.fen, arrows: r.bestFrom ? [[r.bestFrom, r.bestTo]] : [], marks: [{ sq: r.to, t: 'ring' }], coords: false })}</div>
+      ${bad.length ? `<div class="sh-card" style="margin-top:1rem">
+        <b>أخطائي في المباراة (${AR(bad.length)})</b>
+        <div id="badList">${bad.map((r) => `
+          <div class="an-moment" data-jump="${r.i}" style="cursor:pointer">
+            <div><span class="sh-chip cls-${r.cls.color}">${r.cls.icon}</span></div>
             <div>
-              <span class="sh-chip danger">${r.arSan}</span>
-              <span class="sh-small cls-${r.cls.color}">${r.cls.label}</span>
-              <p class="sh-small" style="margin:.3rem 0 0;line-height:1.8">${r.explain}</p>
-              ${r.bestArSan ? `<p class="sh-small" style="margin:.25rem 0 0;color:var(--brand-2)">الأفضل كان: ${r.bestArSan}</p>` : ''}
+              <b>${AR(r.number)}${r.color === 'w' ? '.' : '…'} ${r.arSan}</b>
+              <span class="sh-small sh-muted"> — ${r.cls.label}</span>
+              <p class="sh-small" style="margin:.2rem 0 0;line-height:1.7">${r.explain}</p>
+              ${r.bestArSan ? `<p class="sh-small" style="margin:.2rem 0 0;color:var(--brand-2)">الأفضل كان: ${r.bestArSan}</p>` : ''}
             </div>
-          </div>`).join('')}
-      </div>
+          </div>`).join('')}</div>
+      </div>` : ''}
 
       <div class="sh-card" style="margin-top:1rem">
         <b>النقلات</b>
-        <div style="max-height:420px;overflow-y:auto;margin-top:.5rem">
+        <div style="max-height:400px;overflow-y:auto;margin-top:.5rem">
           <table class="sh-move-table">
             <thead><tr><th>#</th><th>النقلة</th><th>التقييم</th><th>التصنيف</th><th>الأفضل كان</th></tr></thead>
             <tbody>
-              ${rows.map((r, idx) => `
-                <tr data-row="${idx}">
-                  <td>${r.color === 'w' ? r.number + '.' : ''}</td>
-                  <td>${r.arSan}</td>
-                  <td>${(r.eval / 100).toFixed(1)}</td>
-                  <td class="cls-${r.cls.color}">${r.cls.icon} ${r.cls.label}</td>
-                  <td>${r.cls.key === 'best' || r.cls.key === 'good' ? '—' : (r.bestArSan || '—')}</td>
-                </tr>`).join('')}
+              ${rows.map((r) => `<tr data-row="${r.i}">
+                <td>${r.color === 'w' ? r.number + '.' : ''}</td>
+                <td>${r.arSan}</td>
+                <td>${fmtEv(r.eval)}</td>
+                <td class="cls-${r.cls.color}">${r.cls.icon} ${r.cls.label}</td>
+                <td>${r.key === 'best' || r.key === 'excellent' || r.key === 'brilliant' ? '—' : (r.bestArSan || '—')}</td>
+              </tr>`).join('')}
             </tbody>
           </table>
         </div>
       </div>`;
 
-    const visBoard = results.querySelector('#visBoard');
+    const game = new Chess(rows[0] ? rows[0].fen : parsed.finalFen);
+    const board = new Board(results.querySelector('#liveBoard'), {
+      game,
+      interactive: false,
+      playerColor: 'none',
+      showCoords: true,
+    });
+    state.board = board;
+
     const visNum = results.querySelector('#visNum');
     const visCls = results.querySelector('#visCls');
+    const visEval = results.querySelector('#visEval');
     const visMove = results.querySelector('#visMove');
     const visExplain = results.querySelector('#visExplain');
     const visBest = results.querySelector('#visBest');
@@ -331,53 +424,58 @@ export function render(root, ctx) {
       if (!rows.length) return;
       state.idx = Math.max(0, Math.min(rows.length - 1, i));
       const r = rows[state.idx];
-      visBoard.innerHTML = diagram({
-        fen: r.fen,
-        arrows: [[r.from, r.to]],
-        marks: [{ sq: r.to, t: 'ring' }],
-        coords: true,
-      });
-      visNum.textContent = `${ar(r.number)}${r.color === 'w' ? '.' : '…'} — ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
+      board.setPosition(r.fen);
+      const arrows = [{ from: r.from, to: r.to, color: '#c9506a' }];
+      if (r.bestFrom != null && r.bestUci !== r.uci) arrows.push({ from: r.bestFrom, to: r.bestTo, color: '#7fa650' });
+      board.setArrows(arrows);
+      visNum.textContent = `${AR(r.number)}${r.color === 'w' ? '.' : '…'} — ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
       visCls.textContent = `${r.cls.icon} ${r.cls.label}`;
       visCls.className = 'sh-chip cls-' + r.cls.color;
+      visEval.textContent = fmtEv(r.eval);
       visMove.textContent = r.arSan;
       visExplain.textContent = r.explain;
-      visBest.textContent = r.bestArSan && (r.cls.key === 'mistake' || r.cls.key === 'blunder' || r.cls.key === 'inaccuracy')
-        ? 'الأفضل كان: ' + r.bestArSan : '';
-      results.querySelectorAll('tr[data-row]').forEach((tr) => {
-        tr.classList.toggle('an-on', Number(tr.dataset.row) === state.idx);
-      });
+      visBest.textContent = r.bestArSan && r.bestUci !== r.uci ? 'الأفضل كان: ' + r.bestArSan : '';
+      results.querySelectorAll('tr[data-row]').forEach((tr) => tr.classList.toggle('an-on', Number(tr.dataset.row) === state.idx));
     }
 
     function stopPlay() {
       clearInterval(state.timer);
       state.timer = null;
-      const btn = results.querySelector('#playBtn');
-      if (btn) btn.textContent = '▶ تشغيل';
+      const b = results.querySelector('#playBtn');
+      if (b) b.textContent = '▶ تشغيل';
     }
 
-    results.querySelectorAll('tr[data-row]').forEach((tr) => {
-      tr.addEventListener('click', () => { stopPlay(); show(Number(tr.dataset.row)); });
-    });
+    results.querySelectorAll('tr[data-row]').forEach((tr) => tr.addEventListener('click', () => { stopPlay(); show(Number(tr.dataset.row)); }));
+    results.querySelectorAll('[data-jump]').forEach((el) => el.addEventListener('click', () => {
+      stopPlay();
+      show(Number(el.dataset.jump));
+      results.scrollIntoView({ block: 'start' });
+    }));
     results.querySelector('#firstBtn').addEventListener('click', () => { stopPlay(); show(0); });
     results.querySelector('#prevBtn').addEventListener('click', () => { stopPlay(); show(state.idx - 1); });
     results.querySelector('#nextBtn').addEventListener('click', () => { stopPlay(); show(state.idx + 1); });
+    results.querySelector('#flipBtn').addEventListener('click', () => { board.flip(); board.setArrows(board.arrows || []); });
     results.querySelector('#playBtn').addEventListener('click', (e) => {
       if (state.timer) { stopPlay(); return; }
       e.currentTarget.textContent = '⏸ وقف';
       state.timer = setInterval(() => {
         if (state.idx >= rows.length - 1) { stopPlay(); return; }
         show(state.idx + 1);
-      }, 1400);
+      }, 1200);
     });
-    const shareBtn = results.querySelector('#shareBtn');
-    if (shareBtn) shareBtn.addEventListener('click', async () => {
+    results.querySelector('#shareBtn').addEventListener('click', async () => {
       const url = location.origin + location.pathname + '#/analyze?p=' + encodeURIComponent(state.pgn.slice(0, 4000));
       let ok = false;
       try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
       toast(ok ? 'لينك التحليل اتنسخ — أي حد يفتحه يشوف نفس الشرح' : 'مقدرتش أنسخ اللينك', ok ? 'good' : 'bad');
     });
 
+    state.onKey = onKey;
+    document.addEventListener('keydown', onKey);
+    function onKey(e) {
+      if (e.key === 'ArrowLeft') { stopPlay(); show(state.idx + 1); }
+      else if (e.key === 'ArrowRight') { stopPlay(); show(state.idx - 1); }
+    }
     show(0);
     results.scrollIntoView({ block: 'start' });
   }
@@ -385,11 +483,11 @@ export function render(root, ctx) {
   function evalGraph(rows) {
     const n = rows.length;
     if (!n) return '';
-    const w = 600, h = 110;
-    const clamp = (v) => Math.max(-500, Math.min(500, v));
+    const w = 600, h = 120;
+    const clamp = (v) => Math.max(-600, Math.min(600, v));
     const pts = rows.map((r, i) => {
-      const x = (i / Math.max(1, n - 1)) * w;
-      const y = h / 2 - (clamp(r.eval) / 500) * (h / 2 - 6);
+      const x = ((i + 1) / n) * w;
+      const y = h / 2 - (clamp(r.eval) / 600) * (h / 2 - 6);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
     const area = `0,${h / 2} ${pts.join(' ')} ${w},${h / 2}`;
@@ -403,9 +501,10 @@ export function render(root, ctx) {
   if (preset) setTimeout(() => runAnalysis(preset), 60);
   else if (presetLink) setTimeout(() => resolveLink({ kind: 'lichess', id: presetLink }), 60);
 
-  return () => { state.cancelled = true; clearInterval(state.timer); };
-}
-
-function ar(n) {
-  return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  return () => {
+    state.cancelled = true;
+    clearInterval(state.timer);
+    if (state.onKey) document.removeEventListener('keydown', state.onKey);
+    stopEngine();
+  };
 }

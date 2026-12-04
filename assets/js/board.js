@@ -38,6 +38,11 @@ export class Board {
       this.root.appendChild(cell);
       this.cells.push(cell);
     }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'sh-arrows');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    this.root.appendChild(svg);
+    this.arrowLayer = svg;
     this.bindEvents();
   }
 
@@ -129,6 +134,63 @@ export class Board {
 
       const target = selectedMoves.find((m) => m.to === sq);
       if (target) cell.classList.add(target.captured || target.flag === 'ep' ? 'cap' : 'dest');
+    }
+    this.renderArrows();
+  }
+
+  /* أسهم فوق الرقعة: [{ from, to, color }] بمربعات المحرك */
+  setArrows(list) {
+    this.arrows = (list || []).filter((a) => a && a.from != null && a.to != null);
+    this.renderArrows();
+  }
+
+  clearArrows() {
+    this.arrows = [];
+    this.renderArrows();
+  }
+
+  renderArrows() {
+    const svg = this.arrowLayer;
+    if (!svg) return;
+    svg.innerHTML = '';
+    const list = this.arrows || [];
+    if (!list.length) return;
+    const box = this.root.getBoundingClientRect();
+    if (!box.width) return;
+    svg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+    for (const a of list) {
+      const c1 = this.cellFor(a.from);
+      const c2 = this.cellFor(a.to);
+      if (!c1 || !c2) continue;
+      const r1 = c1.getBoundingClientRect();
+      const r2 = c2.getBoundingClientRect();
+      const x1 = r1.left - box.left + r1.width / 2;
+      const y1 = r1.top - box.top + r1.height / 2;
+      const x2 = r2.left - box.left + r2.width / 2;
+      const y2 = r2.top - box.top + r2.height / 2;
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const w = Math.max(6, box.width / 8 / 7);
+      const head = Math.max(14, box.width / 8 / 3.2);
+      const ux = dx / len, uy = dy / len;
+      const ex = x2 - ux * head * 0.9, ey = y2 - uy * head * 0.9;
+      const col = a.color || '#e9a03c';
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1 + ux * w); line.setAttribute('y1', y1 + uy * w);
+      line.setAttribute('x2', ex); line.setAttribute('y2', ey);
+      line.setAttribute('stroke', col); line.setAttribute('stroke-width', w);
+      line.setAttribute('stroke-linecap', 'butt'); line.setAttribute('opacity', '0.9');
+      svg.appendChild(line);
+      const px = -uy, py = ux;
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      poly.setAttribute('points', [
+        x2 + ',' + y2,
+        (ex + px * head * 0.45) + ',' + (ey + py * head * 0.45),
+        (ex - px * head * 0.45) + ',' + (ey - py * head * 0.45),
+      ].join(' '));
+      poly.setAttribute('fill', col);
+      poly.setAttribute('opacity', '0.92');
+      svg.appendChild(poly);
     }
   }
 

@@ -1289,3 +1289,7 @@ main h1:not(.tb-h1)::after,
   .an-moment { grid-template-columns: 104px minmax(0, 1fr); }
   .an-moment .dg { width: 104px; }
 }
+
+/* أسهم فوق الرقعة */
+.sh-board { position: relative; }
+.sh-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }
