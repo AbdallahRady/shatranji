@@ -167,6 +167,7 @@ export const COURSES = [
         title: 'البيدق بيمشي إمتى',
         note: 'الترقية والتجاوز، ومتى البيدق بيبقى خطر حقيقي.',
         items: [
+          { t: 'lesson', id: 'opposition' },
           { t: 'lesson', id: 'promotion' },
           { t: 'puzzle', id: 'p9' },
           { t: 'puzzle', id: 'p10' },
