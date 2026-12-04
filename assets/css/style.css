@@ -1214,3 +1214,9 @@ main h1:not(.tb-h1)::after,
   .tb-home { padding: 1rem .8rem 1.2rem; }
   .tb-home::before { inset: 3px; }
 }
+
+/* مراجعة بعد المباراة */
+.rev-box { border: 1px solid var(--line-2); padding: .6rem .7rem; margin-top: .8rem; }
+.rev-rows { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .2rem .8rem; margin-top: .4rem; font-size: .84rem; }
+.rev-rows div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: .15rem 0; }
+.rev-rows b { color: var(--brand); }

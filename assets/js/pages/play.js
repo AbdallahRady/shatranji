@@ -273,6 +273,24 @@ export function render(root, ctx) {
     }, delay);
   }
 
+  /* مراجعة سريعة: بنعد نقلات اللاعب بس من شارات الجودة اللي اتحسبت في الخلفية */
+  function reviewMine() {
+    const out = { total: 0, good: 0, inaccuracy: 0, mistake: 0, blunder: 0, worst: null };
+    const mineIsWhite = state.playerColor === 'w';
+    for (let i = 0; i < state.quals.length; i++) {
+      const q = state.quals[i];
+      if (!q) continue;
+      const isWhiteMove = i % 2 === 0;
+      if (isWhiteMove !== mineIsWhite) continue;
+      out.total++;
+      if (q.key === 'blunder') { out.blunder++; if (!out.worst || q.loss > (out.worst.loss || 0)) out.worst = { n: Math.floor(i / 2) + 1, san: state.sans[i], label: q.label, loss: q.loss }; }
+      else if (q.key === 'mistake') { out.mistake++; if (!out.worst) out.worst = { n: Math.floor(i / 2) + 1, san: state.sans[i], label: q.label, loss: q.loss }; }
+      else if (q.key === 'inaccuracy') { out.inaccuracy++; }
+      else out.good++;
+    }
+    return out;
+  }
+
   function endGame(reason, result) {
     if (state.over) return;
     state.over = true;
@@ -298,9 +316,20 @@ export function render(root, ctx) {
     store.saveGame(record);
 
     const title = playerResult === 'win' ? 'كسبت!' : playerResult === 'draw' ? 'تعادل' : 'خسرت';
+    const rev = reviewMine();
     const m = modal(`
       <h2 style="margin-bottom:.2rem">${title}</h2>
       <p class="sh-muted">${RESULT_TEXT[reason] || reason} · ضد ${state.bot.name}</p>
+      ${rev.total ? `<div class="rev-box">
+        <div class="sh-between"><b class="sh-small">مراجعة سريعة لنقلاتك</b><span class="sh-chip">${rev.total === 1 ? 'نقلة واحدة' : rev.total === 2 ? 'نقلتين' : rev.total + ' نقلات'}</span></div>
+        <div class="rev-rows">
+          <div><span>ممتازة أو جيدة</span><b>${rev.good}</b></div>
+          <div><span>غير دقيقة</span><b>${rev.inaccuracy}</b></div>
+          <div><span>خطأ</span><b>${rev.mistake}</b></div>
+          <div><span>خطأ فادح</span><b>${rev.blunder}</b></div>
+        </div>
+        ${rev.worst ? `<p class="sh-small sh-muted" style="margin:.5rem 0 0">أكبر غلطة: نقلة ${rev.worst.n} — ${rev.worst.san} (${rev.worst.label}).</p>` : '<p class="sh-small sh-muted" style="margin:.5rem 0 0">مفيش غلطات كبيرة. مباراة نظيفة.</p>'}
+      </div>` : ''}
       <div class="sh-row" style="margin-top:1rem">
         <button class="sh-btn sh-btn-primary" id="againBtn">مباراة جديدة</button>
         <button class="sh-btn sh-btn-ghost" id="analyzeBtn">حلّل المباراة</button>
