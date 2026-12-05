@@ -67,9 +67,10 @@ export function voStop() {
 }
 
 function setBusy(bar, on) {
-  const b = bar.querySelector('.vo-play'); if (!b) return;
-  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-  b.querySelector('.vo-lbl').textContent = on ? 'إيقاف القراءة' : 'اسمع الشرح';
+  const b = bar.querySelector('.vo-play');
+  if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('.vo-lbl').textContent = on ? 'إيقاف القراءة' : 'اسمع الشرح'; }
+  const a = bar.querySelector('.vo-all');
+  if (a && !a.hidden) { a.classList.toggle('on', on); a.setAttribute('aria-pressed', String(on)); a.querySelector('.vo-lbl').textContent = on ? 'إيقاف الدرس' : 'اسمع الدرس كله'; }
 }
 const say = (bar, msg) => { const m = bar.querySelector('.vo-msg'); if (m) { m.textContent = msg || ''; m.hidden = !msg; } };
 
@@ -112,11 +113,28 @@ function barHTML() {
   const opts = voiceOptions();
   const rates = Object.entries(RATES).map(([k, n]) => `<option value="${k}"${Number(p.rate || 1) === Number(k) ? ' selected' : ''}>${n}</option>`).join('');
   return `<button type="button" class="sh-btn sh-btn-ghost sh-btn-sm vo-play" aria-pressed="false">${icon('sound')} <span class="vo-lbl">اسمع الشرح</span></button>
+    <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm vo-all" aria-pressed="false" hidden>${icon('sound')} <span class="vo-lbl">اسمع الدرس كله</span></button>
     <details class="vo-set"><summary>إعدادات الصوت</summary>
       <label class="sh-small">الصوت <select class="vo-voice">${opts}</select></label>
       <label class="sh-small">السرعة <select class="vo-rate">${rates}</select></label>
     </details>
     <p class="sh-small vo-msg" role="status" hidden></p>`;
+}
+
+/* نص الدرس كله بالترتيب: المقدمة، وبعدين كل خطوة بعنوانها، وبعدين الخلاصة */
+export function lessonText() {
+  const out = [];
+  const push = (t) => { const v = String(t || '').replace(/\s+/g, ' ').trim(); if (v) out.push(v); };
+  const lead = document.querySelector('.st-lead');
+  if (lead) push(lead.textContent);
+  document.querySelectorAll('.st').forEach((sec) => {
+    const h = sec.querySelector('h2');
+    if (h) push(h.textContent);
+    sec.querySelectorAll('.st-text p').forEach((p) => push(p.textContent));
+  });
+  const prose = document.querySelector('.sh-prose');
+  if (prose) prose.querySelectorAll('li').forEach((li) => push(li.textContent));
+  return out.join('. ');
 }
 
 const readable = (target) => voCleanText(target.innerText || target.textContent || '').length > 12;
@@ -130,12 +148,18 @@ function ensureBar(target) {
       if (activeBar === bar) { voStop(); return; }
       voSpeak(bar, (bar.previousElementSibling ? (bar.previousElementSibling.innerText || bar.previousElementSibling.textContent) : '').replace(/^\s*\d{1,2}\s*\n/, ''));
     });
+    bar.querySelector('.vo-all').addEventListener('click', () => {
+      if (activeBar === bar) { voStop(); return; }
+      voSpeak(bar, lessonText());
+    });
     const det = bar.querySelector('details');
     det.addEventListener('toggle', () => { if (det.open) bar.querySelector('.vo-voice').innerHTML = voiceOptions(); });
     bar.querySelector('.vo-voice').addEventListener('change', (e) => { setPref('voice', e.target.value); voStop(); });
     bar.querySelector('.vo-rate').addEventListener('change', (e) => { setPref('rate', Number(e.target.value)); });
   }
   bar.hidden = !(readable(target) && getComputedStyle(target).display !== 'none');
+  const allBtn = bar.querySelector('.vo-all');
+  if (allBtn) allBtn.hidden = !(target.matches('.st-lead') && document.querySelector('.st'));
   return bar;
 }
 
