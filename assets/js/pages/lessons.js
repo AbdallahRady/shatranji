@@ -11,7 +11,7 @@ import { LESSON_QUIZ } from '../../../data/lesson_quiz.js';
 const DEEPALL = Object.assign({}, DEEP, DEEP2);
 import { diagram, plate, ornament, arNum } from '../art.js';
 import { createTrainer } from '../trainer.js';
-import { openPlayPos, playGoal } from '../playpos.js';
+import { openPlayPos, playGoal, playStatsLine } from '../playpos.js';
 import { mountNotes } from '../notes.js';
 
 const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', draw: 'k', basicmate: 'r', ladder: 'r', opposition: 'k', castle: 'r', enpassant: 'p', promotion: 'p', fork: 'n', pin: 'b', backrank: 'r', discovered: 'n', smother: 'n', passed: 'p', opening: 'p' };
@@ -180,7 +180,7 @@ function renderLesson(root, id, ctx) {
           <div class="sh-row" style="margin-top:.4rem">
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="doneBtn" style="margin-inline-start:auto">${icon('check')} علّم كمكتمل</button>
           </div>
-          ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="playItBtn" style="margin-top:.5rem;width:100%">${icon('target')} العب الموقف ده ضد البوت</button>` : ''}
+          ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="playItBtn" style="margin-top:.5rem;width:100%">${icon('target')} العب الموقف ده ضد البوت</button>${playStatsLine(lesson.task.fen)}` : ''}
         </div>
         <div class="sh-card" style="padding:.8rem;margin-top:.8rem"><div id="lessonNotes"></div></div>
         ${next ? `<a class="sh-btn sh-btn-ghost" style="margin-top:.7rem;width:100%" href="#/lesson/${next.id}">الدرس التالي: ${next.title} ${icon('arrowLeft')}</a>` : `<a class="sh-btn sh-btn-primary" style="margin-top:.7rem;width:100%" href="#/puzzles">كمّل للتمارين ${icon('arrowLeft')}</a>`}
