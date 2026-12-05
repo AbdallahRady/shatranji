@@ -138,7 +138,7 @@ export const NOTEBOOKS_17 = [
               fen: '6k1/8/P7/7p/8/8/8/6K1 w - - 0 1',
               arrows: [['a6', 'a8'], ['h5', 'h1']],
               marks: [{ sq: 'a6', t: 'ok' }, { sq: 'h5', t: 'no' }],
-              cap: 'a6 قريب، وh5 لسه بعيد.',
+              cap: 'a6 قريب، و h5 لسه بعيد.',
             },
           },
           {
