@@ -2,7 +2,7 @@
 import { LESSONS } from '../../../data/lessons.js';
 import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
-import { toast } from '../ui.js';
+import { toast, modal } from '../ui.js';
 import { icon, em } from '../icons.js';
 import { DEEP } from '../../../data/lessons_deep.js';
 import { DEEP2 } from '../../../data/lessons_deep2.js';
@@ -11,6 +11,9 @@ import { LESSON_QUIZ } from '../../../data/lesson_quiz.js';
 const DEEPALL = Object.assign({}, DEEP, DEEP2);
 import { diagram, plate, ornament, arNum } from '../art.js';
 import { createTrainer } from '../trainer.js';
+import { Board } from '../board.js';
+import { Chess, WHITE, BLACK } from '../engine.js';
+import { botMove } from '../sf.js';
 import { mountNotes } from '../notes.js';
 
 const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', draw: 'k', basicmate: 'r', ladder: 'r', opposition: 'k', castle: 'r', enpassant: 'p', promotion: 'p', fork: 'n', pin: 'b', backrank: 'r', discovered: 'n', smother: 'n', opening: 'p' };
@@ -139,6 +142,70 @@ function renderList(root) {
   return null;
 }
 
+/* العب الموقف ده: نفس وضع التمرين، بس ضد البوت — البوت بيدافع وإنت بتحاول تقفلها */
+function openPlayIt(lesson) {
+  const fen0 = lesson.task.fen;
+  const m = modal(`
+    <h3 style="margin:0 0 .3rem">العب الموقف ده</h3>
+    <p class="sh-small sh-muted" style="margin:0 0 .6rem">${lesson.title} — إنت الأبيض والبوت بيدافع. الهدف: كش مات.</p>
+    <div id="piBoard"></div>
+    <p class="sh-small" id="piStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
+    <div class="sh-row" style="margin-top:.6rem">
+      <button class="sh-btn sh-btn-ghost sh-btn-sm" id="piReset">من الأول</button>
+      <button class="sh-btn sh-btn-primary sh-btn-sm" id="piClose" style="margin-inline-start:auto">اقفل</button>
+    </div>`);
+  const host = m.el.querySelector('#piBoard');
+  const statusEl = m.el.querySelector('#piStatus');
+  const game = new Chess(fen0);
+  let dead = false;
+  const setStatus = (t, cls) => { statusEl.textContent = t; statusEl.className = 'sh-small ' + (cls || ''); };
+  const board = new Board(host, { game, playerColor: 'w', onMove: () => { after(); } });
+
+  function after() {
+    const st = game.status();
+    if (st.over) {
+      board.setInteractive(false);
+      if (st.reason === 'checkmate') setStatus('كش مات. خلصتها.', 'good');
+      else if (st.reason === 'stalemate') setStatus('الملك اتسد ومفيش كش — تعادل. جرّب تاني.', 'bad');
+      else setStatus('الموقف اتقفل بالتعادل. جرّب تاني من الأول.', 'bad');
+      return;
+    }
+    if (game.turn === BLACK) botTurn(); else setStatus('دورك.', '');
+  }
+
+  function botTurn() {
+    const fen = game.fen();
+    setStatus('البوت بيفكر…', 'sh-muted');
+    board.setInteractive(false);
+    const playMove = (mv) => {
+      if (dead || game.fen() !== fen || !mv) return;
+      board.setInteractive(true);
+      board.play(mv);
+    };
+    botMove(fen, { skill: 2, depth: 4, movetime: 300 })
+      .then((r) => playMove(r && r.best ? game.moveFromUci(r.best) : null))
+      .catch(() => {
+        const list = game.legalMoves();
+        playMove(list.length ? list[Math.floor(Math.random() * list.length)] : null);
+        setStatus('المحرك مش جاهز، فالبوت بيلعب عشوائي.', 'sh-muted');
+      });
+  }
+
+  m.el.querySelector('#piReset').addEventListener('click', () => {
+    dead = false;
+    game.load(fen0);
+    board.setGame(game);
+    board.lastMove = null;
+    board.render();
+    board.setInteractive(true);
+    setStatus('دورك.', '');
+  });
+  m.el.querySelector('#piClose').addEventListener('click', () => { dead = true; m.close(); });
+  const x = m.el.querySelector('.sh-modal-x');
+  if (x) x.addEventListener('click', () => { dead = true; });
+  return null;
+}
+
 function renderLesson(root, id, ctx) {
   const idx = LESSONS.findIndex((l) => l.id === id);
   const lesson = LESSONS[idx];
@@ -179,6 +246,7 @@ function renderLesson(root, id, ctx) {
           <div class="sh-row" style="margin-top:.4rem">
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="doneBtn" style="margin-inline-start:auto">${icon('check')} علّم كمكتمل</button>
           </div>
+          ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="playItBtn" style="margin-top:.5rem;width:100%">${icon('target')} العب الموقف ده ضد البوت</button>` : ''}
         </div>
         <div class="sh-card" style="padding:.8rem;margin-top:.8rem"><div id="lessonNotes"></div></div>
         ${next ? `<a class="sh-btn sh-btn-ghost" style="margin-top:.7rem;width:100%" href="#/lesson/${next.id}">الدرس التالي: ${next.title} ${icon('arrowLeft')}</a>` : `<a class="sh-btn sh-btn-primary" style="margin-top:.7rem;width:100%" href="#/puzzles">كمّل للتمارين ${icon('arrowLeft')}</a>`}
@@ -210,6 +278,9 @@ function renderLesson(root, id, ctx) {
       },
     });
   }
+
+  const piBtn = root.querySelector('#playItBtn');
+  if (piBtn && lesson.task) piBtn.addEventListener('click', () => openPlayIt(lesson));
 
   const notesHost = root.querySelector('#lessonNotes');
   if (notesHost) mountNotes(notesHost, 'lesson:' + lesson.id, 'ملاحظاتي على الدرس');
