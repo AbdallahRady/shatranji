@@ -156,7 +156,6 @@ function bookView(root, id) {
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}، بيشرح الكتاب ده</b><p>${c.quote}</p></div>
         </div>
-        ${book.inspiredBy ? `<p class="sh-small sh-muted" style="margin-top:.7rem">${book.inspiredBy}</p>` : ''}
       </div>
     </div>
 
