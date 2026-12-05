@@ -618,7 +618,7 @@ export const COURSES = [
     units: [
       {
         title: 'دفتر البيدق الحر',
-        note: 'التقدّم، السد، والرخ.',
+        note: 'التقدّم، السد، الرخ، وبيدقين حرين.',
         items: [
           { t: 'lesson', id: 'passed' },
           { t: 'book', id: 'passed' },
