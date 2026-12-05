@@ -126,12 +126,19 @@ export function classify(lossCp) {
 }
 
 /* ترميز عربي مبسط للنقلات */
-const AR_LETTER = { 1: '', 2: 'ح', 3: 'ف', 4: 'ر', 5: 'وز', 6: 'م' };
-export function arabicSan(san, pieceType) {
-  if (san.startsWith('O-O-O')) return 'تبييت طويل';
-  if (san.startsWith('O-O')) return 'تبييت قصير';
-  let out = san;
-  out = out.replace(/^N/, 'ح').replace(/^B/, 'ف').replace(/^R/, 'ر').replace(/^Q/, 'وز').replace(/^K/, 'م');
-  out = out.replace(/x/g, '×').replace(/=Q/, '=وز').replace(/=R/, '=ر').replace(/=B/, '=ف').replace(/=N/, '=ح');
-  return out;
+const AR_FULL = { N: 'حصان', B: 'فيل', R: 'رخ', Q: 'وزير', K: 'ملك' };
+
+/* التدوين العربي: القطع باسمها الكامل بعدين المربع («وزير على e7»)، والبيدق بالتدوين لوحده.
+   ممنوع نلزق حرف عربي في تدوين إنجليزي زي «وزe7». */
+export function arabicSan(san) {
+  const s = String(san || '').trim();
+  if (!s) return '';
+  if (s.startsWith('O-O-O')) return 'تبييت طويل';
+  if (s.startsWith('O-O')) return 'تبييت قصير';
+  const head = s[0];
+  const sq = (s.match(/([a-h][1-8])/) || [])[1] || '';
+  if (!AR_FULL[head] || !sq) return s.replace(/x/g, '×');
+  const cap = s.includes('x');
+  const tail = s.endsWith('#') ? ' مات' : s.endsWith('+') ? ' كش' : '';
+  return AR_FULL[head] + (cap ? ' يأكل على ' : ' على ') + sq + tail;
 }
