@@ -5,8 +5,8 @@ export const NOTEBOOKS_26 = [
   {
     id: 'bishopbook',
     series: 'دفاتر شطرنجي',
-    title: 'دفتر الفيل',
-    titleEn: 'The Bishop Notebook',
+    title: 'دفتر الفيل: الشوكة والدفاع',
+    titleEn: 'Bishop Forks and Defence',
     author: 'إعداد موقع شطرنجي',
     year: 2026,
     coach: 'selim',

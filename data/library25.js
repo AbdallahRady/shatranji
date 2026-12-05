@@ -5,8 +5,8 @@ export const NOTEBOOKS_25 = [
   {
     id: 'knightbook',
     series: 'دفاتر شطرنجي',
-    title: 'دفتر الحصان',
-    titleEn: 'The Knight Notebook',
+    title: 'دفتر الحصان: المات',
+    titleEn: 'Knight Mates',
     author: 'إعداد موقع شطرنجي',
     year: 2026,
     coach: 'selim',
