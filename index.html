@@ -21506,6 +21506,15 @@ const { judgePly, evalGame, lightRows, summarizeGame, summaryHTML, CLS } = __m["
 const { parsePgn } = __m["analysis.js"];
 const { pieceName } = __m["coach.js"];
 const { pieceSVG } = __m["pieces.js"];
+const { openPlayPos, playStatsLine } = __m["playpos.js"];
+
+/* تدريب النهايات: أوضاع صغيرة تتلعب ضد البوت، والعدّاد من playposStats */
+const PRACTICE = [
+  { title: 'ملك ووزير ضد ملك', fen: '8/8/8/4k3/8/8/8/K5Q1 w - - 0 1', goal: 'الهدف: كش مات. قرّب ملكك من ملك البوت، والوزير بيغطي.' },
+  { title: 'ملك ورخ ضد ملك', fen: '8/8/8/4k3/8/8/8/K6R w - - 0 1', goal: 'الهدف: كش مات بالرخ مع ملكك.' },
+  { title: 'ملك وبيدقين ضد ملك', fen: '8/8/8/4k3/8/8/P6P/K7 w - - 0 1', goal: 'الهدف: رقّي بيدق.' },
+  { title: 'ملك وبيدق ضد ملك', fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1', goal: 'الهدف: رقّي البيدق.' },
+];
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -21573,6 +21582,15 @@ function render(root, ctx) {
         <label class="sh-check" style="margin-top:.7rem"><input type="checkbox" id="teacherChk" ${state.teacher ? 'checked' : ''}> <span>وضع المدرب: يحذّرني قبل الغلطة ويشرح كل نقلة</span></label>
         <p class="sh-small sh-muted" id="botDesc" style="margin:.6rem 0 0">${state.bot.desc}</p>
         <p class="sh-small sh-muted" style="margin:.3rem 0 0">إيلو البوت تقريبي. القوة محدودة بإعدادات Stockfish، مش مقاسة على لاعبين حقيقيين.</p>
+      </div>
+
+      <div class="sh-card" style="padding:.7rem" id="endTrainCard">
+        <b class="sh-small">تدريب النهايات</b>
+        <p class="sh-small sh-muted" style="margin:.3rem 0 .5rem">نهايات صغيرة تلعبها ضد البوت لحد ما تقفلها. العدّاد بيحسب اللي لعبته واللي كسبته.</p>
+        <div class="sh-row" style="gap:.4rem;flex-wrap:wrap">
+          ${PRACTICE.map((p, i) => `<button class="sh-btn sh-btn-ghost sh-btn-sm" type="button" data-practice="${i}">${p.title}</button>`).join('')}
+        </div>
+        ${PRACTICE.map((p) => playStatsLine(p.fen)).join('')}
       </div>
 
       <div class="sh-card tbox" id="teacherBox" style="display:none"></div>
@@ -22107,6 +22125,12 @@ function render(root, ctx) {
     if (state.teacher) prepTeacher(); else { state.tPos = null; teacherBox.style.display = 'none'; }
   });
   root.querySelector('#newBtn').addEventListener('click', () => newGame());
+  root.querySelector('#endTrainCard').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-practice]');
+    if (!btn) return;
+    const p = PRACTICE[Number(btn.dataset.practice)];
+    if (p) openPlayPos({ fen: p.fen, title: p.title, goal: p.goal });
+  });
   root.querySelector('#sideBtn').addEventListener('click', () => newGame('random'));
   root.querySelector('#flipBtn').addEventListener('click', () => state.board.flip());
   root.querySelector('#undoBtn').addEventListener('click', () => {
