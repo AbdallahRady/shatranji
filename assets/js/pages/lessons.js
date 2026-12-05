@@ -14,7 +14,7 @@ import { createTrainer } from '../trainer.js';
 import { openPlayPos, playGoal } from '../playpos.js';
 import { mountNotes } from '../notes.js';
 
-const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', draw: 'k', basicmate: 'r', ladder: 'r', opposition: 'k', castle: 'r', enpassant: 'p', promotion: 'p', fork: 'n', pin: 'b', backrank: 'r', discovered: 'n', smother: 'n', opening: 'p' };
+const PLATE_KIND = { pawn: 'p', knight: 'n', bishop: 'b', queen: 'q', capture: 'r', check: 'k', mate: 'k', draw: 'k', basicmate: 'r', ladder: 'r', opposition: 'k', castle: 'r', enpassant: 'p', promotion: 'p', fork: 'n', pin: 'b', backrank: 'r', discovered: 'n', smother: 'n', passed: 'p', opening: 'p' };
 
 function mountTry(host, spec) {
   const fb = host.querySelector('.try-fb');

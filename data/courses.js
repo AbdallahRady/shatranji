@@ -620,6 +620,7 @@ export const COURSES = [
         title: 'دفتر البيدق الحر',
         note: 'التقدّم، السد، والرخ.',
         items: [
+          { t: 'lesson', id: 'passed' },
           { t: 'book', id: 'passed' },
         ],
       },
