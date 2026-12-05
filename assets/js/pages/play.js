@@ -62,6 +62,7 @@ export function render(root, ctx) {
         <span class="sh-chip" id="evalChip">التقييم: متوازن</span>
         <span class="sh-chip" id="qualChip" style="display:none"></span>
       </div>
+      <p class="sh-small sh-muted" style="text-align:center;margin:.55rem 0 0">تقدر تلعب بالكيبورد: الأسهم للتنقل، Enter للنقلة، Esc لإلغاء الاختيار.</p>
     </div>
 
     <div class="sh-side">

@@ -44,6 +44,9 @@ export class Board {
 
   build() {
     this.root.classList.add('sh-board');
+    if (this.kb === undefined) this.kb = null;
+    this.root.setAttribute('tabindex', '0');
+    if (!this.root.getAttribute('aria-label')) this.root.setAttribute('aria-label', 'لوحة الشطرنج');
     this.root.innerHTML = '';
     this.cells = [];
     this.cellBySq = new Map();
@@ -181,6 +184,79 @@ export class Board {
       }
       if (cell.className !== cls) cell.className = cls;
     }
+    this.paintKb();
+  }
+
+  /* مؤشر الكيبورد: إطار بيتحرك بالأسهم */
+  paintKb() {
+    if (this.kb === null || this.kb === undefined) {
+      if (this._kbEl) { this._kbEl.remove(); this._kbEl = null; }
+      return;
+    }
+    const cell = this.cellFor(this.kb);
+    if (!cell) return;
+    if (!this._kbEl) {
+      const el = document.createElement('span');
+      el.className = 'kbcur';
+      el.setAttribute('aria-hidden', 'true');
+      this._kbEl = el;
+    }
+    if (this._kbEl.parentElement !== cell) cell.appendChild(this._kbEl);
+  }
+
+  /* لوحة المفاتيح: الأسهم للتنقل، Enter للاختيار والنقل، Esc للإلغاء */
+  onKey(e) {
+    if (this._modal || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key;
+    if (k === 'Escape') {
+      if (this.kb === null && this.selected === null) return;
+      this.kb = null;
+      this.clearSelection();
+      return;
+    }
+    if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
+      if (this.kb === null) return;
+      e.preventDefault();
+      this.kbPress(this.kb);
+      return;
+    }
+    const df = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0;
+    const dr = k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0;
+    if (!df && !dr) return;
+    e.preventDefault();
+    if (this.kb === null) { this.kb = this.kbStart(); this.paintCells(); return; }
+    const flip = this.orientation === 'b' ? -1 : 1;
+    const f = fileOf(this.kb) + df * flip;
+    const r = rankOf(this.kb) + dr * flip;
+    if (f >= 0 && f < 8 && r >= 0 && r < 8) { this.kb = sqOf(f, r); this.paintCells(); }
+  }
+
+  kbStart() {
+    if (this.selected !== null) return this.selected;
+    const g = this.game;
+    const mine = this.canPlay() ? g.turn : this.myTurnColor();
+    const ks = g.kingSquare(mine);
+    return ks === null || ks === undefined ? 28 : ks;
+  }
+
+  kbPress(sq) {
+    const pre = !this.canPlay() && this.canPremove();
+    if (!pre && !this.canPlay()) return;
+    const g = this.game;
+    if (this.selected !== null) {
+      const target = this.moves.filter((m) => m.to === sq);
+      if (target.length) { if (pre) this.setPremove(target[0]); else this.tryPlay(target); return; }
+    }
+    const piece = g.board[sq];
+    const mine = pre ? this.myTurnColor() : g.turn;
+    if (piece && colorOf(piece) === mine) {
+      if (this.selected === sq) { this.clearSelection(); return; }
+      this.selected = sq;
+      this.moves = pre ? this.pseudoMoves(sq) : g.legalMoves().filter((m) => m.from === sq);
+      this.paintCells();
+      return;
+    }
+    this.clearSelection();
   }
 
   clearBadgeEls() {
@@ -385,6 +461,7 @@ export class Board {
     root.addEventListener('contextmenu', this._h.ctx);
     root.addEventListener('selectstart', this._h.sel);
     root.addEventListener('dragstart', this._h.ctx);
+    root.addEventListener('keydown', (e) => this.onKey(e));
     window.addEventListener('blur', this._h.blur);
   }
 
@@ -413,6 +490,7 @@ export class Board {
     const rect = this.root.getBoundingClientRect();
     const sq = this.sqFromPoint(e.clientX, e.clientY, rect);
     if (sq === null) return;
+    try { this.root.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
     const g = this.game;
     const piece = g.board[sq];
     e.preventDefault();
