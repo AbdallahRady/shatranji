@@ -4,6 +4,11 @@ import { Chess, sqName } from './engine.js';
 import { modal } from './ui.js';
 import { store } from './store.js';
 
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* المربعات جنب التدوين، معزولة LTR عشان متتقلبش جوه سطر عربي */
+const squaresTag = (r) => (r && r.bestFrom != null && r.bestTo != null
+  ? ` <bdi dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">(${sqName(r.bestFrom)} → ${sqName(r.bestTo)})</bdi>`
+  : '');
 const AR = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const BEST = '#4F8A2E';
 const MAX = 8;
@@ -77,6 +82,7 @@ export function openBlunderDrill(rows, opts = {}) {
   let dead = false;
 
   const setStatus = (t, cls) => { statusEl.textContent = t; statusEl.className = 'sh-small ' + (cls || ''); };
+  const setStatusHtml = (html, cls) => { statusEl.innerHTML = html; statusEl.className = 'sh-small ' + (cls || ''); };
 
   function load() {
     answered = false;
@@ -117,7 +123,7 @@ export function openBlunderDrill(rows, opts = {}) {
       board.setMark(r.bestFrom);
       board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
       if (noteEl) noteEl.hidden = false;
-      setStatus('مش أحسن اختيار. المحرك كان بيفضّل ' + (r.bestArSan || r.bestSan || 'نقلة تانية') + ' (السهم الأخضر).', 'bad');
+      setStatusHtml('مش أحسن اختيار. المحرك كان بيفضّل ' + esc(r.bestArSan || r.bestSan || 'نقلة تانية') + squaresTag(r) + '. السهم الأخضر بيوضّح الحركة.', 'bad');
     }
     scoreEl.textContent = AR(right) + ' صح';
     nextBtn.disabled = false;
@@ -133,7 +139,7 @@ export function openBlunderDrill(rows, opts = {}) {
     if (noteEl) noteEl.hidden = false;
     showBtn.disabled = true;
     nextBtn.disabled = false;
-    setStatus('الحل: ' + (r.bestArSan || r.bestSan || '—') + ' (السهم الأخضر). مش محسوبة عليك.', 'sh-muted');
+    setStatusHtml('الحل: ' + esc(r.bestArSan || r.bestSan || '—') + squaresTag(r) + '. السهم الأخضر بيوضّح الحركة، ومش محسوبة عليك.', 'sh-muted');
   });
 
   nextBtn.addEventListener('click', () => {
