@@ -6,6 +6,7 @@ import { plate, ornament, diagram } from '../art.js';
 import { createTrainer } from '../trainer.js';
 import { mountNotes } from '../notes.js';
 import { startDrill, itemsFromChapter } from '../drill.js';
+import { openPlayPos, playGoal } from '../playpos.js';
 import { roundInfo, fmtTime } from '../training.js';
 const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x', tactics: 'n' };
 import { BOOKS, bookById } from '../../../data/library.js';
@@ -249,6 +250,7 @@ function chapterView(root, bookId, chapterId) {
           <div class="sh-row" style="margin-top:.4rem">
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="bookDone" style="margin-inline-start:auto">${icon('check')} علّم كمقروء</button>
           </div>
+          ${ch.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="bookPlayBtn" style="margin-top:.5rem;width:100%">${icon('target')} العب الموقف ده ضد البوت</button>` : ''}
         </div>
         <div class="sh-card" style="padding:.8rem;margin-top:.8rem">
           <div id="chNotes"></div>
@@ -296,6 +298,8 @@ function chapterView(root, bookId, chapterId) {
     }
   }
   root.querySelector('#bookDone').addEventListener('click', markDone);
+  const bpBtn = root.querySelector('#bookPlayBtn');
+  if (bpBtn && ch.task) bpBtn.addEventListener('click', () => openPlayPos({ fen: ch.task.fen, title: ch.title, goal: playGoal(ch.task.solution) }));
 
   return null;
 }
