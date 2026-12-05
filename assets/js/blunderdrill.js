@@ -30,6 +30,7 @@ export function openBlunderDrill(rows, opts = {}) {
     <p class="sh-small sh-muted" id="bdWhere" style="margin:0 0 .5rem">—</p>
     <div id="bdWrap"></div>
     <p class="sh-small" id="bdStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
+    <p class="sh-small sh-muted" id="bdNote" hidden style="margin:.25rem 0 0">الإطار حوالين القطعة اللي المفروض تتحرك، والسهم بيوضّح فين تروح.</p>
     <div class="sh-row" style="margin-top:.6rem;gap:.35rem;flex-wrap:wrap">
       <button class="sh-btn sh-btn-ghost sh-btn-sm" id="bdShow" type="button">شوف الحل</button>
       <button class="sh-btn sh-btn-primary sh-btn-sm" id="bdNext" type="button" disabled>التالي</button>
@@ -43,6 +44,7 @@ export function openBlunderDrill(rows, opts = {}) {
   const statusEl = m.el.querySelector('#bdStatus');
   const nextBtn = m.el.querySelector('#bdNext');
   const showBtn = m.el.querySelector('#bdShow');
+  const noteEl = m.el.querySelector('#bdNote');
 
   let idx = 0;
   let right = 0;
@@ -71,6 +73,7 @@ export function openBlunderDrill(rows, opts = {}) {
     nextBtn.disabled = true;
     nextBtn.textContent = idx === list.length - 1 ? 'خلص' : 'التالي';
     showBtn.disabled = false;
+    if (noteEl) noteEl.hidden = true;
     setStatus('دورك. إنت ' + (mover === 'w' ? 'الأبيض' : 'الأسود') + '.', '');
   }
 
@@ -87,7 +90,9 @@ export function openBlunderDrill(rows, opts = {}) {
       right++;
       setStatus('صح — دي النقلة اللي المحرك شافها أحسن.', 'good');
     } else {
+      board.setMark(r.bestFrom);
       board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
+      if (noteEl) noteEl.hidden = false;
       setStatus('مش أحسن اختيار. المحرك كان بيفضّل ' + (r.bestArSan || r.bestSan || 'نقلة تانية') + ' (السهم الأخضر).', 'bad');
     }
     scoreEl.textContent = AR(right) + ' صح';
@@ -99,7 +104,9 @@ export function openBlunderDrill(rows, opts = {}) {
     answered = true;
     const r = list[idx];
     board.setInteractive(false);
+    board.setMark(r.bestFrom);
     board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
+    if (noteEl) noteEl.hidden = false;
     showBtn.disabled = true;
     nextBtn.disabled = false;
     setStatus('الحل: ' + (r.bestArSan || r.bestSan || '—') + ' (السهم الأخضر). مش محسوبة عليك.', 'sh-muted');
