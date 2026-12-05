@@ -23,6 +23,8 @@ const PRACTICE = [
   { title: 'ملك ورخ ضد ملك', fen: '8/8/8/4k3/8/8/8/K6R w - - 0 1', goal: 'الهدف: كش مات بالرخ مع ملكك.' },
   { title: 'ملك وبيدقين ضد ملك', fen: '8/8/8/4k3/8/8/P6P/K7 w - - 0 1', goal: 'الهدف: رقّي بيدق.' },
   { title: 'ملك وبيدق ضد ملك', fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1', goal: 'الهدف: رقّي البيدق.' },
+  { title: 'ملك وفيلين ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B2B2 w - - 0 1', goal: 'الهدف: كش مات بالفيلين. مشي الفيلين جنب بعض عشان يزحزحوا الملك.' },
+  { title: 'ملك ورخين ضد ملك', fen: '8/8/8/4k3/8/8/8/K5RR w - - 0 1', goal: 'الهدف: كش مات بالرخين. رخ بيقص صف ورخ بيدّي الكش.' },
 ];
 
 const RESULT_TEXT = {
@@ -59,6 +61,7 @@ export function render(root, ctx) {
   };
 
   root.innerHTML = `
+  <h1 class="sh-sr">العب شطرنج</h1>
   <div class="sh-play">
     <div class="sh-play-board">
       <div class="sh-player" id="topPlayer"></div>
