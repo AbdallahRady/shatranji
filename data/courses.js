@@ -414,7 +414,7 @@ export const COURSES = [
     units: [
       {
         title: 'دفتر التبادل',
-        note: 'كسبان؟ بادل. خسران؟ امسك.',
+        note: 'كسبان؟ بادل. خسران؟ امسك. والحارس والدفاع.',
         items: [
           { t: 'book', id: 'trade' },
         ],
