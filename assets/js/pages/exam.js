@@ -76,7 +76,7 @@ export function render(root, ctx) {
           <p class="sh-muted sh-small" style="margin:.2rem 0 .6rem">${arabicNumber(COUNT)} أسئلة عشوائية من كل كويزات الموقع: كتب ودروس. كل مرة غير اللي قبلها.</p>
         </div>
         <div class="sh-row" style="gap:.35rem">
-          <span class="sh-chip" id="exBest">أحسن نتيجة: ${st.best ? arabicNumber(st.best) + ' من ' + arabicNumber(COUNT) : '—'}</span>
+          <span class="sh-chip" id="exBest">أحسن نتيجة: ${st.best ? arabicNumber(st.best) + ' من ' + arabicNumber(COUNT) : 'لسه'}</span>
           <span class="sh-chip" id="exTaken">اختبارات: ${arabicNumber(st.taken || 0)}</span>
         </div>
       </div>
@@ -131,7 +131,7 @@ export function render(root, ctx) {
     });
     const fb = body.querySelector('#exFb');
     fb.className = `qz-fb show ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b> — ${q.why}
+    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b>، ${q.why}
       <div style="margin-top:.6rem"><button class="sh-btn sh-btn-sm sh-btn-primary" id="exNext">
         ${i === list.length - 1 ? 'النتيجة' : 'السؤال اللي بعده'}
       </button></div>`;
@@ -154,7 +154,7 @@ export function render(root, ctx) {
     if (passed) {
       store.addXp(10);
       window.dispatchEvent(new Event('sh:xp'));
-      toast('+١٠ نقاط — نجحت في الاختبار', 'good', 2000);
+      toast('+١٠ نقاط، نجحت في الاختبار', 'good', 2000);
     }
     const line = score === list.length ? 'كامل. الأسئلة دي كلها تحت السيطرة.'
       : score >= 7 ? 'نجحت. فيه كام واحدة محتاجة مراجعة سريعة.'

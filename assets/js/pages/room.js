@@ -71,10 +71,10 @@ function lobby(root, ctx) {
   <div class="sh-card" style="margin-top:.8rem">
     <b class="sh-small">إزاي بتشتغل</b>
     <ul class="sh-small sh-muted" style="margin:.4rem 0 0;padding-inline-start:1.1rem;line-height:1.9">
-      <li>الغرفة عبارة عن لينك فيه كود عشوائي — مفيش قايمة عامة ولا ترتيب ولا تقييم.</li>
+      <li>الغرفة عبارة عن لينك فيه كود عشوائي، مفيش قايمة عامة ولا ترتيب ولا تقييم.</li>
       <li>اللي بيعمل الغرفة بيلعب بالأبيض، واللي بيفتح اللينك بيلعب بالأسود.</li>
       <li>النقلات بتوصل بين الجهازين في أقل من ثانية عادةً، ولو النت فصل بتحاول ترجع لوحدها.</li>
-      <li>اللينك خاص بيك، بس الغرفة للعب بس — متبعتش فيها حاجة شخصية.</li>
+      <li>اللينك خاص بيك، بس الغرفة للعب بس، متبعتش فيها حاجة شخصية.</li>
     </ul>
   </div>`;
 
@@ -266,7 +266,7 @@ function room(root, ctx, id) {
         <b>خلصت المباراة</b><span class="sh-chip">${RESULT[reason] || 'خلصت'}</span>
       </div>
       <p style="margin:.2rem 0 .5rem;font-weight:700">${verdict}</p>
-      <p class="sh-small sh-muted" style="margin:0">عايز تلعب تاني؟ اضغط «مباراة جديدة» — لو الخصم لسه موجود هيبدأ معاك.</p>`;
+      <p class="sh-small sh-muted" style="margin:0">عايز تلعب تاني؟ اضغط «مباراة جديدة»، لو الخصم لسه موجود هيبدأ معاك.</p>`;
     paintTurn();
     toast('خلصت: ' + (RESULT[reason] || ''));
     roomAccuracy();

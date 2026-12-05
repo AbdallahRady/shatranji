@@ -206,8 +206,8 @@ export function render(root, ctx) {
         <div><b>${ARN(avg(accs))}٪</b><span>متوسط الدقة</span></div>
         <div><b>${ARN((bl / n).toFixed(1)).replace('.', '٫')}</b><span>خطأ فادح في الماتش</span></div>
         <div><b>${ARN((ms / n).toFixed(1)).replace('.', '٫')}</b><span>خطأ في الماتش</span></div>
-        <div><b>${w.length ? ARN(avg(w.map(mine))) + '٪' : '—'}</b><span>الدقة بالأبيض (${ARN(w.length)})</span></div>
-        <div><b>${b.length ? ARN(avg(b.map(mine))) + '٪' : '—'}</b><span>الدقة بالأسود (${ARN(b.length)})</span></div>
+        <div><b>${w.length ? ARN(avg(w.map(mine))) + '٪' : 'لسه'}</b><span>الدقة بالأبيض (${ARN(w.length)})</span></div>
+        <div><b>${b.length ? ARN(avg(b.map(mine))) + '٪' : 'لسه'}</b><span>الدقة بالأسود (${ARN(b.length)})</span></div>
       </div>
       <div class="gm-h">الدقة ماتش ورا ماتش</div>
       ${accs.length > 1 ? sparkline(accs) : '<p class="sh-small sh-muted">محتاجين ماتشين على الأقل للرسم.</p>'}

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>شطرنجي — تعلّم الشطرنج بالعربي</title>
+  <title>شطرنجي: تعلّم الشطرنج بالعربي</title>
   <meta name="description" content="منصة عربية لتعلّم الشطرنج: العب ضد بوتات بمستويات مختلفة، دروس تفاعلية، تمارين، تحليل مبارياتك، مكتبة كتب مشروحة بالعربي، ومدربون بيشرحوا كل خطوة." />
   <meta name="theme-color" content="#F5F6F2" />
-  <meta property="og:title" content="شطرنجي — تعلّم الشطرنج بالعربي" />
+  <meta property="og:title" content="شطرنجي: تعلّم الشطرنج بالعربي" />
   <meta property="og:description" content="بورد زي chess.com، بوتات تعليمية، تحليل مباريات، وكتب شطرنج مشروحة بالعربي." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237fa650'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23fff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
@@ -1687,7 +1687,7 @@ html, body { overflow-x: clip; }
   <footer class="sh-footer">
     <div class="sh-footer-inner">
       <div>
-        <b>شطرنجي</b> — مشروع مفتوح المصدر لتعليم الشطرنج بالعربي.
+        <b>شطرنجي</b>، مشروع مفتوح المصدر لتعليم الشطرنج بالعربي.
       </div>
       <div class="sh-small">
         <a href="#/library">المكتبة</a> · <a href="#/coaches">المدربون</a> · <a href="#/engine">المحرك</a>
@@ -4560,10 +4560,10 @@ function lobby(root, ctx) {
   <div class="sh-card" style="margin-top:.8rem">
     <b class="sh-small">إزاي بتشتغل</b>
     <ul class="sh-small sh-muted" style="margin:.4rem 0 0;padding-inline-start:1.1rem;line-height:1.9">
-      <li>الغرفة عبارة عن لينك فيه كود عشوائي — مفيش قايمة عامة ولا ترتيب ولا تقييم.</li>
+      <li>الغرفة عبارة عن لينك فيه كود عشوائي، مفيش قايمة عامة ولا ترتيب ولا تقييم.</li>
       <li>اللي بيعمل الغرفة بيلعب بالأبيض، واللي بيفتح اللينك بيلعب بالأسود.</li>
       <li>النقلات بتوصل بين الجهازين في أقل من ثانية عادةً، ولو النت فصل بتحاول ترجع لوحدها.</li>
-      <li>اللينك خاص بيك، بس الغرفة للعب بس — متبعتش فيها حاجة شخصية.</li>
+      <li>اللينك خاص بيك، بس الغرفة للعب بس، متبعتش فيها حاجة شخصية.</li>
     </ul>
   </div>`;
 
@@ -4755,7 +4755,7 @@ function room(root, ctx, id) {
         <b>خلصت المباراة</b><span class="sh-chip">${RESULT[reason] || 'خلصت'}</span>
       </div>
       <p style="margin:.2rem 0 .5rem;font-weight:700">${verdict}</p>
-      <p class="sh-small sh-muted" style="margin:0">عايز تلعب تاني؟ اضغط «مباراة جديدة» — لو الخصم لسه موجود هيبدأ معاك.</p>`;
+      <p class="sh-small sh-muted" style="margin:0">عايز تلعب تاني؟ اضغط «مباراة جديدة»، لو الخصم لسه موجود هيبدأ معاك.</p>`;
     paintTurn();
     toast('خلصت: ' + (RESULT[reason] || ''));
     roomAccuracy();
@@ -5578,7 +5578,7 @@ function render(root, ctx) {
     });
     const fb = body.querySelector('#qzFb');
     fb.className = `qz-fb show ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b> — ${q.why}
+    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b>، ${q.why}
       <div style="margin-top:.6rem"><button class="sh-btn sh-btn-sm sh-btn-primary" id="qzNext">
         ${i === quiz.questions.length - 1 ? 'النتيجة' : 'السؤال اللي بعده'}
       </button></div>`;
@@ -5638,7 +5638,7 @@ const NOTEBOOKS_4 = [
     level: 'متوسط',
     pages: 6,
     about:
-      'كتاب أصلي مكتوب للموقع: البيادق هي اللي بترسم خريطة الرقعة. تلات حالات بتقابلك في كل مباراة تقريبًا — بيدق معزول، بيادق مزدوجة، وبيدق حر — وكل واحدة ليها خطة مختلفة.',
+      'كتاب أصلي مكتوب للموقع: البيادق هي اللي بترسم خريطة الرقعة. تلات حالات بتقابلك في كل مباراة تقريبًا: بيدق معزول، بيادق مزدوجة، وبيدق حر، وكل واحدة ليها خطة مختلفة.',
     why: 'لما تعرف تقرأ شكل البيادق، بتعرف تلعب فين قبل ما تحسب أي حاجة.',
     chapters: [
       {
@@ -5646,7 +5646,7 @@ const NOTEBOOKS_4 = [
         title: 'البيدق المعزول: ضعف ولا قوة؟',
         titleEn: 'The isolated pawn',
         minutes: 7,
-        question: 'البيدق اللي مفيش بيدق جنبه على نفس العمود — ده ضعف ولا سلاح؟',
+        question: 'البيدق اللي مفيش بيدق جنبه على نفس العمود، ده ضعف ولا سلاح؟',
         coachLine: 'البيدق المعزول بيقف لوحده، فمفيش بيدق تاني يحميه. بس هو كمان بيفتح عمودين ومساحة.',
         summary: 'البيدق المعزول ضعفه في المربع اللي قدامه: اللي بيقف عليه بيمنعه من التقدم وبيقفله. الخطة ضده: قفل المربع اللي قدامه، وبعدها اهجم عليه بقطعك.',
         body: [
@@ -7131,7 +7131,7 @@ const LESSONS = [
       prompt: 'البيدق الحر وصل a7. رقّيه لوزير.',
       solution: ['a8=Q+'],
       hint: 'البيدق على a7، وخطوة واحدة كفاية عشان يبقى وزير.',
-      success: 'a8=Q+ — البيدق بقى وزير على a8، وبيقوله كش على طول الصف التامن.'
+      success: 'a8=Q+. البيدق بقى وزير على a8، وبيقوله كش على طول الصف التامن.'
     }
   },
   {
@@ -8406,7 +8406,7 @@ const DEEP2 = {
       {
         h: 'افتتاحيات هتسمعها كتير',
         p: [
-          'الإيطالية: ١.e4 e5 ٢.Nf3 Nc6 ٣.Bc4 — فيل على القطر بيستهدف f7. الإسبانية: ١.e4 e5 ٢.Nf3 Nc6 ٣.Bb5 — ضغط على الحصان اللي بيحمي e5. الصقلية: ١.e4 c5 — الأسود بيهاجم المركز من الجنب.',
+          'الإيطالية: ١.e4 e5 ٢.Nf3 Nc6 ٣.Bc4: فيل على القطر بيستهدف f7. الإسبانية: ١.e4 e5 ٢.Nf3 Nc6 ٣.Bb5: ضغط على الحصان اللي بيحمي e5. الصقلية: ١.e4 c5: الأسود بيهاجم المركز من الجنب.',
           'مش محتاج تحفظهم دلوقتي. محتاج تعرف إن كل افتتاحية ليها فكرة، والفكرة أهم من النقلات.',
         ],
         fig: { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', cap: 'الإيطالية: الفيل على c4 بيستهدف f7.' },
@@ -9010,7 +9010,7 @@ function createTrainer(host, spec) {
     state.solved = !!solved;
     if (solved) {
       board.setInteractive(false);
-      const tail = spec.done && spec.success ? ' — ' : '';
+      const tail = spec.done && spec.success ? '، ' : '';
       setFb(`<b class="good">${icon('check')} ${spec.done || 'صح'}</b>${tail}${spec.success || ''}${walkthrough()}`, 'ok');
       if (spec.onSolved) spec.onSolved({ tries: state.tries, hints: state.hint });
     }
@@ -9060,7 +9060,7 @@ function createTrainer(host, spec) {
     state.step += 1;
     const why = (spec.explain && spec.explain[san]) || '';
     const who = state.step % 2 === 1 ? 'إنت' : 'الخصم';
-    setFb(`<span class="sh-muted">${who}: <b>${san}</b>${why ? ' — ' + why : ''}</span>`, '');
+    setFb(`<span class="sh-muted">${who}: <b>${san}</b>${why ? '، ' + why : ''}</span>`, '');
     progress();
     setTimeout(showStep, 1100);
   }
@@ -9123,7 +9123,7 @@ const cnt = (n) => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n <= 10 ? n + 
 function playStatsText(fen) {
   const s = statsOf(fen);
   if (!s.p) return '';
-  return 'لعبت الموقف ده ' + cnt(s.p) + (s.w ? ' — كسبت ' + cnt(s.w) : '') + (s.d ? ' — وتعادلت ' + cnt(s.d) : '') + '.';
+  return 'لعبت الموقف ده ' + cnt(s.p) + (s.w ? '، كسبت ' + cnt(s.w) : '') + (s.d ? '، وتعادلت ' + cnt(s.d) : '') + '.';
 }
 
 function playWon(fen) { return statsOf(fen).w > 0; }
@@ -9168,7 +9168,7 @@ function openPlayPos(opts = {}) {
   const onClose = typeof opts.onClose === 'function' ? opts.onClose : null;
   const m = modal(`
     <h3 style="margin:0 0 .3rem">العب الموقف ده</h3>
-    <p class="sh-small sh-muted" style="margin:0 0 .6rem">${title} — ${goal}</p>
+    <p class="sh-small sh-muted" style="margin:0 0 .6rem">${title}. ${goal}</p>
     <div id="piBoard"></div>
     <p class="sh-small" id="piStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
     <div class="sh-row" style="margin-top:.6rem">
@@ -9203,7 +9203,7 @@ function openPlayPos(opts = {}) {
         bump(fen0, st.reason === 'checkmate' || (promoted && !drawish) ? 'w' : 'd');
       }
       if (st.reason === 'checkmate') setStatus('كش مات. خلصتها.', 'good');
-      else if (st.reason === 'stalemate') setStatus('الملك اتسد ومفيش كش — تعادل. جرّب تاني.', 'bad');
+      else if (st.reason === 'stalemate') setStatus('الملك اتسد ومفيش كش. تعادل. جرّب تاني.', 'bad');
       else setStatus('الموقف اتقفل بالتعادل. جرّب تاني من الأول.', 'bad');
       return;
     }
@@ -9211,10 +9211,10 @@ function openPlayPos(opts = {}) {
       settled = true;
       bump(fen0, 'p');
       bump(fen0, 'w');
-      setStatus('البيدق رقّى. الموقف ده كسبان — تقدر تكمل مات لو حابب.', 'good');
+      setStatus('البيدق رقّى. الموقف ده كسبان. تقدر تكمل مات لو حابب.', 'good');
     }
     if (game.turn === BLACK) botTurn();
-    else if (promoted) setStatus('البيدق رقّى. الموقف ده كسبان — تقدر تكمل مات لو حابب.', 'good');
+    else if (promoted) setStatus('البيدق رقّى. الموقف ده كسبان. تقدر تكمل مات لو حابب.', 'good');
     else setStatus('دورك.', '');
   }
 
@@ -10389,7 +10389,7 @@ function startDrill(opts) {
           <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
           <div><b>${ar(st.bestStreak)}</b><span>أطول سلسلة</span></div>
         </div>
-        <p class="sh-small sh-muted">دي الدورة رقم ${ar(round.n)}. الدورة الجاية بعد ${daysLabel(round.daysLeft || round.nextGap)}${prevBest && secs < prevBest ? ' — ده أحسن وقت ليك!' : ''}.</p>
+        <p class="sh-small sh-muted">دي الدورة رقم ${ar(round.n)}. الدورة الجاية بعد ${daysLabel(round.daysLeft || round.nextGap)}${prevBest && secs < prevBest ? '، ده أحسن وقت ليك!' : ''}.</p>
         <div class="sh-row" style="justify-content:center;margin-top:.8rem">
           <button type="button" class="sh-btn sh-btn-primary drill-again">دورة تانية</button>
           <button type="button" class="sh-btn sh-btn-ghost drill-exit">اقفل</button>
@@ -10774,7 +10774,7 @@ const EXTRA_BOOKS = [
     pages: 5,
     about: 'سلسلة عن فكرة التدريب بالتكرار: تحل مجموعة تمارين ثابتة، وبعدين تحلها تاني وتالت بسرعة أكبر، لحد ما تشوف النمط من غير حساب.',
     why: 'التكتيك بيتحسن بالتكرار المنظم. السلسلة دي تدّيك خطة تبدأ بيها حالًا.',
-    inspiredBy: 'مُستوحى من The Woodpecker Method — أكسل سميث وهانس تيكانن',
+    inspiredBy: 'مُستوحى من The Woodpecker Method لأكسل سميث وهانس تيكانن',
     chapters: [
       {
         id: 'wp1', title: 'الفكرة: كرّر نفس المجموعة', titleEn: '', minutes: 6,
@@ -10964,7 +10964,7 @@ const NOTEBOOKS_3 = [
     level: 'متوسط',
     pages: 7,
     about:
-      'كتاب أصلي مكتوب للموقع: تلات مهارات في النهايات بتفرق في نص مبارياتك — المربع، الملك قدام البيدق، والرخ اللي بيقص الطريق. كل فصل شرح قصير وبعده تمرين تنفّذه بإيدك على الرقعة.',
+      'كتاب أصلي مكتوب للموقع: تلات مهارات في النهايات بتفرق في نص مبارياتك: المربع، الملك قدام البيدق، والرخ اللي بيقص الطريق. كل فصل شرح قصير وبعده تمرين تنفّذه بإيدك على الرقعة.',
     why: 'اللي بيضيّع كسبان في النهاية مش بيلعب غلط، هو بس مش عارف ترتيب الخطوات.',
     chapters: [
       {
@@ -11223,7 +11223,7 @@ const NOTEBOOKS_5 = [
           'التهديد مختلف: الخصم مش ملزم يرد عليه، بس لو التهديد قوي، ردّه بيبقى شبه إجباري. عشان كده بنحسب الإجباري الأول.',
         ],
         ideas: [
-          'كش، أكل، تهديد — بالترتيب.',
+          'كش، أكل، تهديد، بالترتيب.',
           'الإجباري بيقلل اختيارات الخصم.',
           'لو مفيش إجباري، دوّر على خطة.',
         ],
@@ -11369,7 +11369,7 @@ const NOTEBOOKS_5 = [
               'في وضع فيه كش مات في نقلة، مفيش داعي تحسب أي حاجة تانية. دوّر على المات الأول في كل وضع.',
               'هنا الوزير على d8 بيعمل مات: ملك الخصم على g8، وبيادقه f7 و g7 و h7 قافلة عليه، والصف الثامن كله تحت سيطرة الوزير.',
             ],
-            fig: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', arrows: [['d1', 'd8']], cap: 'Qd8# — الحساب بيقف هنا.' },
+            fig: { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', arrows: [['d1', 'd8']], cap: 'Qd8#. الحساب بيقف هنا.' },
           },
           {
             h: 'جرّب: اقفل الحساب',
@@ -16807,7 +16807,7 @@ const BOOKS = [
         title: 'كش ماتات بسيطة',
         titleEn: 'Some Simple Mates',
         minutes: 8,
-        coachLine: 'كابابلانكا بيبدأ من الآخر: إزاي تنهي المباراة. المنطق سليم — اللي يعرف النهاية بيلعب الوسط بثقة.',
+        coachLine: 'كابابلانكا بيبدأ من الآخر: إزاي تنهي المباراة. المنطق سليم: اللي يعرف النهاية بيلعب الوسط بثقة.',
         summary: 'قبل أي حاجة، لازم تعرف تنهي المباراة. الوزير والملك بيكفّوا لإنهاء أي مباراة.',
         body: [
           'الفكرة الأساسية: الوزير لوحده مش بيعمل كش مات. الوزير محتاج الملك يحمي المربعات اللي حوالين ملك الخصم.',
@@ -16975,7 +16975,7 @@ const BOOKS = [
     level: 'متوسط',
     pages: 7,
     about:
-      'كتاب إدوارد لاسكر (1915) عن الاستراتيجية مش عن الحفظ. بيشرح التوازن بين الهجوم والدفاع، حرية الحركة، هيكل البيادق، والمركز — وهي المفاهيم اللي بيفرق بيها اللاعب المتوسط عن المبتدئ.',
+      'كتاب إدوارد لاسكر (1915) عن الاستراتيجية مش عن الحفظ. بيشرح التوازن بين الهجوم والدفاع، حرية الحركة، هيكل البيادق، والمركز، وهي المفاهيم اللي بيفرق بيها اللاعب المتوسط عن المبتدئ.',
     why: 'هو الكتاب اللي بيحوّلك من لاعب بيرد على نقلات للاعب عنده خطة.',
     chapters: [
       {
@@ -17322,7 +17322,7 @@ const BOOKS = [
           'negamax: لو الدور عليك، قيّم كل حركة من وجهة نظرك. لو الدور على الخصم، نفس الدالة بس بإشارة معكوسة. الفكرة: الطرفين بيحاولوا أحسن حاجة لنفسهم.',
           'المشكلة: عدد الفروع بينمو أسّي. عمق 4 نقلات ممكن يبقى ملايين المواضع.',
           'alpha-beta: لو لقيت حركة أحسن من كل اللي قبلها، والخصم عنده بديل أحسن، مش محتاج تحسب الباقي. ده بيقلل الشغل لربع أو أقل من غير ما يغيّر النتيجة.',
-          'زيادة مهمة: «بحث الهدوء» — بعد نهاية العمق، كمّل الأكل بس. لأن الأكل بيغير التقييم بسرعة، ولازم تشوفه.',
+          'زيادة مهمة: «بحث الهدوء»: بعد نهاية العمق، كمّل الأكل بس. لأن الأكل بيغير التقييم بسرعة، ولازم تشوفه.',
         ],
         ideas: [
           'negamax = نفس الدالة بإشارة معكوسة.',
@@ -17399,12 +17399,12 @@ const BOOKS = [
         title: 'القرص: القطعة اللي مش بتقدر تتحرك',
         titleEn: 'The Pin',
         minutes: 8,
-        coachLine: 'القرص أخطر من الأكل نفسه. قطعة مقروصة بتبقى قطعة مش موجودة — بتشل حركتها من غير ما تاخدها.',
+        coachLine: 'القرص أخطر من الأكل نفسه. قطعة مقروصة بتبقى قطعة مش موجودة، بتشل حركتها من غير ما تاخدها.',
         summary: 'القرص: قطعة الخصم محبوسة لأن حركتها هتكشف قطعة أغلى ورا منها. أسهل استغلال: هددها ببيدق أو بقطعة أرخص.',
         body: [
           'القرص بيحصل على خط واحد: قطعتك، قطعة الخصم، ووراها حاجة أغلى (الملك أو الوزير). القطعة اللي في النص مش بتقدر تتحرك، لأن أي حركة هتكشف الأغلى للهجوم.',
           'لو القطعة المقروصة حصان أو فيل، فهي عمليًا مش بتشتغل. تقدر تهددها ببيدق أو بقطعة أرخص، وهي مش هتقدر تهرب. الخصم لازم يا يحرك الملك/الوزير، يا ياكل المهاجم، يا يخسر القطعة.',
-          'فرق مهم: القرص على الملك اسمه «قرص مطلق» والقطعة بتبقى مشلولة تمامًا. القرص على الوزير اسمه «قرص نسبي» — القطعة تقدر تتحرك لو الخصم قبل خسارة الوزير.',
+          'فرق مهم: القرص على الملك اسمه «قرص مطلق» والقطعة بتبقى مشلولة تمامًا. القرص على الوزير اسمه «قرص نسبي»، القطعة تقدر تتحرك لو الخصم قبل خسارة الوزير.',
         ],
         ideas: [
           'القرص = حبس قطعة على خط.',
@@ -17776,7 +17776,7 @@ function libraryList(root) {
   root.innerHTML = `
     <h1>المكتبة</h1>
     <p class="sh-muted">
-      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل — ابدأ بالسلسلة اللي على مستواك.
+      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل، ابدأ بالسلسلة اللي على مستواك.
     </p>
     <div class="lib-search">
       <input class="sh-input" id="libSearch" type="search" placeholder="دوّر على كتاب أو موضوع… مثال: الحصان، التبادل، التثبيت" />
@@ -17871,7 +17871,7 @@ function bookView(root, id) {
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>
-          <div><b class="sh-small">${c.name} — بيشرح الكتاب ده</b><p>${c.quote}</p></div>
+          <div><b class="sh-small">${c.name}، بيشرح الكتاب ده</b><p>${c.quote}</p></div>
         </div>
         ${book.inspiredBy ? `<p class="sh-small sh-muted" style="margin-top:.7rem">${book.inspiredBy}</p>` : ''}
       </div>
@@ -19990,7 +19990,7 @@ function render(root, ctx) {
       <div class="tb-stage">
         <span class="tb-tag">مباراة الأوبرا، مورفي ١٨٥٨</span>
         <div id="heroBoard"></div>
-        <div class="tb-cap"><span>مورفي — أندرسن</span><span class="tb-cap-dots">·</span><span>باريس ١٨٥٨</span><span class="tb-cap-dots">·</span><span>إعادة المباراة نقلات متتابعة</span></div>
+        <div class="tb-cap"><span>مورفي ضد أندرسن</span><span class="tb-cap-dots">·</span><span>باريس ١٨٥٨</span><span class="tb-cap-dots">·</span><span>إعادة المباراة نقلات متتابعة</span></div>
       </div>
     </section>
     <aside class="tb-side">
@@ -20016,7 +20016,7 @@ function render(root, ctx) {
         <a class="tb-resume-card" href="${itHref(resume.nxt)}">
           <span class="tb-resume-kind">${resume.c.title}</span>
           <b>${itTitle(resume.nxt)}</b>
-          <span class="tb-resume-meta">${resume.done ? `${ar(resume.done)} من ${ar(resume.total)} خلصت` : `${ar(resume.total)} عنصر — ابدأ دلوقتي`}</span>
+          <span class="tb-resume-meta">${resume.done ? `${ar(resume.done)} من ${ar(resume.total)} خلصت` : `${ar(resume.total)} عنصر، ابدأ دلوقتي`}</span>
           <span class="tb-resume-go">${resume.done ? 'كمّل ←' : 'ابدأ ←'}</span>
         </a>
         <div class="sh-bar"><span style="width:${Math.round((resume.done / resume.total) * 100)}%"></span></div>
@@ -20151,7 +20151,7 @@ function render(root, ctx) {
           <p class="sh-muted sh-small" style="margin:.2rem 0 .6rem">${arabicNumber(COUNT)} أسئلة عشوائية من كل كويزات الموقع: كتب ودروس. كل مرة غير اللي قبلها.</p>
         </div>
         <div class="sh-row" style="gap:.35rem">
-          <span class="sh-chip" id="exBest">أحسن نتيجة: ${st.best ? arabicNumber(st.best) + ' من ' + arabicNumber(COUNT) : '—'}</span>
+          <span class="sh-chip" id="exBest">أحسن نتيجة: ${st.best ? arabicNumber(st.best) + ' من ' + arabicNumber(COUNT) : 'لسه'}</span>
           <span class="sh-chip" id="exTaken">اختبارات: ${arabicNumber(st.taken || 0)}</span>
         </div>
       </div>
@@ -20206,7 +20206,7 @@ function render(root, ctx) {
     });
     const fb = body.querySelector('#exFb');
     fb.className = `qz-fb show ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b> — ${q.why}
+    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b>، ${q.why}
       <div style="margin-top:.6rem"><button class="sh-btn sh-btn-sm sh-btn-primary" id="exNext">
         ${i === list.length - 1 ? 'النتيجة' : 'السؤال اللي بعده'}
       </button></div>`;
@@ -20229,7 +20229,7 @@ function render(root, ctx) {
     if (passed) {
       store.addXp(10);
       window.dispatchEvent(new Event('sh:xp'));
-      toast('+١٠ نقاط — نجحت في الاختبار', 'good', 2000);
+      toast('+١٠ نقاط، نجحت في الاختبار', 'good', 2000);
     }
     const line = score === list.length ? 'كامل. الأسئلة دي كلها تحت السيطرة.'
       : score >= 7 ? 'نجحت. فيه كام واحدة محتاجة مراجعة سريعة.'
@@ -20436,12 +20436,12 @@ function openBlunderDrill(rows, opts = {}) {
 
   const m = modal(`
     <h3 style="margin:0 0 .3rem">اتدرّب على غلطاتك</h3>
-    <p class="sh-small sh-muted" style="margin:0 0 .6rem">دي مواضع من مباراتك إنت. المحرك شاف فيها نقلة أحسن من اللي لعبتها — جرّب تلاقيها بنفسك.</p>
+    <p class="sh-small sh-muted" style="margin:0 0 .6rem">دي مواضع من مباراتك إنت. المحرك شاف فيها نقلة أحسن من اللي لعبتها، جرّب تلاقيها بنفسك.</p>
     <div class="sh-row" style="gap:.35rem;margin-bottom:.4rem;flex-wrap:wrap">
-      <span class="sh-chip" id="bdNum">—</span>
-      <span class="sh-chip" id="bdScore">—</span>
+      <span class="sh-chip" id="bdNum"></span>
+      <span class="sh-chip" id="bdScore"></span>
     </div>
-    <p class="sh-small sh-muted" id="bdWhere" style="margin:0 0 .5rem">—</p>
+    <p class="sh-small sh-muted" id="bdWhere" style="margin:0 0 .5rem"></p>
     <div id="bdWrap"></div>
     <p class="sh-small" id="bdStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
     <p class="sh-small sh-muted" id="bdNote" hidden style="margin:.25rem 0 0">الإطار حوالين القطعة اللي المفروض تتحرك، والسهم بيوضّح فين تروح.</p>
@@ -20475,7 +20475,7 @@ function openBlunderDrill(rows, opts = {}) {
     const mover = r.color === 'b' ? 'b' : 'w';
     numEl.textContent = AR(idx + 1) + ' من ' + AR(list.length);
     scoreEl.textContent = AR(right) + ' صح';
-    whereEl.textContent = 'النقلة ' + AR(r.number) + (mover === 'w' ? ' للأبيض' : ' للأسود') + ' — اللي لعبتها كانت: ' + (r.arSan || r.san || '—');
+    whereEl.textContent = 'النقلة ' + AR(r.number) + (mover === 'w' ? ' للأبيض' : ' للأسود') + '، اللي لعبتها كانت: ' + (r.arSan || r.san || 'نقلة');
     wrap.innerHTML = '<div id="bdBoard"></div>';
     const host = wrap.querySelector('#bdBoard');
     const game = new Chess(r.fenBefore);
@@ -20503,7 +20503,7 @@ function openBlunderDrill(rows, opts = {}) {
     showBtn.disabled = true;
     if (uci && uci === r.bestUci) {
       right++;
-      setStatus('صح — دي النقلة اللي المحرك شافها أحسن.', 'good');
+      setStatus('صح، دي النقلة اللي المحرك شافها أحسن.', 'good');
     } else {
       board.setMark(r.bestFrom);
       board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
@@ -20524,7 +20524,7 @@ function openBlunderDrill(rows, opts = {}) {
     if (noteEl) noteEl.hidden = false;
     showBtn.disabled = true;
     nextBtn.disabled = false;
-    setStatusHtml('الحل: ' + esc(r.bestArSan || r.bestSan || '—') + squaresTag(r) + '. السهم الأخضر بيوضّح الحركة، ومش محسوبة عليك.', 'sh-muted');
+    setStatusHtml('الحل: ' + esc(r.bestArSan || r.bestSan || 'نقلة') + squaresTag(r) + '. السهم الأخضر بيوضّح الحركة، ومش محسوبة عليك.', 'sh-muted');
   });
 
   nextBtn.addEventListener('click', () => {
@@ -20703,7 +20703,7 @@ function render(root, ctx) {
       const [, bid, cid] = k.split(':');
       const bk = BOOKS.find((x) => x.id === bid);
       const ch = bk && bk.chapters.find((c) => c.id === cid);
-      return { title: (bk ? bk.title : bid) + (ch ? ' — ' + ch.title : ''), href: `#/book/${bid}/${cid}`, text };
+      return { title: (bk ? bk.title : bid) + (ch ? '، ' + ch.title : ''), href: `#/book/${bid}/${cid}`, text };
     }
     return { title: k, href: '#/', text };
   });
@@ -21244,7 +21244,7 @@ function render(root, ctx) {
           <label class="sh-btn sh-btn-ghost" style="cursor:pointer">ملف PGN<input type="file" id="fileIn" accept=".pgn,.txt" style="display:none"></label>
           ${last && last.pgn ? '<button class="sh-btn sh-btn-ghost" id="lastBtn">حلّل آخر مباراة</button>' : ''}
         </div>
-        ${last && last.pgn ? `<p class="sh-small sh-muted" style="margin:.5rem 0 0">آخر مباراة: ضد ${last.bot} — ${last.result}</p>` : ''}
+        ${last && last.pgn ? `<p class="sh-small sh-muted" style="margin:.5rem 0 0">آخر مباراة: ضد ${last.bot}، ${last.result}</p>` : ''}
       </details>
       <div class="sh-row" style="gap:.5rem;margin-top:.6rem;flex-wrap:wrap">
         <span class="sh-small sh-muted">قوة التحليل:</span>
@@ -21286,7 +21286,7 @@ function render(root, ctx) {
       pgnEl.value = t;
       toast('اتلصق. دوس «حلّل النص»');
     } catch (e) {
-      toast('المتصفح مش سامح باللصق لوحده — الصق بإيدك في الخانة', 'bad');
+      toast('المتصفح مش سامح باللصق لوحده، الصق بإيدك في الخانة', 'bad');
     }
   });
   root.querySelector('#fileIn').addEventListener('change', (e) => {
@@ -21496,11 +21496,11 @@ function render(root, ctx) {
           </div>
           <div class="an-vis-side">
             <div class="sh-row" style="gap:.35rem;margin-bottom:.4rem;flex-wrap:wrap">
-              <span class="sh-chip" id="visNum">—</span>
-              <span class="sh-chip" id="visCls">—</span>
-              <span class="sh-chip" id="visEval">—</span>
+              <span class="sh-chip" id="visNum"></span>
+              <span class="sh-chip" id="visCls"></span>
+              <span class="sh-chip" id="visEval"></span>
             </div>
-            <div id="visMove" style="font-size:1.25rem;font-weight:800;margin-bottom:.25rem">—</div>
+            <div id="visMove" style="font-size:1.25rem;font-weight:800;margin-bottom:.25rem"></div>
             <div class="an-coach" id="visCoach" aria-live="polite"></div>
             <p class="sh-small" id="visExplain" hidden></p>
             <p class="sh-small" id="visBest" hidden></p>
@@ -21536,7 +21536,7 @@ function render(root, ctx) {
             <div><span class="sh-chip cls-${r.cls.color}">${r.cls.icon}</span></div>
             <div>
               <b>${AR(r.number)}${r.color === 'w' ? '.' : '…'} ${r.arSan}</b>
-              <span class="sh-small sh-muted"> — ${r.cls.label}</span>
+              <span class="sh-small sh-muted">، ${r.cls.label}</span>
               <p class="sh-small" style="margin:.2rem 0 0;line-height:1.7">${r.explain}</p>
               ${r.bestArSan ? `<p class="sh-small" style="margin:.2rem 0 0;color:var(--brand-2)">الأفضل كان: ${r.bestArSan}</p>` : ''}
             </div>
@@ -21554,7 +21554,7 @@ function render(root, ctx) {
                 <td>${r.arSan}</td>
                 <td>${fmtEv(r.eval)}</td>
                 <td class="cls-${r.cls.color}">${r.cls.icon} ${r.cls.label}</td>
-                <td>${r.key === 'best' || r.key === 'excellent' || r.key === 'brilliant' ? '—' : (r.bestArSan || '—')}</td>
+                <td>${r.key === 'best' || r.key === 'excellent' || r.key === 'brilliant' ? 'مفيش' : (r.bestArSan || 'مفيش')}</td>
               </tr>`).join('')}
             </tbody>
           </table>
@@ -21596,7 +21596,7 @@ function render(root, ctx) {
       const arrows = [{ from: r.from, to: r.to, color: '#c9506a' }];
       if (r.bestFrom != null && r.bestUci !== r.uci) arrows.push({ from: r.bestFrom, to: r.bestTo, color: '#7fa650' });
       board.setArrows(arrows);
-      visNum.textContent = `${AR(r.number)}${r.color === 'w' ? '.' : '…'} — ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
+      visNum.textContent = `${AR(r.number)}${r.color === 'w' ? '.' : '…'}، ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
       visCls.textContent = `${r.cls.icon} ${r.cls.label}`;
       visCls.className = 'sh-chip cls-' + r.cls.color;
       visEval.textContent = fmtEv(r.eval);
@@ -21638,7 +21638,7 @@ function render(root, ctx) {
       const url = location.origin + location.pathname + '#/analyze?p=' + encodeURIComponent(state.pgn.slice(0, 4000));
       let ok = false;
       try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
-      toast(ok ? 'لينك التحليل اتنسخ — أي حد يفتحه يشوف نفس الشرح' : 'مقدرتش أنسخ اللينك', ok ? 'good' : 'bad');
+      toast(ok ? 'لينك التحليل اتنسخ، أي حد يفتحه يشوف نفس الشرح' : 'مقدرتش أنسخ اللينك', ok ? 'good' : 'bad');
     });
 
     state.onKey = onKey;
@@ -21711,7 +21711,7 @@ function render(root, ctx) {
       board.setPosition(seq[k].fen);
       if (k === 0) board.setArrows(best ? [{ from: best.from, to: best.to, color: '#4F8A2E' }] : []);
       else board.setArrows([{ from: seq[k].from, to: seq[k].to, color: '#4F8A2E' }]);
-      line.textContent = k === 0 ? 'السهم الأخضر هو أحسن نقلة. دوس «الخط الأفضل» عشان تشوف المحرك شايف إيه بعدها.' : `الخط الأفضل: النقلة ${AR(k)} من ${AR(seq.length - 1)} — ${seq[k].label}`;
+      line.textContent = k === 0 ? 'السهم الأخضر هو أحسن نقلة. دوس «الخط الأفضل» عشان تشوف المحرك شايف إيه بعدها.' : `الخط الأفضل: النقلة ${AR(k)} من ${AR(seq.length - 1)}، ${seq[k].label}`;
     };
     results.querySelector('#pvPrev').addEventListener('click', () => showStep(k - 1));
     results.querySelector('#pvNext').addEventListener('click', () => showStep(k + 1));
@@ -21784,7 +21784,7 @@ const PRACTICE = [
   { title: 'ملك وفيلين ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B2B2 w - - 0 1', goal: 'الهدف: كش مات بالفيلين. مشي الفيلين جنب بعض عشان يزحزحوا الملك.' },
   { title: 'ملك ورخين ضد ملك', fen: '8/8/8/4k3/8/8/8/K5RR w - - 0 1', goal: 'الهدف: كش مات بالرخين. رخ بيقص صف ورخ بيدّي الكش.' },
   { title: 'بيدق على باب الترقية', fen: '8/1P6/8/8/8/8/8/K6k w - - 0 1', goal: 'الهدف: رقّي البيدق. الوزير أسهل طريق، والترقية لوحدها كسبانة.' },
-  { title: 'ملك وفيل وحصان ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B1N3 w - - 0 1', goal: 'الهدف: كش مات بالفيل والحصان. أصعب مات — ملكك لازم يمشي معاهم ويضيّق على ملك البوت.' },
+  { title: 'ملك وفيل وحصان ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B1N3 w - - 0 1', goal: 'الهدف: كش مات بالفيل والحصان. أصعب مات. ملكك لازم يمشي معاهم ويضيّق على ملك البوت.' },
 ];
 
 const endTrainDoneText = () => {
@@ -21857,7 +21857,7 @@ function render(root, ctx) {
         </div>
         <label class="sh-small sh-muted">اختار البوت</label>
         <select class="sh-input" id="botSel" style="margin:.25rem 0 .7rem">
-          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} — ${b.elo}</option>`).join('')}
+          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} (${b.elo})</option>`).join('')}
         </select>
         <div class="sh-row" style="gap:.4rem">
           <button class="sh-btn sh-btn-primary" id="newBtn" style="flex:1">مباراة جديدة</button>
@@ -22556,7 +22556,7 @@ function render(root, ctx) {
             </div>
             <div class="sh-row" style="gap:.35rem">
               <span class="sh-chip" id="dailyStreak">سلسلة ${ar(dailyState().streak || 0)} يوم</span>
-              <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة'}</button>
+              <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة'}</button>
             </div>
           </div>
         </div>
@@ -22568,7 +22568,7 @@ function render(root, ctx) {
             </div>
             <div class="sh-row" style="gap:.35rem">
               <span class="sh-chip" id="weekTag"></span>
-              <button class="sh-btn sh-btn-sm sh-btn-ghost" id="weekBtn">${isWeeklySolved() ? 'حلّيته — راجعه' : 'افتح تمرين الأسبوع'}</button>
+              <button class="sh-btn sh-btn-sm sh-btn-ghost" id="weekBtn">${isWeeklySolved() ? 'حلّيته، راجعه' : 'افتح تمرين الأسبوع'}</button>
             </div>
           </div>
         </div>
@@ -22620,7 +22620,7 @@ function render(root, ctx) {
           <h3>إزاي تستفيد؟</h3>
           <ul class="sh-small sh-muted">
             <li>اقرا المطلوب: كش مات، ولا مكسب مادة.</li>
-            <li>الغلط مش بيصفّر التمرين — بترجع لنفس الوضع وتجرّب تاني.</li>
+            <li>الغلط مش بيصفّر التمرين، بترجع لنفس الوضع وتجرّب تاني.</li>
             <li>التلميح بيتدرّج: كلام، بعدين القطعة، بعدين المربع.</li>
             <li>لو وقفت، «اعرض الحل» بيلعبها خطوة خطوة مع السبب.</li>
           </ul>
@@ -22643,7 +22643,7 @@ function render(root, ctx) {
           <div class="rep-rows">
             <div class="rep-row"><span>الدورات اللي خلصتها</span><b>${round.n}</b></div>
             <div class="rep-row"><span>الدورة الجاية</span><b>${round.n === 0 ? 'ابدأ دلوقتي' : (round.ready ? 'جاهزة' : `بعد ${round.daysLeft} يوم`)}</b></div>
-            <div class="rep-row"><span>أحسن وقت</span><b>${round.bestTime ? fmtTime(round.bestTime) : '—'}</b></div>
+            <div class="rep-row"><span>أحسن وقت</span><b>${round.bestTime ? fmtTime(round.bestTime) : 'لسه'}</b></div>
           </div>
         </div>
       </div>
@@ -22698,7 +22698,7 @@ function render(root, ctx) {
     const st = root.querySelector('#dailyStreak');
     if (st) st.textContent = `سلسلة ${ar(dailyState().streak || 0)} يوم`;
     const btn = root.querySelector('#dailyBtn');
-    if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة';
+    if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة';
   }
 
   function paintWeek() {
@@ -22708,7 +22708,7 @@ function render(root, ctx) {
     const tag = root.querySelector('#weekTag');
     if (tag) tag.textContent = `أسبوع ${ar(weekKey().split('-W')[1])}`;
     const btn = root.querySelector('#weekBtn');
-    if (btn) btn.textContent = isWeeklySolved() ? 'حلّيته — راجعه' : 'افتح تمرين الأسبوع';
+    if (btn) btn.textContent = isWeeklySolved() ? 'حلّيته، راجعه' : 'افتح تمرين الأسبوع';
   }
 
   function go(i) {
@@ -22961,7 +22961,7 @@ function render(root, ctx) {
     <h1>غرفة المحرك</h1>
     <p class="sh-muted">
       هنا بتشوف إزاي برنامج بيلعب شطرنج. المحرك اللي على الموقع ده مكتوب بالكامل بـ JavaScript،
-      ومفتوح المصدر — تقدر تقرا كوده وتعدّله.
+      ومفتوح المصدر، تقدر تقرا كوده وتعدّله.
     </p>
 
     <div class="sh-split">
@@ -23138,7 +23138,7 @@ function group(title, hits, render) {
       <span class="sh-small sh-muted">${arN(hits.length)} ${hits.length === 1 ? 'نتيجة' : 'نتايج'}</span>
     </div>
     <div class="sr-list">${shown.map(render).join('')}</div>
-    ${hits.length > HIT_LIMIT ? `<p class="sh-small sh-muted" style="margin:.4rem 0 0">وفيه ${arN(hits.length - HIT_LIMIT)} كمان — ضيّق البحث بكلمة زيادة.</p>` : ''}
+    ${hits.length > HIT_LIMIT ? `<p class="sh-small sh-muted" style="margin:.4rem 0 0">وفيه ${arN(hits.length - HIT_LIMIT)} كمان، ضيّق البحث بكلمة زيادة.</p>` : ''}
   </div>`;
 }
 
@@ -23386,7 +23386,7 @@ function render(root) {
     if (n % 10 === 0) {
       store.addXp(10);
       window.dispatchEvent(new Event('sh:xp'));
-      toast(`+${arabicNumber(10)} نقاط — ${arabicNumber(n)} فكرة عرفتها`, 'good', 1800);
+      toast(`+${arabicNumber(10)} نقاط، ${arabicNumber(n)} فكرة عرفتها`, 'good', 1800);
     }
     paint();
   });
@@ -23632,8 +23632,8 @@ function render(root, ctx) {
         <div><b>${ARN(avg(accs))}٪</b><span>متوسط الدقة</span></div>
         <div><b>${ARN((bl / n).toFixed(1)).replace('.', '٫')}</b><span>خطأ فادح في الماتش</span></div>
         <div><b>${ARN((ms / n).toFixed(1)).replace('.', '٫')}</b><span>خطأ في الماتش</span></div>
-        <div><b>${w.length ? ARN(avg(w.map(mine))) + '٪' : '—'}</b><span>الدقة بالأبيض (${ARN(w.length)})</span></div>
-        <div><b>${b.length ? ARN(avg(b.map(mine))) + '٪' : '—'}</b><span>الدقة بالأسود (${ARN(b.length)})</span></div>
+        <div><b>${w.length ? ARN(avg(w.map(mine))) + '٪' : 'لسه'}</b><span>الدقة بالأبيض (${ARN(w.length)})</span></div>
+        <div><b>${b.length ? ARN(avg(b.map(mine))) + '٪' : 'لسه'}</b><span>الدقة بالأسود (${ARN(b.length)})</span></div>
       </div>
       <div class="gm-h">الدقة ماتش ورا ماتش</div>
       ${accs.length > 1 ? sparkline(accs) : '<p class="sh-small sh-muted">محتاجين ماتشين على الأقل للرسم.</p>'}

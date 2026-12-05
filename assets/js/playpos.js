@@ -19,7 +19,7 @@ const cnt = (n) => (n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n <= 10 ? n + 
 export function playStatsText(fen) {
   const s = statsOf(fen);
   if (!s.p) return '';
-  return 'لعبت الموقف ده ' + cnt(s.p) + (s.w ? ' — كسبت ' + cnt(s.w) : '') + (s.d ? ' — وتعادلت ' + cnt(s.d) : '') + '.';
+  return 'لعبت الموقف ده ' + cnt(s.p) + (s.w ? '، كسبت ' + cnt(s.w) : '') + (s.d ? '، وتعادلت ' + cnt(s.d) : '') + '.';
 }
 
 export function playWon(fen) { return statsOf(fen).w > 0; }
@@ -64,7 +64,7 @@ export function openPlayPos(opts = {}) {
   const onClose = typeof opts.onClose === 'function' ? opts.onClose : null;
   const m = modal(`
     <h3 style="margin:0 0 .3rem">العب الموقف ده</h3>
-    <p class="sh-small sh-muted" style="margin:0 0 .6rem">${title} — ${goal}</p>
+    <p class="sh-small sh-muted" style="margin:0 0 .6rem">${title}. ${goal}</p>
     <div id="piBoard"></div>
     <p class="sh-small" id="piStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
     <div class="sh-row" style="margin-top:.6rem">
@@ -99,7 +99,7 @@ export function openPlayPos(opts = {}) {
         bump(fen0, st.reason === 'checkmate' || (promoted && !drawish) ? 'w' : 'd');
       }
       if (st.reason === 'checkmate') setStatus('كش مات. خلصتها.', 'good');
-      else if (st.reason === 'stalemate') setStatus('الملك اتسد ومفيش كش — تعادل. جرّب تاني.', 'bad');
+      else if (st.reason === 'stalemate') setStatus('الملك اتسد ومفيش كش. تعادل. جرّب تاني.', 'bad');
       else setStatus('الموقف اتقفل بالتعادل. جرّب تاني من الأول.', 'bad');
       return;
     }
@@ -107,10 +107,10 @@ export function openPlayPos(opts = {}) {
       settled = true;
       bump(fen0, 'p');
       bump(fen0, 'w');
-      setStatus('البيدق رقّى. الموقف ده كسبان — تقدر تكمل مات لو حابب.', 'good');
+      setStatus('البيدق رقّى. الموقف ده كسبان. تقدر تكمل مات لو حابب.', 'good');
     }
     if (game.turn === BLACK) botTurn();
-    else if (promoted) setStatus('البيدق رقّى. الموقف ده كسبان — تقدر تكمل مات لو حابب.', 'good');
+    else if (promoted) setStatus('البيدق رقّى. الموقف ده كسبان. تقدر تكمل مات لو حابب.', 'good');
     else setStatus('دورك.', '');
   }
 

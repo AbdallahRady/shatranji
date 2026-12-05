@@ -105,7 +105,7 @@ export function render(root, ctx) {
       <div class="tb-stage">
         <span class="tb-tag">مباراة الأوبرا، مورفي ١٨٥٨</span>
         <div id="heroBoard"></div>
-        <div class="tb-cap"><span>مورفي — أندرسن</span><span class="tb-cap-dots">·</span><span>باريس ١٨٥٨</span><span class="tb-cap-dots">·</span><span>إعادة المباراة نقلات متتابعة</span></div>
+        <div class="tb-cap"><span>مورفي ضد أندرسن</span><span class="tb-cap-dots">·</span><span>باريس ١٨٥٨</span><span class="tb-cap-dots">·</span><span>إعادة المباراة نقلات متتابعة</span></div>
       </div>
     </section>
     <aside class="tb-side">
@@ -131,7 +131,7 @@ export function render(root, ctx) {
         <a class="tb-resume-card" href="${itHref(resume.nxt)}">
           <span class="tb-resume-kind">${resume.c.title}</span>
           <b>${itTitle(resume.nxt)}</b>
-          <span class="tb-resume-meta">${resume.done ? `${ar(resume.done)} من ${ar(resume.total)} خلصت` : `${ar(resume.total)} عنصر — ابدأ دلوقتي`}</span>
+          <span class="tb-resume-meta">${resume.done ? `${ar(resume.done)} من ${ar(resume.total)} خلصت` : `${ar(resume.total)} عنصر، ابدأ دلوقتي`}</span>
           <span class="tb-resume-go">${resume.done ? 'كمّل ←' : 'ابدأ ←'}</span>
         </a>
         <div class="sh-bar"><span style="width:${Math.round((resume.done / resume.total) * 100)}%"></span></div>

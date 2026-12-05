@@ -186,7 +186,7 @@ export function createTrainer(host, spec) {
     state.solved = !!solved;
     if (solved) {
       board.setInteractive(false);
-      const tail = spec.done && spec.success ? ' — ' : '';
+      const tail = spec.done && spec.success ? '، ' : '';
       setFb(`<b class="good">${icon('check')} ${spec.done || 'صح'}</b>${tail}${spec.success || ''}${walkthrough()}`, 'ok');
       if (spec.onSolved) spec.onSolved({ tries: state.tries, hints: state.hint });
     }
@@ -236,7 +236,7 @@ export function createTrainer(host, spec) {
     state.step += 1;
     const why = (spec.explain && spec.explain[san]) || '';
     const who = state.step % 2 === 1 ? 'إنت' : 'الخصم';
-    setFb(`<span class="sh-muted">${who}: <b>${san}</b>${why ? ' — ' + why : ''}</span>`, '');
+    setFb(`<span class="sh-muted">${who}: <b>${san}</b>${why ? '، ' + why : ''}</span>`, '');
     progress();
     setTimeout(showStep, 1100);
   }

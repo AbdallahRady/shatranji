@@ -145,7 +145,7 @@ export function render(root, ctx) {
       const [, bid, cid] = k.split(':');
       const bk = BOOKS.find((x) => x.id === bid);
       const ch = bk && bk.chapters.find((c) => c.id === cid);
-      return { title: (bk ? bk.title : bid) + (ch ? ' — ' + ch.title : ''), href: `#/book/${bid}/${cid}`, text };
+      return { title: (bk ? bk.title : bid) + (ch ? '، ' + ch.title : ''), href: `#/book/${bid}/${cid}`, text };
     }
     return { title: k, href: '#/', text };
   });

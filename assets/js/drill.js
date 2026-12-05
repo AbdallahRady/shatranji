@@ -106,7 +106,7 @@ export function startDrill(opts) {
           <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
           <div><b>${ar(st.bestStreak)}</b><span>أطول سلسلة</span></div>
         </div>
-        <p class="sh-small sh-muted">دي الدورة رقم ${ar(round.n)}. الدورة الجاية بعد ${daysLabel(round.daysLeft || round.nextGap)}${prevBest && secs < prevBest ? ' — ده أحسن وقت ليك!' : ''}.</p>
+        <p class="sh-small sh-muted">دي الدورة رقم ${ar(round.n)}. الدورة الجاية بعد ${daysLabel(round.daysLeft || round.nextGap)}${prevBest && secs < prevBest ? '، ده أحسن وقت ليك!' : ''}.</p>
         <div class="sh-row" style="justify-content:center;margin-top:.8rem">
           <button type="button" class="sh-btn sh-btn-primary drill-again">دورة تانية</button>
           <button type="button" class="sh-btn sh-btn-ghost drill-exit">اقفل</button>

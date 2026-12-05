@@ -51,12 +51,12 @@ export function openBlunderDrill(rows, opts = {}) {
 
   const m = modal(`
     <h3 style="margin:0 0 .3rem">اتدرّب على غلطاتك</h3>
-    <p class="sh-small sh-muted" style="margin:0 0 .6rem">دي مواضع من مباراتك إنت. المحرك شاف فيها نقلة أحسن من اللي لعبتها — جرّب تلاقيها بنفسك.</p>
+    <p class="sh-small sh-muted" style="margin:0 0 .6rem">دي مواضع من مباراتك إنت. المحرك شاف فيها نقلة أحسن من اللي لعبتها، جرّب تلاقيها بنفسك.</p>
     <div class="sh-row" style="gap:.35rem;margin-bottom:.4rem;flex-wrap:wrap">
-      <span class="sh-chip" id="bdNum">—</span>
-      <span class="sh-chip" id="bdScore">—</span>
+      <span class="sh-chip" id="bdNum"></span>
+      <span class="sh-chip" id="bdScore"></span>
     </div>
-    <p class="sh-small sh-muted" id="bdWhere" style="margin:0 0 .5rem">—</p>
+    <p class="sh-small sh-muted" id="bdWhere" style="margin:0 0 .5rem"></p>
     <div id="bdWrap"></div>
     <p class="sh-small" id="bdStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
     <p class="sh-small sh-muted" id="bdNote" hidden style="margin:.25rem 0 0">الإطار حوالين القطعة اللي المفروض تتحرك، والسهم بيوضّح فين تروح.</p>
@@ -90,7 +90,7 @@ export function openBlunderDrill(rows, opts = {}) {
     const mover = r.color === 'b' ? 'b' : 'w';
     numEl.textContent = AR(idx + 1) + ' من ' + AR(list.length);
     scoreEl.textContent = AR(right) + ' صح';
-    whereEl.textContent = 'النقلة ' + AR(r.number) + (mover === 'w' ? ' للأبيض' : ' للأسود') + ' — اللي لعبتها كانت: ' + (r.arSan || r.san || '—');
+    whereEl.textContent = 'النقلة ' + AR(r.number) + (mover === 'w' ? ' للأبيض' : ' للأسود') + '، اللي لعبتها كانت: ' + (r.arSan || r.san || 'نقلة');
     wrap.innerHTML = '<div id="bdBoard"></div>';
     const host = wrap.querySelector('#bdBoard');
     const game = new Chess(r.fenBefore);
@@ -118,7 +118,7 @@ export function openBlunderDrill(rows, opts = {}) {
     showBtn.disabled = true;
     if (uci && uci === r.bestUci) {
       right++;
-      setStatus('صح — دي النقلة اللي المحرك شافها أحسن.', 'good');
+      setStatus('صح، دي النقلة اللي المحرك شافها أحسن.', 'good');
     } else {
       board.setMark(r.bestFrom);
       board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
@@ -139,7 +139,7 @@ export function openBlunderDrill(rows, opts = {}) {
     if (noteEl) noteEl.hidden = false;
     showBtn.disabled = true;
     nextBtn.disabled = false;
-    setStatusHtml('الحل: ' + esc(r.bestArSan || r.bestSan || '—') + squaresTag(r) + '. السهم الأخضر بيوضّح الحركة، ومش محسوبة عليك.', 'sh-muted');
+    setStatusHtml('الحل: ' + esc(r.bestArSan || r.bestSan || 'نقلة') + squaresTag(r) + '. السهم الأخضر بيوضّح الحركة، ومش محسوبة عليك.', 'sh-muted');
   });
 
   nextBtn.addEventListener('click', () => {

@@ -169,7 +169,7 @@ export function render(root) {
     if (n % 10 === 0) {
       store.addXp(10);
       window.dispatchEvent(new Event('sh:xp'));
-      toast(`+${arabicNumber(10)} نقاط — ${arabicNumber(n)} فكرة عرفتها`, 'good', 1800);
+      toast(`+${arabicNumber(10)} نقاط، ${arabicNumber(n)} فكرة عرفتها`, 'good', 1800);
     }
     paint();
   });

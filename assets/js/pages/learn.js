@@ -59,7 +59,7 @@ function libraryList(root) {
   root.innerHTML = `
     <h1>المكتبة</h1>
     <p class="sh-muted">
-      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل — ابدأ بالسلسلة اللي على مستواك.
+      كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل، ابدأ بالسلسلة اللي على مستواك.
     </p>
     <div class="lib-search">
       <input class="sh-input" id="libSearch" type="search" placeholder="دوّر على كتاب أو موضوع… مثال: الحصان، التبادل، التثبيت" />
@@ -154,7 +154,7 @@ function bookView(root, id) {
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>
-          <div><b class="sh-small">${c.name} — بيشرح الكتاب ده</b><p>${c.quote}</p></div>
+          <div><b class="sh-small">${c.name}، بيشرح الكتاب ده</b><p>${c.quote}</p></div>
         </div>
         ${book.inspiredBy ? `<p class="sh-small sh-muted" style="margin-top:.7rem">${book.inspiredBy}</p>` : ''}
       </div>

@@ -61,7 +61,7 @@ export function render(root, ctx) {
     });
     const fb = body.querySelector('#qzFb');
     fb.className = `qz-fb show ${ok ? 'ok' : 'no'}`;
-    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b> — ${q.why}
+    fb.innerHTML = `<b>${ok ? 'صح' : 'غلط'}</b>، ${q.why}
       <div style="margin-top:.6rem"><button class="sh-btn sh-btn-sm sh-btn-primary" id="qzNext">
         ${i === quiz.questions.length - 1 ? 'النتيجة' : 'السؤال اللي بعده'}
       </button></div>`;

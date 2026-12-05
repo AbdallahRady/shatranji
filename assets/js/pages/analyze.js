@@ -71,7 +71,7 @@ export function render(root, ctx) {
           <label class="sh-btn sh-btn-ghost" style="cursor:pointer">ملف PGN<input type="file" id="fileIn" accept=".pgn,.txt" style="display:none"></label>
           ${last && last.pgn ? '<button class="sh-btn sh-btn-ghost" id="lastBtn">حلّل آخر مباراة</button>' : ''}
         </div>
-        ${last && last.pgn ? `<p class="sh-small sh-muted" style="margin:.5rem 0 0">آخر مباراة: ضد ${last.bot} — ${last.result}</p>` : ''}
+        ${last && last.pgn ? `<p class="sh-small sh-muted" style="margin:.5rem 0 0">آخر مباراة: ضد ${last.bot}، ${last.result}</p>` : ''}
       </details>
       <div class="sh-row" style="gap:.5rem;margin-top:.6rem;flex-wrap:wrap">
         <span class="sh-small sh-muted">قوة التحليل:</span>
@@ -113,7 +113,7 @@ export function render(root, ctx) {
       pgnEl.value = t;
       toast('اتلصق. دوس «حلّل النص»');
     } catch (e) {
-      toast('المتصفح مش سامح باللصق لوحده — الصق بإيدك في الخانة', 'bad');
+      toast('المتصفح مش سامح باللصق لوحده، الصق بإيدك في الخانة', 'bad');
     }
   });
   root.querySelector('#fileIn').addEventListener('change', (e) => {
@@ -323,11 +323,11 @@ export function render(root, ctx) {
           </div>
           <div class="an-vis-side">
             <div class="sh-row" style="gap:.35rem;margin-bottom:.4rem;flex-wrap:wrap">
-              <span class="sh-chip" id="visNum">—</span>
-              <span class="sh-chip" id="visCls">—</span>
-              <span class="sh-chip" id="visEval">—</span>
+              <span class="sh-chip" id="visNum"></span>
+              <span class="sh-chip" id="visCls"></span>
+              <span class="sh-chip" id="visEval"></span>
             </div>
-            <div id="visMove" style="font-size:1.25rem;font-weight:800;margin-bottom:.25rem">—</div>
+            <div id="visMove" style="font-size:1.25rem;font-weight:800;margin-bottom:.25rem"></div>
             <div class="an-coach" id="visCoach" aria-live="polite"></div>
             <p class="sh-small" id="visExplain" hidden></p>
             <p class="sh-small" id="visBest" hidden></p>
@@ -363,7 +363,7 @@ export function render(root, ctx) {
             <div><span class="sh-chip cls-${r.cls.color}">${r.cls.icon}</span></div>
             <div>
               <b>${AR(r.number)}${r.color === 'w' ? '.' : '…'} ${r.arSan}</b>
-              <span class="sh-small sh-muted"> — ${r.cls.label}</span>
+              <span class="sh-small sh-muted">، ${r.cls.label}</span>
               <p class="sh-small" style="margin:.2rem 0 0;line-height:1.7">${r.explain}</p>
               ${r.bestArSan ? `<p class="sh-small" style="margin:.2rem 0 0;color:var(--brand-2)">الأفضل كان: ${r.bestArSan}</p>` : ''}
             </div>
@@ -381,7 +381,7 @@ export function render(root, ctx) {
                 <td>${r.arSan}</td>
                 <td>${fmtEv(r.eval)}</td>
                 <td class="cls-${r.cls.color}">${r.cls.icon} ${r.cls.label}</td>
-                <td>${r.key === 'best' || r.key === 'excellent' || r.key === 'brilliant' ? '—' : (r.bestArSan || '—')}</td>
+                <td>${r.key === 'best' || r.key === 'excellent' || r.key === 'brilliant' ? 'مفيش' : (r.bestArSan || 'مفيش')}</td>
               </tr>`).join('')}
             </tbody>
           </table>
@@ -423,7 +423,7 @@ export function render(root, ctx) {
       const arrows = [{ from: r.from, to: r.to, color: '#c9506a' }];
       if (r.bestFrom != null && r.bestUci !== r.uci) arrows.push({ from: r.bestFrom, to: r.bestTo, color: '#7fa650' });
       board.setArrows(arrows);
-      visNum.textContent = `${AR(r.number)}${r.color === 'w' ? '.' : '…'} — ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
+      visNum.textContent = `${AR(r.number)}${r.color === 'w' ? '.' : '…'}، ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
       visCls.textContent = `${r.cls.icon} ${r.cls.label}`;
       visCls.className = 'sh-chip cls-' + r.cls.color;
       visEval.textContent = fmtEv(r.eval);
@@ -465,7 +465,7 @@ export function render(root, ctx) {
       const url = location.origin + location.pathname + '#/analyze?p=' + encodeURIComponent(state.pgn.slice(0, 4000));
       let ok = false;
       try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
-      toast(ok ? 'لينك التحليل اتنسخ — أي حد يفتحه يشوف نفس الشرح' : 'مقدرتش أنسخ اللينك', ok ? 'good' : 'bad');
+      toast(ok ? 'لينك التحليل اتنسخ، أي حد يفتحه يشوف نفس الشرح' : 'مقدرتش أنسخ اللينك', ok ? 'good' : 'bad');
     });
 
     state.onKey = onKey;
@@ -538,7 +538,7 @@ export function render(root, ctx) {
       board.setPosition(seq[k].fen);
       if (k === 0) board.setArrows(best ? [{ from: best.from, to: best.to, color: '#4F8A2E' }] : []);
       else board.setArrows([{ from: seq[k].from, to: seq[k].to, color: '#4F8A2E' }]);
-      line.textContent = k === 0 ? 'السهم الأخضر هو أحسن نقلة. دوس «الخط الأفضل» عشان تشوف المحرك شايف إيه بعدها.' : `الخط الأفضل: النقلة ${AR(k)} من ${AR(seq.length - 1)} — ${seq[k].label}`;
+      line.textContent = k === 0 ? 'السهم الأخضر هو أحسن نقلة. دوس «الخط الأفضل» عشان تشوف المحرك شايف إيه بعدها.' : `الخط الأفضل: النقلة ${AR(k)} من ${AR(seq.length - 1)}، ${seq[k].label}`;
     };
     results.querySelector('#pvPrev').addEventListener('click', () => showStep(k - 1));
     results.querySelector('#pvNext').addEventListener('click', () => showStep(k + 1));

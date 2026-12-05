@@ -26,7 +26,7 @@ const PRACTICE = [
   { title: 'ملك وفيلين ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B2B2 w - - 0 1', goal: 'الهدف: كش مات بالفيلين. مشي الفيلين جنب بعض عشان يزحزحوا الملك.' },
   { title: 'ملك ورخين ضد ملك', fen: '8/8/8/4k3/8/8/8/K5RR w - - 0 1', goal: 'الهدف: كش مات بالرخين. رخ بيقص صف ورخ بيدّي الكش.' },
   { title: 'بيدق على باب الترقية', fen: '8/1P6/8/8/8/8/8/K6k w - - 0 1', goal: 'الهدف: رقّي البيدق. الوزير أسهل طريق، والترقية لوحدها كسبانة.' },
-  { title: 'ملك وفيل وحصان ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B1N3 w - - 0 1', goal: 'الهدف: كش مات بالفيل والحصان. أصعب مات — ملكك لازم يمشي معاهم ويضيّق على ملك البوت.' },
+  { title: 'ملك وفيل وحصان ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B1N3 w - - 0 1', goal: 'الهدف: كش مات بالفيل والحصان. أصعب مات. ملكك لازم يمشي معاهم ويضيّق على ملك البوت.' },
 ];
 
 const endTrainDoneText = () => {
@@ -99,7 +99,7 @@ export function render(root, ctx) {
         </div>
         <label class="sh-small sh-muted">اختار البوت</label>
         <select class="sh-input" id="botSel" style="margin:.25rem 0 .7rem">
-          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} — ${b.elo}</option>`).join('')}
+          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} (${b.elo})</option>`).join('')}
         </select>
         <div class="sh-row" style="gap:.4rem">
           <button class="sh-btn sh-btn-primary" id="newBtn" style="flex:1">مباراة جديدة</button>

@@ -45,7 +45,7 @@ export function render(root, ctx) {
             </div>
             <div class="sh-row" style="gap:.35rem">
               <span class="sh-chip" id="dailyStreak">سلسلة ${ar(dailyState().streak || 0)} يوم</span>
-              <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة'}</button>
+              <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة'}</button>
             </div>
           </div>
         </div>
@@ -57,7 +57,7 @@ export function render(root, ctx) {
             </div>
             <div class="sh-row" style="gap:.35rem">
               <span class="sh-chip" id="weekTag"></span>
-              <button class="sh-btn sh-btn-sm sh-btn-ghost" id="weekBtn">${isWeeklySolved() ? 'حلّيته — راجعه' : 'افتح تمرين الأسبوع'}</button>
+              <button class="sh-btn sh-btn-sm sh-btn-ghost" id="weekBtn">${isWeeklySolved() ? 'حلّيته، راجعه' : 'افتح تمرين الأسبوع'}</button>
             </div>
           </div>
         </div>
@@ -109,7 +109,7 @@ export function render(root, ctx) {
           <h3>إزاي تستفيد؟</h3>
           <ul class="sh-small sh-muted">
             <li>اقرا المطلوب: كش مات، ولا مكسب مادة.</li>
-            <li>الغلط مش بيصفّر التمرين — بترجع لنفس الوضع وتجرّب تاني.</li>
+            <li>الغلط مش بيصفّر التمرين، بترجع لنفس الوضع وتجرّب تاني.</li>
             <li>التلميح بيتدرّج: كلام، بعدين القطعة، بعدين المربع.</li>
             <li>لو وقفت، «اعرض الحل» بيلعبها خطوة خطوة مع السبب.</li>
           </ul>
@@ -132,7 +132,7 @@ export function render(root, ctx) {
           <div class="rep-rows">
             <div class="rep-row"><span>الدورات اللي خلصتها</span><b>${round.n}</b></div>
             <div class="rep-row"><span>الدورة الجاية</span><b>${round.n === 0 ? 'ابدأ دلوقتي' : (round.ready ? 'جاهزة' : `بعد ${round.daysLeft} يوم`)}</b></div>
-            <div class="rep-row"><span>أحسن وقت</span><b>${round.bestTime ? fmtTime(round.bestTime) : '—'}</b></div>
+            <div class="rep-row"><span>أحسن وقت</span><b>${round.bestTime ? fmtTime(round.bestTime) : 'لسه'}</b></div>
           </div>
         </div>
       </div>
@@ -187,7 +187,7 @@ export function render(root, ctx) {
     const st = root.querySelector('#dailyStreak');
     if (st) st.textContent = `سلسلة ${ar(dailyState().streak || 0)} يوم`;
     const btn = root.querySelector('#dailyBtn');
-    if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته — راجعه' : 'حل تمرين النهاردة';
+    if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة';
   }
 
   function paintWeek() {
@@ -197,7 +197,7 @@ export function render(root, ctx) {
     const tag = root.querySelector('#weekTag');
     if (tag) tag.textContent = `أسبوع ${ar(weekKey().split('-W')[1])}`;
     const btn = root.querySelector('#weekBtn');
-    if (btn) btn.textContent = isWeeklySolved() ? 'حلّيته — راجعه' : 'افتح تمرين الأسبوع';
+    if (btn) btn.textContent = isWeeklySolved() ? 'حلّيته، راجعه' : 'افتح تمرين الأسبوع';
   }
 
   function go(i) {

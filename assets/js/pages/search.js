@@ -18,7 +18,7 @@ function group(title, hits, render) {
       <span class="sh-small sh-muted">${arN(hits.length)} ${hits.length === 1 ? 'نتيجة' : 'نتايج'}</span>
     </div>
     <div class="sr-list">${shown.map(render).join('')}</div>
-    ${hits.length > HIT_LIMIT ? `<p class="sh-small sh-muted" style="margin:.4rem 0 0">وفيه ${arN(hits.length - HIT_LIMIT)} كمان — ضيّق البحث بكلمة زيادة.</p>` : ''}
+    ${hits.length > HIT_LIMIT ? `<p class="sh-small sh-muted" style="margin:.4rem 0 0">وفيه ${arN(hits.length - HIT_LIMIT)} كمان، ضيّق البحث بكلمة زيادة.</p>` : ''}
   </div>`;
 }
 
