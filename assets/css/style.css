@@ -1201,6 +1201,14 @@ main h1:not(.tb-h1)::after,
 .pz-f:hover { border-color: var(--brand); color: var(--brand); }
 .pz-f.is-on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
 
+/* تقدّم التمارين حسب النوع */
+.pz-th-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(34px, 1.05fr) auto; align-items: center; gap: .45rem; width: 100%; padding: .3rem 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: start; }
+.pz-th-name { min-width: 0; font-size: .78rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-th-row:hover .pz-th-name { color: var(--brand); }
+.pz-th-bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.pz-th-bar i { display: block; height: 100%; background: var(--brand); border-radius: 3px; }
+.pz-th-n { font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* الافتتاحيات: رسم مصغّر */
 .op-card { display: grid; grid-template-columns: 168px minmax(0,1fr); gap: .9rem; align-items: start; }
 .op-fig .dg { width: 100%; height: auto; display: block; }

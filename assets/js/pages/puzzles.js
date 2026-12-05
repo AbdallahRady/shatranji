@@ -72,6 +72,7 @@ export function render(root, ctx) {
           <div id="pzTrainer"></div>
           <div class="sh-row" style="margin-top:.6rem">
             <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">${icon('arrowRight')} السابق</button>
+            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="randomBtn">${icon('dice')} عشوائي</button>
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="nextBtn" style="margin-inline-start:auto">التمرين التالي ${icon('arrowLeft')}</button>
           </div>
         </div>
@@ -117,6 +118,12 @@ export function render(root, ctx) {
             أطول سلسلة صح: <b>${stats.bestStreak}</b> · الدقة: <b>${stats.attempts ? Math.round((stats.solved / stats.attempts) * 100) : 0}٪</b>
             ${stats.bestTime ? ` · أحسن وقت جولة: <b>${fmtTime(stats.bestTime)}</b>` : ''}
           </div>
+        </div>
+
+        <div class="sh-card" style="margin-top:.8rem">
+          <h3>تقدّمك حسب النوع</h3>
+          <p class="sh-small sh-muted" style="margin:.3rem 0 .5rem">مرتّب من الأقل حلّاً. دوس على النوع عشان تتمرّن عليه.</p>
+          <div id="pzThemeStats"></div>
         </div>
 
         <div class="sh-card" style="margin-top:.8rem">
@@ -205,6 +212,19 @@ export function render(root, ctx) {
     trainer = createTrainer(host, spec(index));
   }
 
+  /* تقدّم كل نوع: كام اتحل من كام، والأقل حلّاً الأول */
+  function paintThemeStats() {
+    const host2 = root.querySelector('#pzThemeStats');
+    if (!host2) return;
+    const d = store.get('puzzles', {}) || {};
+    const rows = themes.map((t) => {
+      const items = PUZZLES.filter((p) => p.theme === t);
+      const got = items.filter((p) => d[p.id]).length;
+      return { t, total: items.length, got, pct: items.length ? Math.round((got / items.length) * 100) : 0 };
+    }).sort((a, b) => (a.got / a.total) - (b.got / b.total) || b.total - a.total);
+    host2.innerHTML = rows.map((r) => `<button type="button" class="pz-th-row" data-th="${r.t}" title="${arabicNumber(r.got)} من ${arabicNumber(r.total)}"><span class="pz-th-name">${r.t}</span><span class="pz-th-bar"><i style="width:${r.pct}%"></i></span><span class="pz-th-n">${arabicNumber(r.got)}/${arabicNumber(r.total)}</span></button>`).join('');
+  }
+
   function refreshChips() {
     const d = store.get('puzzles', {}) || {};
     const s = setStats('puzzles');
@@ -215,9 +235,31 @@ export function render(root, ctx) {
       b.className = 'sh-btn sh-btn-sm ' + (d[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost');
     });
     paintFilter();
+    paintThemeStats();
   }
 
   root.querySelector('#nextBtn').addEventListener('click', () => step(1));
+  root.querySelector('#randomBtn').addEventListener('click', () => {
+    const list = visibleList();
+    if (list.length < 2) { toast('محتاج فلتر فيه أكتر من تمرين واحد.', 'info'); return; }
+    const d = store.get('puzzles', {}) || {};
+    const pool = list.filter((i) => i !== index);
+    const fresh = pool.filter((i) => !d[PUZZLES[i].id]);
+    const arr = fresh.length ? fresh : pool;
+    go(arr[Math.floor(Math.random() * arr.length)]);
+  });
+  root.querySelector('#pzThemeStats').addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('[data-th]') : null;
+    if (!btn) return;
+    filterTheme = btn.dataset.th || '';
+    filterWrong = false;
+    root.querySelector('#onlyWrong').classList.remove('is-on');
+    root.querySelectorAll('#pzThemes [data-th]').forEach((b) => b.classList.toggle('is-on', b.dataset.th === filterTheme));
+    paintFilter();
+    const list = visibleList();
+    if (list.length) go(list.indexOf(index) >= 0 ? index : list[0]);
+    if (host && host.scrollIntoView) host.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
   root.querySelector('#prevBtn').addEventListener('click', () => step(-1));
   root.querySelectorAll('[data-jump]').forEach((btn) => {
     btn.addEventListener('click', () => go(Number(btn.dataset.jump)));
@@ -362,5 +404,6 @@ export function render(root, ctx) {
   paintDaily();
   paintWeek();
   paintFilter();
+  paintThemeStats();
   return null;
 }
