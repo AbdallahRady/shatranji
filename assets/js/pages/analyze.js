@@ -9,7 +9,7 @@ import { store } from '../store.js';
 import { toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { mountImageImport } from '../posedit.js';
-import { openBlunderDrill } from '../blunderdrill.js';
+import { openBlunderDrill, saveBlunderRows } from '../blunderdrill.js';
 import { coachMove, coachPosition, pvSan, evalPhrase } from '../livecoach.js';
 import { fetchChesscomGame } from '../chesscom.js';
 import { CLS, winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, evalGame } from '../gamestats.js';
@@ -300,6 +300,7 @@ export function render(root, ctx) {
     const accW = sum.w.acc;
     const accB = sum.b.acc;
     const bad = rows.filter((r) => r.key === 'blunder' || r.key === 'mistake');
+    saveBlunderRows(bad);
     const counts = {
       brilliant: rows.filter((r) => r.key === 'brilliant').length,
       blunder: rows.filter((r) => r.key === 'blunder').length,

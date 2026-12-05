@@ -2,6 +2,7 @@
 import { Board } from './board.js';
 import { Chess, sqName } from './engine.js';
 import { modal } from './ui.js';
+import { store } from './store.js';
 
 const AR = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const BEST = '#4F8A2E';
@@ -9,6 +10,29 @@ const MAX = 8;
 
 function uciOf(mv) {
   return sqName(mv.from) + sqName(mv.to) + ({ 5: 'q', 4: 'r', 3: 'b', 2: 'n' }[mv.promo] || '');
+}
+
+export const BD_KEY = 'bdLast';
+
+/* بنحفظ آخر مواضع من تحليل المستخدم عشان التدريب يبقى متاح بعد ما يسيب صفحة التحليل */
+export function saveBlunderRows(rows) {
+  const list = (rows || [])
+    .filter((r) => r && r.fenBefore && r.bestUci && r.bestFrom != null && r.bestTo != null)
+    .sort((a, b) => (b.lossW || 0) - (a.lossW || 0))
+    .slice(0, MAX)
+    .map((r) => ({
+      fenBefore: r.fenBefore, bestUci: r.bestUci, bestFrom: r.bestFrom, bestTo: r.bestTo,
+      bestSan: r.bestSan || null, bestArSan: r.bestArSan || null,
+      san: r.san || null, arSan: r.arSan || null,
+      number: r.number || 0, color: r.color === 'b' ? 'b' : 'w', lossW: r.lossW || 0,
+    }));
+  try { store.set(BD_KEY, list); } catch (e) { /* التخزين ممكن يكون مقفول */ }
+  return list.length;
+}
+
+export function loadBlunderRows() {
+  const list = store.get(BD_KEY, []) || [];
+  return Array.isArray(list) ? list : [];
 }
 
 /* rows = صفوف التحليل (فيها fenBefore و bestUci)، والترتيب بأكبر خسارة الأول */

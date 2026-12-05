@@ -7,6 +7,7 @@ import { ring, arabicNumber as arN } from '../ui.js';
 import { icon } from '../icons.js';
 import { allNotes } from '../notes.js';
 import { COURSES } from '../../../data/courses.js';
+import { openBlunderDrill, loadBlunderRows } from '../blunderdrill.js';
 
 const cnt = (o) => Object.keys(o || {}).length;
 const chaptersDone = (d) => Object.values(d.books || {}).reduce((a, b) => a + cnt(b), 0);
@@ -103,6 +104,7 @@ const ACHIEVEMENTS = [
 ];
 
 export function render(root, ctx) {
+  const blunderRows = loadBlunderRows();
   const data = store.all();
   const lessonsDone = cnt(data.lessons);
   const puzzlesDone = cnt(data.puzzles);
@@ -186,14 +188,19 @@ export function render(root, ctx) {
     <div class="sh-card" style="margin-top:1rem">
       <div class="sh-between" style="margin-bottom:.5rem">
         <b>اللي محتاج شغل</b>
-        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0))}</span>
+        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0))}</span>
       </div>
-      ${weakThemes.length || drillsLeft ? `<div class="wk-list">
+      ${weakThemes.length || drillsLeft || blunderRows.length ? `<div class="wk-list">
         ${weakThemes.map(([th, n]) => `<a class="wk-row" href="#/puzzles?t=${encodeURIComponent(th)}">
           <b>${th}</b>
           <span>${arN(n)} ${n === 1 ? 'مسألة غلط' : 'مسائل غلط'} في النوع ده</span>
           <span class="wk-go">راجع ←</span>
         </a>`).join('')}
+        ${blunderRows.length ? `<a class="wk-row" href="#/analyze" data-bd="1">
+          <b>تدريب على الغلطات</b>
+          <span>${arN(blunderRows.length)} ${blunderRows.length === 1 ? 'موضع' : 'مواضع'} من آخر تحليل ليك</span>
+          <span class="wk-go">اتدرّب ←</span>
+        </a>` : ''}
         ${drillsLeft ? `<a class="wk-row" href="#/play">
           <b>تدريب النهايات</b>
           <span>${arN(drillsLeft)} ${drillsLeft === 1 ? 'تدريب لعبته وما كسبتوش' : 'تدريبات لعبتها وما كسبتهاش'}</span>
@@ -260,4 +267,12 @@ export function render(root, ctx) {
       <div class="sh-between"><b>ملاحظاتي</b><span class="sh-chip">${arN(notes.length)}</span></div>
       ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
     </div>`;
+
+  const bdRow = root.querySelector('[data-bd]');
+  if (bdRow) {
+    bdRow.addEventListener('click', (e) => {
+      e.preventDefault();
+      openBlunderDrill(blunderRows, {});
+    });
+  }
 }

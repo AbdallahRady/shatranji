@@ -20364,6 +20364,173 @@ function classifyMove(fenBefore, san, opts = {}) {
 return { posKey, isBookMove, classifyMove, QUALITY };
 })();
 
+__m["blunderdrill.js"] = (function(){
+/* اتدرّب على غلطاتك: نفس المواضع اللي المحرك شاف فيها نقلة أحسن، تلعبها إنت */
+const { Board } = __m["board.js"];
+const { Chess, sqName } = __m["engine.js"];
+const { modal } = __m["ui.js"];
+const { store } = __m["store.js"];
+
+const AR = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+const BEST = '#4F8A2E';
+const MAX = 8;
+
+function uciOf(mv) {
+  return sqName(mv.from) + sqName(mv.to) + ({ 5: 'q', 4: 'r', 3: 'b', 2: 'n' }[mv.promo] || '');
+}
+
+const BD_KEY = 'bdLast';
+
+/* بنحفظ آخر مواضع من تحليل المستخدم عشان التدريب يبقى متاح بعد ما يسيب صفحة التحليل */
+function saveBlunderRows(rows) {
+  const list = (rows || [])
+    .filter((r) => r && r.fenBefore && r.bestUci && r.bestFrom != null && r.bestTo != null)
+    .sort((a, b) => (b.lossW || 0) - (a.lossW || 0))
+    .slice(0, MAX)
+    .map((r) => ({
+      fenBefore: r.fenBefore, bestUci: r.bestUci, bestFrom: r.bestFrom, bestTo: r.bestTo,
+      bestSan: r.bestSan || null, bestArSan: r.bestArSan || null,
+      san: r.san || null, arSan: r.arSan || null,
+      number: r.number || 0, color: r.color === 'b' ? 'b' : 'w', lossW: r.lossW || 0,
+    }));
+  try { store.set(BD_KEY, list); } catch (e) { /* التخزين ممكن يكون مقفول */ }
+  return list.length;
+}
+
+function loadBlunderRows() {
+  const list = store.get(BD_KEY, []) || [];
+  return Array.isArray(list) ? list : [];
+}
+
+/* rows = صفوف التحليل (فيها fenBefore و bestUci)، والترتيب بأكبر خسارة الأول */
+function openBlunderDrill(rows, opts = {}) {
+  const list = (rows || [])
+    .filter((r) => r && r.fenBefore && r.bestUci && r.bestFrom != null && r.bestTo != null)
+    .slice()
+    .sort((a, b) => (b.lossW || 0) - (a.lossW || 0))
+    .slice(0, MAX);
+  if (!list.length) return null;
+
+  const m = modal(`
+    <h3 style="margin:0 0 .3rem">اتدرّب على غلطاتك</h3>
+    <p class="sh-small sh-muted" style="margin:0 0 .6rem">دي مواضع من مباراتك إنت. المحرك شاف فيها نقلة أحسن من اللي لعبتها — جرّب تلاقيها بنفسك.</p>
+    <div class="sh-row" style="gap:.35rem;margin-bottom:.4rem;flex-wrap:wrap">
+      <span class="sh-chip" id="bdNum">—</span>
+      <span class="sh-chip" id="bdScore">—</span>
+    </div>
+    <p class="sh-small sh-muted" id="bdWhere" style="margin:0 0 .5rem">—</p>
+    <div id="bdWrap"></div>
+    <p class="sh-small" id="bdStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
+    <p class="sh-small sh-muted" id="bdNote" hidden style="margin:.25rem 0 0">الإطار حوالين القطعة اللي المفروض تتحرك، والسهم بيوضّح فين تروح.</p>
+    <div class="sh-row" style="margin-top:.6rem;gap:.35rem;flex-wrap:wrap">
+      <button class="sh-btn sh-btn-ghost sh-btn-sm" id="bdShow" type="button">شوف الحل</button>
+      <button class="sh-btn sh-btn-primary sh-btn-sm" id="bdNext" type="button" disabled>التالي</button>
+      <button class="sh-btn sh-btn-ghost sh-btn-sm" id="bdClose" type="button" style="margin-inline-start:auto">اقفل</button>
+    </div>`);
+
+  const numEl = m.el.querySelector('#bdNum');
+  const scoreEl = m.el.querySelector('#bdScore');
+  const whereEl = m.el.querySelector('#bdWhere');
+  const wrap = m.el.querySelector('#bdWrap');
+  const statusEl = m.el.querySelector('#bdStatus');
+  const nextBtn = m.el.querySelector('#bdNext');
+  const showBtn = m.el.querySelector('#bdShow');
+  const noteEl = m.el.querySelector('#bdNote');
+
+  let idx = 0;
+  let right = 0;
+  let answered = false;
+  let board = null;
+  let dead = false;
+
+  const setStatus = (t, cls) => { statusEl.textContent = t; statusEl.className = 'sh-small ' + (cls || ''); };
+
+  function load() {
+    answered = false;
+    const r = list[idx];
+    const mover = r.color === 'b' ? 'b' : 'w';
+    numEl.textContent = AR(idx + 1) + ' من ' + AR(list.length);
+    scoreEl.textContent = AR(right) + ' صح';
+    whereEl.textContent = 'النقلة ' + AR(r.number) + (mover === 'w' ? ' للأبيض' : ' للأسود') + ' — اللي لعبتها كانت: ' + (r.arSan || r.san || '—');
+    wrap.innerHTML = '<div id="bdBoard"></div>';
+    const host = wrap.querySelector('#bdBoard');
+    const game = new Chess(r.fenBefore);
+    board = new Board(host, {
+      game,
+      playerColor: mover,
+      orientation: mover,
+      onMove: () => check(),
+    });
+    nextBtn.disabled = true;
+    nextBtn.textContent = idx === list.length - 1 ? 'خلص' : 'التالي';
+    showBtn.disabled = false;
+    if (noteEl) noteEl.hidden = true;
+    setStatus('دورك. إنت ' + (mover === 'w' ? 'الأبيض' : 'الأسود') + '.', '');
+  }
+
+  function check() {
+    if (answered || !board) return;
+    answered = true;
+    const r = list[idx];
+    const hist = board.game.history;
+    const mv = hist.length ? hist[hist.length - 1].move : null;
+    const uci = mv ? uciOf(mv) : '';
+    board.setInteractive(false);
+    showBtn.disabled = true;
+    if (uci && uci === r.bestUci) {
+      right++;
+      setStatus('صح — دي النقلة اللي المحرك شافها أحسن.', 'good');
+    } else {
+      board.setMark(r.bestFrom);
+      board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
+      if (noteEl) noteEl.hidden = false;
+      setStatus('مش أحسن اختيار. المحرك كان بيفضّل ' + (r.bestArSan || r.bestSan || 'نقلة تانية') + ' (السهم الأخضر).', 'bad');
+    }
+    scoreEl.textContent = AR(right) + ' صح';
+    nextBtn.disabled = false;
+  }
+
+  showBtn.addEventListener('click', () => {
+    if (answered || !board) return;
+    answered = true;
+    const r = list[idx];
+    board.setInteractive(false);
+    board.setMark(r.bestFrom);
+    board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
+    if (noteEl) noteEl.hidden = false;
+    showBtn.disabled = true;
+    nextBtn.disabled = false;
+    setStatus('الحل: ' + (r.bestArSan || r.bestSan || '—') + ' (السهم الأخضر). مش محسوبة عليك.', 'sh-muted');
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (idx >= list.length - 1) {
+      wrap.innerHTML = '';
+      numEl.textContent = 'خلصت';
+      scoreEl.textContent = AR(right) + ' من ' + AR(list.length) + ' صح';
+      whereEl.textContent = '';
+      showBtn.disabled = true;
+      nextBtn.disabled = true;
+      setStatus(right === list.length ? 'كل المواضع صح. تحفة.' : 'المواضع دي محتاجة مراجعة. اتعلمها من درس النهايات أو التمارين، وارجع للتحليل تاني.', right === list.length ? 'good' : '');
+      if (typeof opts.onFinish === 'function') opts.onFinish({ right, total: list.length });
+      return;
+    }
+    idx++;
+    load();
+  });
+
+  m.el.querySelector('#bdClose').addEventListener('click', () => { dead = true; m.close(); });
+  m.el.addEventListener('click', (e) => {
+    if (e.target === m.el || (e.target.closest && e.target.closest('.sh-modal-x'))) { dead = true; if (typeof opts.onClose === 'function') opts.onClose({ right, total: list.length }); }
+  }, true);
+
+  load();
+  return { list };
+}
+
+return { saveBlunderRows, loadBlunderRows, openBlunderDrill, BD_KEY };
+})();
+
 __m["page-progress.js"] = (function(){
 /* تقدّمي: النقاط، الإنجازات، وإحصاءات */
 const { store } = __m["store.js"];
@@ -20374,6 +20541,7 @@ const { ring, arabicNumber: arN } = __m["ui.js"];
 const { icon } = __m["icons.js"];
 const { allNotes } = __m["notes.js"];
 const { COURSES } = __m["data-courses.js"];
+const { openBlunderDrill, loadBlunderRows } = __m["blunderdrill.js"];
 
 const cnt = (o) => Object.keys(o || {}).length;
 const chaptersDone = (d) => Object.values(d.books || {}).reduce((a, b) => a + cnt(b), 0);
@@ -20470,6 +20638,7 @@ const ACHIEVEMENTS = [
 ];
 
 function render(root, ctx) {
+  const blunderRows = loadBlunderRows();
   const data = store.all();
   const lessonsDone = cnt(data.lessons);
   const puzzlesDone = cnt(data.puzzles);
@@ -20553,14 +20722,19 @@ function render(root, ctx) {
     <div class="sh-card" style="margin-top:1rem">
       <div class="sh-between" style="margin-bottom:.5rem">
         <b>اللي محتاج شغل</b>
-        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0))}</span>
+        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0))}</span>
       </div>
-      ${weakThemes.length || drillsLeft ? `<div class="wk-list">
+      ${weakThemes.length || drillsLeft || blunderRows.length ? `<div class="wk-list">
         ${weakThemes.map(([th, n]) => `<a class="wk-row" href="#/puzzles?t=${encodeURIComponent(th)}">
           <b>${th}</b>
           <span>${arN(n)} ${n === 1 ? 'مسألة غلط' : 'مسائل غلط'} في النوع ده</span>
           <span class="wk-go">راجع ←</span>
         </a>`).join('')}
+        ${blunderRows.length ? `<a class="wk-row" href="#/analyze" data-bd="1">
+          <b>تدريب على الغلطات</b>
+          <span>${arN(blunderRows.length)} ${blunderRows.length === 1 ? 'موضع' : 'مواضع'} من آخر تحليل ليك</span>
+          <span class="wk-go">اتدرّب ←</span>
+        </a>` : ''}
         ${drillsLeft ? `<a class="wk-row" href="#/play">
           <b>تدريب النهايات</b>
           <span>${arN(drillsLeft)} ${drillsLeft === 1 ? 'تدريب لعبته وما كسبتوش' : 'تدريبات لعبتها وما كسبتهاش'}</span>
@@ -20627,6 +20801,14 @@ function render(root, ctx) {
       <div class="sh-between"><b>ملاحظاتي</b><span class="sh-chip">${arN(notes.length)}</span></div>
       ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
     </div>`;
+
+  const bdRow = root.querySelector('[data-bd]');
+  if (bdRow) {
+    bdRow.addEventListener('click', (e) => {
+      e.preventDefault();
+      openBlunderDrill(blunderRows, {});
+    });
+  }
 }
 
 return { render };
@@ -20964,149 +21146,6 @@ function mountImageImport(host, hooks) {
 return { validateFen, mountImageImport };
 })();
 
-__m["blunderdrill.js"] = (function(){
-/* اتدرّب على غلطاتك: نفس المواضع اللي المحرك شاف فيها نقلة أحسن، تلعبها إنت */
-const { Board } = __m["board.js"];
-const { Chess, sqName } = __m["engine.js"];
-const { modal } = __m["ui.js"];
-
-const AR = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-const BEST = '#4F8A2E';
-const MAX = 8;
-
-function uciOf(mv) {
-  return sqName(mv.from) + sqName(mv.to) + ({ 5: 'q', 4: 'r', 3: 'b', 2: 'n' }[mv.promo] || '');
-}
-
-/* rows = صفوف التحليل (فيها fenBefore و bestUci)، والترتيب بأكبر خسارة الأول */
-function openBlunderDrill(rows, opts = {}) {
-  const list = (rows || [])
-    .filter((r) => r && r.fenBefore && r.bestUci && r.bestFrom != null && r.bestTo != null)
-    .slice()
-    .sort((a, b) => (b.lossW || 0) - (a.lossW || 0))
-    .slice(0, MAX);
-  if (!list.length) return null;
-
-  const m = modal(`
-    <h3 style="margin:0 0 .3rem">اتدرّب على غلطاتك</h3>
-    <p class="sh-small sh-muted" style="margin:0 0 .6rem">دي مواضع من مباراتك إنت. المحرك شاف فيها نقلة أحسن من اللي لعبتها — جرّب تلاقيها بنفسك.</p>
-    <div class="sh-row" style="gap:.35rem;margin-bottom:.4rem;flex-wrap:wrap">
-      <span class="sh-chip" id="bdNum">—</span>
-      <span class="sh-chip" id="bdScore">—</span>
-    </div>
-    <p class="sh-small sh-muted" id="bdWhere" style="margin:0 0 .5rem">—</p>
-    <div id="bdWrap"></div>
-    <p class="sh-small" id="bdStatus" role="status" style="margin:.5rem 0 0">دورك.</p>
-    <p class="sh-small sh-muted" id="bdNote" hidden style="margin:.25rem 0 0">الإطار حوالين القطعة اللي المفروض تتحرك، والسهم بيوضّح فين تروح.</p>
-    <div class="sh-row" style="margin-top:.6rem;gap:.35rem;flex-wrap:wrap">
-      <button class="sh-btn sh-btn-ghost sh-btn-sm" id="bdShow" type="button">شوف الحل</button>
-      <button class="sh-btn sh-btn-primary sh-btn-sm" id="bdNext" type="button" disabled>التالي</button>
-      <button class="sh-btn sh-btn-ghost sh-btn-sm" id="bdClose" type="button" style="margin-inline-start:auto">اقفل</button>
-    </div>`);
-
-  const numEl = m.el.querySelector('#bdNum');
-  const scoreEl = m.el.querySelector('#bdScore');
-  const whereEl = m.el.querySelector('#bdWhere');
-  const wrap = m.el.querySelector('#bdWrap');
-  const statusEl = m.el.querySelector('#bdStatus');
-  const nextBtn = m.el.querySelector('#bdNext');
-  const showBtn = m.el.querySelector('#bdShow');
-  const noteEl = m.el.querySelector('#bdNote');
-
-  let idx = 0;
-  let right = 0;
-  let answered = false;
-  let board = null;
-  let dead = false;
-
-  const setStatus = (t, cls) => { statusEl.textContent = t; statusEl.className = 'sh-small ' + (cls || ''); };
-
-  function load() {
-    answered = false;
-    const r = list[idx];
-    const mover = r.color === 'b' ? 'b' : 'w';
-    numEl.textContent = AR(idx + 1) + ' من ' + AR(list.length);
-    scoreEl.textContent = AR(right) + ' صح';
-    whereEl.textContent = 'النقلة ' + AR(r.number) + (mover === 'w' ? ' للأبيض' : ' للأسود') + ' — اللي لعبتها كانت: ' + (r.arSan || r.san || '—');
-    wrap.innerHTML = '<div id="bdBoard"></div>';
-    const host = wrap.querySelector('#bdBoard');
-    const game = new Chess(r.fenBefore);
-    board = new Board(host, {
-      game,
-      playerColor: mover,
-      orientation: mover,
-      onMove: () => check(),
-    });
-    nextBtn.disabled = true;
-    nextBtn.textContent = idx === list.length - 1 ? 'خلص' : 'التالي';
-    showBtn.disabled = false;
-    if (noteEl) noteEl.hidden = true;
-    setStatus('دورك. إنت ' + (mover === 'w' ? 'الأبيض' : 'الأسود') + '.', '');
-  }
-
-  function check() {
-    if (answered || !board) return;
-    answered = true;
-    const r = list[idx];
-    const hist = board.game.history;
-    const mv = hist.length ? hist[hist.length - 1].move : null;
-    const uci = mv ? uciOf(mv) : '';
-    board.setInteractive(false);
-    showBtn.disabled = true;
-    if (uci && uci === r.bestUci) {
-      right++;
-      setStatus('صح — دي النقلة اللي المحرك شافها أحسن.', 'good');
-    } else {
-      board.setMark(r.bestFrom);
-      board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
-      if (noteEl) noteEl.hidden = false;
-      setStatus('مش أحسن اختيار. المحرك كان بيفضّل ' + (r.bestArSan || r.bestSan || 'نقلة تانية') + ' (السهم الأخضر).', 'bad');
-    }
-    scoreEl.textContent = AR(right) + ' صح';
-    nextBtn.disabled = false;
-  }
-
-  showBtn.addEventListener('click', () => {
-    if (answered || !board) return;
-    answered = true;
-    const r = list[idx];
-    board.setInteractive(false);
-    board.setMark(r.bestFrom);
-    board.setArrows([{ from: r.bestFrom, to: r.bestTo, color: BEST }]);
-    if (noteEl) noteEl.hidden = false;
-    showBtn.disabled = true;
-    nextBtn.disabled = false;
-    setStatus('الحل: ' + (r.bestArSan || r.bestSan || '—') + ' (السهم الأخضر). مش محسوبة عليك.', 'sh-muted');
-  });
-
-  nextBtn.addEventListener('click', () => {
-    if (idx >= list.length - 1) {
-      wrap.innerHTML = '';
-      numEl.textContent = 'خلصت';
-      scoreEl.textContent = AR(right) + ' من ' + AR(list.length) + ' صح';
-      whereEl.textContent = '';
-      showBtn.disabled = true;
-      nextBtn.disabled = true;
-      setStatus(right === list.length ? 'كل المواضع صح. تحفة.' : 'المواضع دي محتاجة مراجعة. اتعلمها من درس النهايات أو التمارين، وارجع للتحليل تاني.', right === list.length ? 'good' : '');
-      if (typeof opts.onFinish === 'function') opts.onFinish({ right, total: list.length });
-      return;
-    }
-    idx++;
-    load();
-  });
-
-  m.el.querySelector('#bdClose').addEventListener('click', () => { dead = true; m.close(); });
-  m.el.addEventListener('click', (e) => {
-    if (e.target === m.el || (e.target.closest && e.target.closest('.sh-modal-x'))) { dead = true; if (typeof opts.onClose === 'function') opts.onClose({ right, total: list.length }); }
-  }, true);
-
-  load();
-  return { list };
-}
-
-return { openBlunderDrill };
-})();
-
 __m["page-analyze.js"] = (function(){
 /* التحليل: لينك أو PGN → مراجعة المباراة على رقعة حيّة بمحرك Stockfish */
 const { boardSettingsHTML, bindBoardSettings } = __m["boardprefs.js"];
@@ -21119,7 +21158,7 @@ const { store } = __m["store.js"];
 const { toast } = __m["ui.js"];
 const { icon } = __m["icons.js"];
 const { mountImageImport } = __m["posedit.js"];
-const { openBlunderDrill } = __m["blunderdrill.js"];
+const { openBlunderDrill, saveBlunderRows } = __m["blunderdrill.js"];
 const { coachMove, coachPosition, pvSan, evalPhrase } = __m["livecoach.js"];
 const { fetchChesscomGame } = __m["chesscom.js"];
 const { CLS, winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, evalGame } = __m["gamestats.js"];
@@ -21410,6 +21449,7 @@ function render(root, ctx) {
     const accW = sum.w.acc;
     const accB = sum.b.acc;
     const bad = rows.filter((r) => r.key === 'blunder' || r.key === 'mistake');
+    saveBlunderRows(bad);
     const counts = {
       brilliant: rows.filter((r) => r.key === 'brilliant').length,
       blunder: rows.filter((r) => r.key === 'blunder').length,
