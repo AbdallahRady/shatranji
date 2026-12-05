@@ -1241,6 +1241,16 @@ main h1:not(.tb-h1)::after,
 .nt-list a:hover b { color: var(--brand); }
 .nt-list a span { color: var(--muted); font-size: .82rem; }
 
+/* اللي محتاج شغل (صفحة تقدّمي) */
+.wk-list { display: flex; flex-direction: column; margin-top: .3rem; }
+.wk-row { display: grid; grid-template-columns: 1fr auto; gap: .1rem .6rem; padding: .55rem 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none !important; }
+.wk-row:first-child { border-top: 0; }
+.wk-row b { font-size: .95rem; }
+.wk-row span { color: var(--muted); font-size: .82rem; grid-column: 1; }
+.wk-row .wk-go { color: var(--brand-2); font-weight: 700; grid-column: 2; grid-row: 1 / span 2; align-self: center; white-space: nowrap; }
+.wk-row:hover b, .wk-row:hover .wk-go { color: var(--brand); }
+:root[data-theme='dark'] .wk-row .wk-go { color: var(--brand); }
+
 /* المكتبة بالسلاسل */
 .lib-series { margin-bottom: 1.6rem; }
 .lib-series .sh-section-title { margin: 1.4rem 0 .8rem; }
@@ -20505,6 +20515,20 @@ function render(root, ctx) {
     return { title: k, href: '#/', text };
   });
 
+  /* اللي محتاج شغل: أنواع التمارين اللي فيها غلطات + تدريبات النهاية اللي اتلعبت وما اتكسبتش (كله من بيانات المتصفح) */
+  const wrongIds = Object.keys(store.get('pzWrong', {}) || {});
+  const wrongByTheme = {};
+  wrongIds.forEach((id) => {
+    const pz = PUZZLES.find((x) => x.id === id);
+    if (!pz) return;
+    wrongByTheme[pz.theme] = (wrongByTheme[pz.theme] || 0) + 1;
+  });
+  const weakThemes = Object.entries(wrongByTheme).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const drillStats = store.get('playposStats', {}) || {};
+  const drillsPlayed = Object.values(drillStats).filter((r) => r && r.p > 0).length;
+  const drillsWon = Object.values(drillStats).filter((r) => r && r.w > 0).length;
+  const drillsLeft = Math.max(0, drillsPlayed - drillsWon);
+
   root.innerHTML = `
     <h1>تقدّمي</h1>
     <div class="sh-grid sh-grid-4">
@@ -20524,6 +20548,25 @@ function render(root, ctx) {
         <div class="sh-card-ico" style="margin:0 auto .4rem">${icon('medal')}</div>
         <div class="sh-small sh-muted">نقاطك</div><b>${arN(data.xp || 0)}</b>
       </div>
+    </div>
+
+    <div class="sh-card" style="margin-top:1rem">
+      <div class="sh-between" style="margin-bottom:.5rem">
+        <b>اللي محتاج شغل</b>
+        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0))}</span>
+      </div>
+      ${weakThemes.length || drillsLeft ? `<div class="wk-list">
+        ${weakThemes.map(([th, n]) => `<a class="wk-row" href="#/puzzles?t=${encodeURIComponent(th)}">
+          <b>${th}</b>
+          <span>${arN(n)} ${n === 1 ? 'مسألة غلط' : 'مسائل غلط'} في النوع ده</span>
+          <span class="wk-go">راجع ←</span>
+        </a>`).join('')}
+        ${drillsLeft ? `<a class="wk-row" href="#/play">
+          <b>تدريب النهايات</b>
+          <span>${arN(drillsLeft)} ${drillsLeft === 1 ? 'تدريب لعبته وما كسبتوش' : 'تدريبات لعبتها وما كسبتهاش'}</span>
+          <span class="wk-go">العب ←</span>
+        </a>` : ''}
+      </div>` : `<p class="sh-small sh-muted" style="margin:.2rem 0 0">لسه مفيش بيانات كفاية. حلّ تمارين والعب تدريب نهاية، والكارت ده هيقولك إيه اللي محتاج ترجع له.</p>`}
     </div>
 
     <div class="sh-card" style="margin-top:1rem">
@@ -22801,8 +22844,17 @@ function render(root, ctx) {
   root.querySelector('#dailyBtn').addEventListener('click', () => go(dailyIndex()));
   root.querySelector('#weekBtn').addEventListener('click', () => go(weeklyIndex()));
   const wantP = ctx && ctx.params && ctx.params.get('p');
+  const wantT = ctx && ctx.params ? ctx.params.get('t') : null;
   const wantIdx = wantP ? PUZZLES.findIndex((x) => x.id === wantP) : -1;
-  go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
+  /* ?t=<النوع> بيفتح الصفحة على نوع معيّن، عشان لينكات «اللي محتاج شغل» توصل للتمرين الصح */
+  if (wantT && themes.includes(wantT)) {
+    filterTheme = wantT;
+    root.querySelectorAll('#pzThemes [data-th]').forEach((b) => b.classList.toggle('is-on', b.dataset.th === filterTheme));
+    const first = visibleList()[0];
+    go(wantIdx >= 0 ? wantIdx : first != null ? first : 0);
+  } else {
+    go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
+  }
   paintDaily();
   paintWeek();
   paintFilter();

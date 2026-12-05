@@ -399,8 +399,17 @@ export function render(root, ctx) {
   root.querySelector('#dailyBtn').addEventListener('click', () => go(dailyIndex()));
   root.querySelector('#weekBtn').addEventListener('click', () => go(weeklyIndex()));
   const wantP = ctx && ctx.params && ctx.params.get('p');
+  const wantT = ctx && ctx.params ? ctx.params.get('t') : null;
   const wantIdx = wantP ? PUZZLES.findIndex((x) => x.id === wantP) : -1;
-  go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
+  /* ?t=<النوع> بيفتح الصفحة على نوع معيّن، عشان لينكات «اللي محتاج شغل» توصل للتمرين الصح */
+  if (wantT && themes.includes(wantT)) {
+    filterTheme = wantT;
+    root.querySelectorAll('#pzThemes [data-th]').forEach((b) => b.classList.toggle('is-on', b.dataset.th === filterTheme));
+    const first = visibleList()[0];
+    go(wantIdx >= 0 ? wantIdx : first != null ? first : 0);
+  } else {
+    go(wantIdx >= 0 ? wantIdx : ctx && ctx.params && ctx.params.get('d') === 'today' ? dailyIndex() : 0);
+  }
   paintDaily();
   paintWeek();
   paintFilter();

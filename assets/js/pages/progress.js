@@ -148,6 +148,20 @@ export function render(root, ctx) {
     return { title: k, href: '#/', text };
   });
 
+  /* اللي محتاج شغل: أنواع التمارين اللي فيها غلطات + تدريبات النهاية اللي اتلعبت وما اتكسبتش (كله من بيانات المتصفح) */
+  const wrongIds = Object.keys(store.get('pzWrong', {}) || {});
+  const wrongByTheme = {};
+  wrongIds.forEach((id) => {
+    const pz = PUZZLES.find((x) => x.id === id);
+    if (!pz) return;
+    wrongByTheme[pz.theme] = (wrongByTheme[pz.theme] || 0) + 1;
+  });
+  const weakThemes = Object.entries(wrongByTheme).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const drillStats = store.get('playposStats', {}) || {};
+  const drillsPlayed = Object.values(drillStats).filter((r) => r && r.p > 0).length;
+  const drillsWon = Object.values(drillStats).filter((r) => r && r.w > 0).length;
+  const drillsLeft = Math.max(0, drillsPlayed - drillsWon);
+
   root.innerHTML = `
     <h1>تقدّمي</h1>
     <div class="sh-grid sh-grid-4">
@@ -167,6 +181,25 @@ export function render(root, ctx) {
         <div class="sh-card-ico" style="margin:0 auto .4rem">${icon('medal')}</div>
         <div class="sh-small sh-muted">نقاطك</div><b>${arN(data.xp || 0)}</b>
       </div>
+    </div>
+
+    <div class="sh-card" style="margin-top:1rem">
+      <div class="sh-between" style="margin-bottom:.5rem">
+        <b>اللي محتاج شغل</b>
+        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0))}</span>
+      </div>
+      ${weakThemes.length || drillsLeft ? `<div class="wk-list">
+        ${weakThemes.map(([th, n]) => `<a class="wk-row" href="#/puzzles?t=${encodeURIComponent(th)}">
+          <b>${th}</b>
+          <span>${arN(n)} ${n === 1 ? 'مسألة غلط' : 'مسائل غلط'} في النوع ده</span>
+          <span class="wk-go">راجع ←</span>
+        </a>`).join('')}
+        ${drillsLeft ? `<a class="wk-row" href="#/play">
+          <b>تدريب النهايات</b>
+          <span>${arN(drillsLeft)} ${drillsLeft === 1 ? 'تدريب لعبته وما كسبتوش' : 'تدريبات لعبتها وما كسبتهاش'}</span>
+          <span class="wk-go">العب ←</span>
+        </a>` : ''}
+      </div>` : `<p class="sh-small sh-muted" style="margin:.2rem 0 0">لسه مفيش بيانات كفاية. حلّ تمارين والعب تدريب نهاية، والكارت ده هيقولك إيه اللي محتاج ترجع له.</p>`}
     </div>
 
     <div class="sh-card" style="margin-top:1rem">
