@@ -21527,6 +21527,12 @@ const endTrainDoneText = () => {
   return done ? `خلصت ${done} من ${PRACTICE.length}` : `0 من ${PRACTICE.length}`;
 };
 
+/* أزرار التدريب: اللي خلصته بياخد علامة صح ولون أساسي، عشان تشوف فاضل إيه */
+const endTrainButtons = () => PRACTICE.map((p, i) => {
+  const done = playWon(p.fen);
+  return `<button class="sh-btn ${done ? 'sh-btn-primary' : 'sh-btn-ghost'} sh-btn-sm" type="button" data-practice="${i}" title="${done ? 'خلصتها' : 'لسه ما خلصتهاش'}">${done ? icon('check') + ' ' : ''}${p.title}</button>`;
+}).join('');
+
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -21603,9 +21609,7 @@ function render(root, ctx) {
           <span class="sh-chip" id="endTrainDone">${endTrainDoneText()}</span>
         </div>
         <p class="sh-small sh-muted" style="margin:.3rem 0 .5rem">نهايات صغيرة تلعبها ضد البوت لحد ما تقفلها. العدّاد بيحسب اللي لعبته واللي كسبته.</p>
-        <div class="sh-row" style="gap:.4rem;flex-wrap:wrap">
-          ${PRACTICE.map((p, i) => `<button class="sh-btn sh-btn-ghost sh-btn-sm" type="button" data-practice="${i}">${p.title}</button>`).join('')}
-        </div>
+        <div class="sh-row" id="endTrainRow" style="gap:.4rem;flex-wrap:wrap">${endTrainButtons()}</div>
         ${PRACTICE.map((p) => playStatsLine(p.fen)).join('')}
       </div>
 
@@ -22149,6 +22153,8 @@ function render(root, ctx) {
     openPlayPos({ fen: p.fen, title: p.title, goal: p.goal, onClose: () => {
       const chip = root.querySelector('#endTrainDone');
       if (chip) chip.textContent = endTrainDoneText();
+      const row = root.querySelector('#endTrainRow');
+      if (row) row.innerHTML = endTrainButtons();
     } });
   });
   root.querySelector('#sideBtn').addEventListener('click', () => newGame('random'));
