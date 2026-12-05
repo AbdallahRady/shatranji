@@ -9109,6 +9109,8 @@ function playStatsText(fen) {
   return 'لعبت الموقف ده ' + cnt(s.p) + (s.w ? ' — كسبت ' + cnt(s.w) : '') + (s.d ? ' — وتعادلت ' + cnt(s.d) : '') + '.';
 }
 
+function playWon(fen) { return statsOf(fen).w > 0; }
+
 function playStatsLine(fen) {
   const t = playStatsText(fen);
   return '<p class="sh-small sh-muted pi-stats" data-pistats="' + keyOf(fen) + '" style="margin:.45rem 0 0"' + (t ? '' : ' hidden') + '>' + t + '</p>';
@@ -9146,6 +9148,7 @@ function openPlayPos(opts = {}) {
   if (!fen0) return null;
   const title = opts.title || 'الموقف';
   const goal = opts.goal || 'إنت الأبيض والبوت بيدافع. الهدف: كش مات.';
+  const onClose = typeof opts.onClose === 'function' ? opts.onClose : null;
   const m = modal(`
     <h3 style="margin:0 0 .3rem">العب الموقف ده</h3>
     <p class="sh-small sh-muted" style="margin:0 0 .6rem">${title} — ${goal}</p>
@@ -9209,14 +9212,14 @@ function openPlayPos(opts = {}) {
     setStatus('دورك.', '');
   });
   const finish = () => { if (moved && !settled) bump(fen0, 'p'); };
-  m.el.querySelector('#piClose').addEventListener('click', () => { dead = true; finish(); m.close(); });
+  m.el.querySelector('#piClose').addEventListener('click', () => { dead = true; finish(); m.close(); if (onClose) onClose(); });
   m.el.addEventListener('click', (e) => {
-    if (e.target === m.el || (e.target.closest && e.target.closest('.sh-modal-x'))) { dead = true; finish(); }
+    if (e.target === m.el || (e.target.closest && e.target.closest('.sh-modal-x'))) { dead = true; finish(); if (onClose) onClose(); }
   }, true);
   return null;
 }
 
-return { playStatsText, playStatsLine, playGoal, openPlayPos };
+return { playStatsText, playWon, playStatsLine, playGoal, openPlayPos };
 })();
 
 __m["notes.js"] = (function(){
@@ -21507,7 +21510,7 @@ const { judgePly, evalGame, lightRows, summarizeGame, summaryHTML, CLS } = __m["
 const { parsePgn } = __m["analysis.js"];
 const { pieceName } = __m["coach.js"];
 const { pieceSVG } = __m["pieces.js"];
-const { openPlayPos, playStatsLine } = __m["playpos.js"];
+const { openPlayPos, playStatsLine, playWon } = __m["playpos.js"];
 
 /* تدريب النهايات: أوضاع صغيرة تتلعب ضد البوت، والعدّاد من playposStats */
 const PRACTICE = [
@@ -21518,6 +21521,12 @@ const PRACTICE = [
   { title: 'ملك وفيلين ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B2B2 w - - 0 1', goal: 'الهدف: كش مات بالفيلين. مشي الفيلين جنب بعض عشان يزحزحوا الملك.' },
   { title: 'ملك ورخين ضد ملك', fen: '8/8/8/4k3/8/8/8/K5RR w - - 0 1', goal: 'الهدف: كش مات بالرخين. رخ بيقص صف ورخ بيدّي الكش.' },
 ];
+
+const endTrainDoneText = () => {
+  const done = PRACTICE.filter((p) => playWon(p.fen)).length;
+  return done ? `خلصت ${done} من ${PRACTICE.length}` : `0 من ${PRACTICE.length}`;
+};
+
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -21589,7 +21598,10 @@ function render(root, ctx) {
       </div>
 
       <div class="sh-card" style="padding:.7rem" id="endTrainCard">
-        <b class="sh-small">تدريب النهايات</b>
+        <div class="sh-between" style="margin-bottom:.2rem">
+          <b class="sh-small">تدريب النهايات</b>
+          <span class="sh-chip" id="endTrainDone">${endTrainDoneText()}</span>
+        </div>
         <p class="sh-small sh-muted" style="margin:.3rem 0 .5rem">نهايات صغيرة تلعبها ضد البوت لحد ما تقفلها. العدّاد بيحسب اللي لعبته واللي كسبته.</p>
         <div class="sh-row" style="gap:.4rem;flex-wrap:wrap">
           ${PRACTICE.map((p, i) => `<button class="sh-btn sh-btn-ghost sh-btn-sm" type="button" data-practice="${i}">${p.title}</button>`).join('')}
@@ -22133,7 +22145,11 @@ function render(root, ctx) {
     const btn = e.target.closest('[data-practice]');
     if (!btn) return;
     const p = PRACTICE[Number(btn.dataset.practice)];
-    if (p) openPlayPos({ fen: p.fen, title: p.title, goal: p.goal });
+    if (!p) return;
+    openPlayPos({ fen: p.fen, title: p.title, goal: p.goal, onClose: () => {
+      const chip = root.querySelector('#endTrainDone');
+      if (chip) chip.textContent = endTrainDoneText();
+    } });
   });
   root.querySelector('#sideBtn').addEventListener('click', () => newGame('random'));
   root.querySelector('#flipBtn').addEventListener('click', () => state.board.flip());

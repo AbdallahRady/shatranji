@@ -22,6 +22,8 @@ export function playStatsText(fen) {
   return 'لعبت الموقف ده ' + cnt(s.p) + (s.w ? ' — كسبت ' + cnt(s.w) : '') + (s.d ? ' — وتعادلت ' + cnt(s.d) : '') + '.';
 }
 
+export function playWon(fen) { return statsOf(fen).w > 0; }
+
 export function playStatsLine(fen) {
   const t = playStatsText(fen);
   return '<p class="sh-small sh-muted pi-stats" data-pistats="' + keyOf(fen) + '" style="margin:.45rem 0 0"' + (t ? '' : ' hidden') + '>' + t + '</p>';
@@ -59,6 +61,7 @@ export function openPlayPos(opts = {}) {
   if (!fen0) return null;
   const title = opts.title || 'الموقف';
   const goal = opts.goal || 'إنت الأبيض والبوت بيدافع. الهدف: كش مات.';
+  const onClose = typeof opts.onClose === 'function' ? opts.onClose : null;
   const m = modal(`
     <h3 style="margin:0 0 .3rem">العب الموقف ده</h3>
     <p class="sh-small sh-muted" style="margin:0 0 .6rem">${title} — ${goal}</p>
@@ -122,9 +125,9 @@ export function openPlayPos(opts = {}) {
     setStatus('دورك.', '');
   });
   const finish = () => { if (moved && !settled) bump(fen0, 'p'); };
-  m.el.querySelector('#piClose').addEventListener('click', () => { dead = true; finish(); m.close(); });
+  m.el.querySelector('#piClose').addEventListener('click', () => { dead = true; finish(); m.close(); if (onClose) onClose(); });
   m.el.addEventListener('click', (e) => {
-    if (e.target === m.el || (e.target.closest && e.target.closest('.sh-modal-x'))) { dead = true; finish(); }
+    if (e.target === m.el || (e.target.closest && e.target.closest('.sh-modal-x'))) { dead = true; finish(); if (onClose) onClose(); }
   }, true);
   return null;
 }

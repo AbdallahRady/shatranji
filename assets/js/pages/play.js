@@ -15,7 +15,7 @@ import { judgePly, evalGame, lightRows, summarizeGame, summaryHTML, CLS } from '
 import { parsePgn } from '../analysis.js';
 import { pieceName } from '../coach.js';
 import { pieceSVG } from '../pieces.js';
-import { openPlayPos, playStatsLine } from '../playpos.js';
+import { openPlayPos, playStatsLine, playWon } from '../playpos.js';
 
 /* تدريب النهايات: أوضاع صغيرة تتلعب ضد البوت، والعدّاد من playposStats */
 const PRACTICE = [
@@ -26,6 +26,12 @@ const PRACTICE = [
   { title: 'ملك وفيلين ضد ملك', fen: '8/8/8/4k3/8/8/8/K1B2B2 w - - 0 1', goal: 'الهدف: كش مات بالفيلين. مشي الفيلين جنب بعض عشان يزحزحوا الملك.' },
   { title: 'ملك ورخين ضد ملك', fen: '8/8/8/4k3/8/8/8/K5RR w - - 0 1', goal: 'الهدف: كش مات بالرخين. رخ بيقص صف ورخ بيدّي الكش.' },
 ];
+
+const endTrainDoneText = () => {
+  const done = PRACTICE.filter((p) => playWon(p.fen)).length;
+  return done ? `خلصت ${done} من ${PRACTICE.length}` : `0 من ${PRACTICE.length}`;
+};
+
 
 const RESULT_TEXT = {
   checkmate: 'كش مات',
@@ -97,7 +103,10 @@ export function render(root, ctx) {
       </div>
 
       <div class="sh-card" style="padding:.7rem" id="endTrainCard">
-        <b class="sh-small">تدريب النهايات</b>
+        <div class="sh-between" style="margin-bottom:.2rem">
+          <b class="sh-small">تدريب النهايات</b>
+          <span class="sh-chip" id="endTrainDone">${endTrainDoneText()}</span>
+        </div>
         <p class="sh-small sh-muted" style="margin:.3rem 0 .5rem">نهايات صغيرة تلعبها ضد البوت لحد ما تقفلها. العدّاد بيحسب اللي لعبته واللي كسبته.</p>
         <div class="sh-row" style="gap:.4rem;flex-wrap:wrap">
           ${PRACTICE.map((p, i) => `<button class="sh-btn sh-btn-ghost sh-btn-sm" type="button" data-practice="${i}">${p.title}</button>`).join('')}
@@ -641,7 +650,11 @@ export function render(root, ctx) {
     const btn = e.target.closest('[data-practice]');
     if (!btn) return;
     const p = PRACTICE[Number(btn.dataset.practice)];
-    if (p) openPlayPos({ fen: p.fen, title: p.title, goal: p.goal });
+    if (!p) return;
+    openPlayPos({ fen: p.fen, title: p.title, goal: p.goal, onClose: () => {
+      const chip = root.querySelector('#endTrainDone');
+      if (chip) chip.textContent = endTrainDoneText();
+    } });
   });
   root.querySelector('#sideBtn').addEventListener('click', () => newGame('random'));
   root.querySelector('#flipBtn').addEventListener('click', () => state.board.flip());
