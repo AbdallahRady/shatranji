@@ -1,6 +1,6 @@
 /* العب الموقف ده: نفس وضع التمرين، بس ضد البوت — البوت بيدافع وإنت بتحاول تقفلها */
 import { Board } from './board.js';
-import { Chess, BLACK } from './engine.js';
+import { Chess, BLACK, WHITE, colorOf } from './engine.js';
 import { botMove } from './sf.js';
 import { modal } from './ui.js';
 import { store } from './store.js';
@@ -75,9 +75,18 @@ export function openPlayPos(opts = {}) {
   const statusEl = m.el.querySelector('#piStatus');
   const game = new Chess(fen0);
   let dead = false;
-  let moved = false, settled = false;
+  let moved = false, settled = false, promoted = false;
   const setStatus = (t, cls) => { statusEl.textContent = t; statusEl.className = 'sh-small ' + (cls || ''); };
-  const board = new Board(host, { game, playerColor: 'w', onMove: () => { moved = true; after(); } });
+  const board = new Board(host, {
+    game,
+    playerColor: 'w',
+    onMove: (mv) => {
+      moved = true;
+      /* ترقية البيدق = النهاية دي كسبانة، مش لازم توصل مات */
+      if (mv && colorOf(mv.piece) === WHITE && (mv.promo || mv.flag === 'promo')) promoted = true;
+      after();
+    },
+  });
 
   function after() {
     const st = game.status();
@@ -85,20 +94,29 @@ export function openPlayPos(opts = {}) {
       board.setInteractive(false);
       if (!settled) {
         settled = true;
+        const drawish = st.reason === 'stalemate' || st.reason === 'material' || st.reason === 'fifty' || st.reason === 'repetition';
         bump(fen0, 'p');
-        bump(fen0, st.reason === 'checkmate' ? 'w' : 'd');
+        bump(fen0, st.reason === 'checkmate' || (promoted && !drawish) ? 'w' : 'd');
       }
       if (st.reason === 'checkmate') setStatus('كش مات. خلصتها.', 'good');
       else if (st.reason === 'stalemate') setStatus('الملك اتسد ومفيش كش — تعادل. جرّب تاني.', 'bad');
       else setStatus('الموقف اتقفل بالتعادل. جرّب تاني من الأول.', 'bad');
       return;
     }
-    if (game.turn === BLACK) botTurn(); else setStatus('دورك.', '');
+    if (promoted && !settled) {
+      settled = true;
+      bump(fen0, 'p');
+      bump(fen0, 'w');
+      setStatus('البيدق رقّى. الموقف ده كسبان — تقدر تكمل مات لو حابب.', 'good');
+    }
+    if (game.turn === BLACK) botTurn();
+    else if (promoted) setStatus('البيدق رقّى. الموقف ده كسبان — تقدر تكمل مات لو حابب.', 'good');
+    else setStatus('دورك.', '');
   }
 
   function botTurn() {
     const fen = game.fen();
-    setStatus('البوت بيفكر…', 'sh-muted');
+    if (!promoted) setStatus('البوت بيفكر…', 'sh-muted');
     board.setInteractive(false);
     const playMove = (mv) => {
       if (dead || game.fen() !== fen || !mv) return;
@@ -116,7 +134,7 @@ export function openPlayPos(opts = {}) {
 
   m.el.querySelector('#piReset').addEventListener('click', () => {
     dead = false;
-    moved = false; settled = false;
+    moved = false; settled = false; promoted = false;
     game.load(fen0);
     board.setGame(game);
     board.lastMove = null;
