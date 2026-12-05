@@ -19246,15 +19246,15 @@ function voSpeak(bar, text) {
   if (!clean) return false;
   voStop();
   const my = token; activeBar = bar; setBusy(bar, true);
-  const q = chunks(clean); const rate = Number(getPrefs().rate) || 1;
+  const q = chunks(clean);
   const next = () => {
     if (my !== token) return;
     const part = q.shift();
     if (!part) { setBusy(bar, false); if (activeBar === bar) activeBar = null; return; }
     let u;
     try { u = new window.SpeechSynthesisUtterance(part); } catch (e) { voStop(); return; }
-    u.voice = voice; u.lang = voice.lang || 'ar'; u.rate = rate;
-    u.onend = next;
+    u.voice = voice; u.lang = voice.lang || 'ar'; u.rate = Number(getPrefs().rate) || 1;
+    u.onend = () => setTimeout(next, 120);
     u.onerror = (ev) => { if (my !== token) return; const err = ev && ev.error; if (err === 'canceled' || err === 'interrupted') return; voStop(); if (err === 'not-allowed') say(bar, 'المتصفح منع الصوت. اضغط الزرار تاني.'); };
     try { s.speak(u); } catch (e) { voStop(); }
   };
@@ -19284,11 +19284,13 @@ function barHTML() {
 }
 
 /* نص الدرس كله بالترتيب: المقدمة، وبعدين كل خطوة بعنوانها، وبعدين الخلاصة */
+const TEXT_SEL = '.st-lead, .sh-prose p, .st h2, .st .st-text p, .st-fig figcaption, .sh-prose li, .qz-q > p, .qz-o .qz-b, .sh-coach p';
+
 function lessonText() {
   const out = [];
   const push = (t) => { const v = String(t || '').replace(/\s+/g, ' ').trim(); if (v) out.push(v); };
   const view = document.querySelector('.sh-lesson-view') || document;
-  view.querySelectorAll('.st-lead, .sh-prose p, .st h2, .st .st-text p, .sh-prose li').forEach((el) => push(el.textContent));
+  view.querySelectorAll(TEXT_SEL).forEach((el) => push(el.textContent));
   return out.join('. ');
 }
 
