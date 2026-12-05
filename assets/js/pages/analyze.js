@@ -9,6 +9,7 @@ import { store } from '../store.js';
 import { toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { mountImageImport } from '../posedit.js';
+import { openBlunderDrill } from '../blunderdrill.js';
 import { coachMove, coachPosition, pvSan, evalPhrase } from '../livecoach.js';
 import { fetchChesscomGame } from '../chesscom.js';
 import { CLS, winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, evalGame } from '../gamestats.js';
@@ -352,7 +353,10 @@ export function render(root, ctx) {
       </div>
 
       ${bad.length ? `<div class="sh-card" style="margin-top:1rem">
-        <b>أخطائي في المباراة (${AR(bad.length)})</b>
+        <div class="sh-between" style="margin-bottom:.4rem;gap:.5rem;flex-wrap:wrap">
+          <b>أخطائي في المباراة (${AR(bad.length)})</b>
+          <button class="sh-btn sh-btn-primary sh-btn-sm" id="drillBad" type="button">${icon('target')} اتدرّب عليها</button>
+        </div>
         <div id="badList">${bad.map((r) => `
           <div class="an-moment" data-jump="${r.i}" style="cursor:pointer">
             <div><span class="sh-chip cls-${r.cls.color}">${r.cls.icon}</span></div>
@@ -436,6 +440,8 @@ export function render(root, ctx) {
       if (b) b.textContent = '▶ تشغيل';
     }
 
+    const drillBad = results.querySelector('#drillBad');
+    if (drillBad) drillBad.addEventListener('click', () => openBlunderDrill(bad, {}));
     results.querySelectorAll('tr[data-row]').forEach((tr) => tr.addEventListener('click', () => { stopPlay(); show(Number(tr.dataset.row)); }));
     results.querySelectorAll('[data-jump]').forEach((el) => el.addEventListener('click', () => {
       stopPlay();
