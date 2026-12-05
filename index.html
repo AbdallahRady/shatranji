@@ -17700,7 +17700,7 @@ function bookView(root, id) {
       <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
-        <p class="sh-muted" style="margin:0 0 .5rem">${book.titleEn} · ${book.author} · ${book.year}</p>
+        <p class="sh-muted" style="margin:0 0 .5rem">${book.author} · ${book.year}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>
@@ -17717,7 +17717,7 @@ function bookView(root, id) {
           <span class="n">${i + 1}</span>
           <div style="flex:1">
             <b>${ch.title}</b>
-            <div class="sh-small sh-muted">${ch.titleEn} · ${ch.minutes} دقايق</div>
+            <div class="sh-small sh-muted">${ch.minutes} دقايق</div>
           </div>
           ${done[ch.id] ? `<span class="sh-chip brand">${icon('check')}</span>` : '<span class="sh-chip">ابدأ</span>'}
         </a>`).join('')}
@@ -17777,7 +17777,6 @@ function chapterView(root, bookId, chapterId) {
           <span class="sh-chip">${book.author}</span>
         </div>
         <h1>${ch.title}</h1>
-        ${ch.titleEn ? `<p class="sh-muted sh-small" style="margin-top:-.3rem">${ch.titleEn}</p>` : ''}
         <div class="sh-coach" style="margin:.8rem 0">
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>
