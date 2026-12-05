@@ -70,7 +70,7 @@ function setBusy(bar, on) {
   const b = bar.querySelector('.vo-play');
   if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('.vo-lbl').textContent = on ? 'إيقاف القراءة' : 'اسمع الشرح'; }
   const a = bar.querySelector('.vo-all');
-  if (a && !a.hidden) { a.classList.toggle('on', on); a.setAttribute('aria-pressed', String(on)); a.querySelector('.vo-lbl').textContent = on ? 'إيقاف الدرس' : 'اسمع الدرس كله'; }
+  if (a && !a.hidden) { const w = a.dataset.whole || 'الدرس'; a.classList.toggle('on', on); a.setAttribute('aria-pressed', String(on)); a.querySelector('.vo-lbl').textContent = on ? 'إيقاف ' + w : 'اسمع ' + w + ' كله'; }
 }
 const say = (bar, msg) => { const m = bar.querySelector('.vo-msg'); if (m) { m.textContent = msg || ''; m.hidden = !msg; } };
 
@@ -125,15 +125,8 @@ function barHTML() {
 export function lessonText() {
   const out = [];
   const push = (t) => { const v = String(t || '').replace(/\s+/g, ' ').trim(); if (v) out.push(v); };
-  const lead = document.querySelector('.st-lead');
-  if (lead) push(lead.textContent);
-  document.querySelectorAll('.st').forEach((sec) => {
-    const h = sec.querySelector('h2');
-    if (h) push(h.textContent);
-    sec.querySelectorAll('.st-text p').forEach((p) => push(p.textContent));
-  });
-  const prose = document.querySelector('.sh-prose');
-  if (prose) prose.querySelectorAll('li').forEach((li) => push(li.textContent));
+  const view = document.querySelector('.sh-lesson-view') || document;
+  view.querySelectorAll('.st-lead, .sh-prose p, .st h2, .st .st-text p, .sh-prose li').forEach((el) => push(el.textContent));
   return out.join('. ');
 }
 
@@ -158,9 +151,24 @@ function ensureBar(target) {
     bar.querySelector('.vo-rate').addEventListener('change', (e) => { setPref('rate', Number(e.target.value)); });
   }
   bar.hidden = !(readable(target) && getComputedStyle(target).display !== 'none');
-  const allBtn = bar.querySelector('.vo-all');
-  if (allBtn) allBtn.hidden = !(target.matches('.st-lead') && document.querySelector('.st'));
   return bar;
+}
+
+/* زرار «اسمع الدرس/الفصل كله» بيتحط على أول شريط صوت جوه صفحة الدرس أو الفصل */
+function markWhole(root) {
+  const view = root.querySelector('.sh-lesson-view');
+  const bars = view ? Array.from(view.querySelectorAll('.vo-bar')).filter((b) => !b.hidden) : [];
+  const word = String(location.hash || '').startsWith('#/book/') ? 'الفصل' : 'الدرس';
+  const first = (bars.length && (view.querySelector('.st') || view.querySelector('.sh-prose'))) ? bars[0] : null;
+  const keep = first ? first.querySelector('.vo-all') : null;
+  root.querySelectorAll('.vo-all').forEach((btn) => { if (btn !== keep) btn.hidden = true; });
+  if (!keep) return;
+  keep.hidden = false;
+  keep.dataset.whole = word;
+  if (activeBar !== first) {
+    keep.classList.remove('on'); keep.setAttribute('aria-pressed', 'false');
+    keep.querySelector('.vo-lbl').textContent = 'اسمع ' + word + ' كله';
+  }
 }
 
 function sweep() {
@@ -172,6 +180,7 @@ function sweep() {
     if (t.querySelector('.an-coach, .tr-fb') ) return;
     ensureBar(t);
   });
+  markWhole(root);
 }
 
 function refreshSelects() {
