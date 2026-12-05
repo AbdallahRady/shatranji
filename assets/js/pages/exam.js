@@ -96,12 +96,14 @@ export function render(root, ctx) {
 
   function paint() {
     if (!list.length) {
+      count.textContent = '';
+      prog.style.width = '0%';
       body.innerHTML = `<div class="sh-card">مفيش أسئلة جاهزة.</div>`;
       return;
     }
     answered = false;
     const q = list[i];
-    count.textContent = `سؤال ${arabicNumber(i + 1)} من ${arabicNumber(list.length)}`;
+    count.innerHTML = `سؤال <b>${arabicNumber(i + 1)}</b> من <b>${arabicNumber(list.length)}</b>`;
     prog.style.width = `${(i / list.length) * 100}%`;
     body.innerHTML = `
       <div class="sh-card qz-card">

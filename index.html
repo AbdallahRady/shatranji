@@ -1158,6 +1158,8 @@ body::before {
 /* ===== الكويز ===== */
 .qz-wrap { max-width: 720px; margin: 0 auto; }
 .qz-top { margin-bottom: .4rem; }
+.qz-count { color: var(--muted); }
+.qz-count b { font-weight: 600; color: var(--text); }
 .qz-h { margin: .2rem 0 .6rem; }
 .qz-bar { margin-bottom: 1rem; }
 .qz-card { padding: .9rem; }
@@ -5548,7 +5550,7 @@ function render(root, ctx) {
   function paintQuestion() {
     answered = false;
     const q = quiz.questions[i];
-    count.textContent = `سؤال ${arabicNumber(i + 1)} من ${arabicNumber(quiz.questions.length)}`;
+    count.innerHTML = `سؤال <b>${arabicNumber(i + 1)}</b> من <b>${arabicNumber(quiz.questions.length)}</b>`;
     prog.style.width = `${(i / quiz.questions.length) * 100}%`;
     body.innerHTML = `
       <div class="sh-card qz-card">
@@ -10616,7 +10618,7 @@ const EXTRA_BOOKS = [
     series: 'كلاسيكيات',
     title: 'الكتاب الأزرق: أساسيات على طريقة ستونتون',
     titleEn: 'The Blue Book of Chess',
-    author: 'مبني على أعمال ستونتون وخبراء آخرين',
+    author: 'إعداد موقع شطرنجي',
     year: 1890,
     coach: 'hassan-coach',
     icon: '📘',
@@ -10764,7 +10766,6 @@ const EXTRA_BOOKS = [
     id: 'woodpecker-inspired',
     series: 'سلسلة وودبيكر',
     title: 'تدريب نقار الخشب: خطة تكرار التكتيك',
-    titleEn: 'Inspired by The Woodpecker Method',
     author: 'إعداد موقع شطرنجي',
     year: 2026,
     coach: 'nour-coach',
@@ -20169,12 +20170,14 @@ function render(root, ctx) {
 
   function paint() {
     if (!list.length) {
+      count.textContent = '';
+      prog.style.width = '0%';
       body.innerHTML = `<div class="sh-card">مفيش أسئلة جاهزة.</div>`;
       return;
     }
     answered = false;
     const q = list[i];
-    count.textContent = `سؤال ${arabicNumber(i + 1)} من ${arabicNumber(list.length)}`;
+    count.innerHTML = `سؤال <b>${arabicNumber(i + 1)}</b> من <b>${arabicNumber(list.length)}</b>`;
     prog.style.width = `${(i / list.length) * 100}%`;
     body.innerHTML = `
       <div class="sh-card qz-card">

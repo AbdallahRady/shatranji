@@ -31,7 +31,7 @@ export function render(root, ctx) {
   function paintQuestion() {
     answered = false;
     const q = quiz.questions[i];
-    count.textContent = `سؤال ${arabicNumber(i + 1)} من ${arabicNumber(quiz.questions.length)}`;
+    count.innerHTML = `سؤال <b>${arabicNumber(i + 1)}</b> من <b>${arabicNumber(quiz.questions.length)}</b>`;
     prog.style.width = `${(i / quiz.questions.length) * 100}%`;
     body.innerHTML = `
       <div class="sh-card qz-card">

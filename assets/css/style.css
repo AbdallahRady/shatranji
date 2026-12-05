@@ -1145,6 +1145,8 @@ body::before {
 /* ===== الكويز ===== */
 .qz-wrap { max-width: 720px; margin: 0 auto; }
 .qz-top { margin-bottom: .4rem; }
+.qz-count { color: var(--muted); }
+.qz-count b { font-weight: 600; color: var(--text); }
 .qz-h { margin: .2rem 0 .6rem; }
 .qz-bar { margin-bottom: 1rem; }
 .qz-card { padding: .9rem; }
