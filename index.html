@@ -2740,68 +2740,67 @@ if (typeof window !== 'undefined') {
 return { pieceURI, pieceSVG, PIECE_URI, PIECE_GLYPH };
 })();
 
-__m["sounds.js"] = (function(){
-/* مدير الأصوات: عينات خشبية قصيرة بتتولّد مرة واحدة (أصلية، من غير أي ملف خارجي).
-   كل صوت = ضربة ضوضاء مفلترة + جسم رنّان بيخمد بسرعة. مفيش صدى ولا موجات حادة.
-   الإعدادات بتتحفظ في المتصفح: تشغيل، مستوى الصوت، أصوات النقلات، أصوات التنبيهات. */
-const KEY = 'shatranji.sound.v2';
-const defaults = { on: true, volume: 0.7, moves: true, notify: true };
-let cfg = Object.assign({}, defaults);
-try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ignore */ }
-
-let ctx = null;
-let master = null;
-let buffers = null;
-const listeners = new Set();
+__m["sounddsp.js"] = (function(){
+/* توليد أصوات الموقع رقميًا (مفيش أي ملف صوتي خارجي).
+   الضربة الخشبية = نبضة ضوضاء قصيرة جدًا مفتوحة الفلاتر (من غير رنين معدني)
+   + جسم منخفض خفيف بيخمد بسرعة. كل الأصوات بتتطبع بمستوى هادي من غير قص. */
 const SR = 44100;
 
-function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* ignore */ } }
-function emit() { listeners.forEach((f) => { try { f(getSettings()); } catch (e) { /* ignore */ } }); }
-
-/* مولّد أرقام ثابت: نفس الصوت في كل مرة */
-function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 * 2 - 1; }; }
-
-/* مرشح تمرير نطاق بسيط (biquad) على مصفوفة */
-function bandpass(x, freq, q) {
-  const w = 2 * Math.PI * freq / SR, al = Math.sin(w) / (2 * q), c = Math.cos(w);
-  const b0 = al, b2 = -al, a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
-  const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < x.length; i++) {
-    const v = (b0 * x[i] + b2 * x2 - a1 * y1 - a2 * y2) / a0;
-    x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
-  }
-  return y;
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return (s / 4294967296) * 2 - 1; };
 }
 
-/* ضربة خشب: ضوضاء مفلترة + جسم رنّان. kind بيحدد اللون */
-function thock({ dur = 0.09, body = 230, noiseF = 1400, noiseQ = 0.9, noiseG = 1, bodyG = 0.7, decay = 45, seed = 1, gain = 0.8 } = {}) {
-  const n = Math.floor(SR * dur), r = rng(seed);
+/* مرشح تمرير منخفض من الدرجة الأولى: بيشيل الحِدّة من غير رنين */
+function lowpass(x, fc) {
+  const a = Math.exp((-2 * Math.PI * fc) / SR);
+  const out = new Float32Array(x.length);
+  let y = 0;
+  for (let i = 0; i < x.length; i++) { y = (1 - a) * x[i] + a * y; out[i] = y; }
+  return out;
+}
+
+/* بيشيل الاهتزاز المنخفض جدًا (DC) */
+function highpass(x, fc) {
+  const a = Math.exp((-2 * Math.PI * fc) / SR);
+  const out = new Float32Array(x.length);
+  let px = 0, py = 0;
+  for (let i = 0; i < x.length; i++) {
+    const y = a * (py + x[i] - px);
+    px = x[i]; py = y; out[i] = y;
+  }
+  return out;
+}
+
+function shape(a, peak) {
+  let m = 0;
+  for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i]));
+  const k = m ? peak / m : 1;
+  const out = new Float32Array(a.length);
+  const inFade = Math.max(1, Math.floor(SR * 0.0008));
+  const outFade = Math.max(1, Math.floor(SR * 0.006));
+  for (let i = 0; i < a.length; i++) {
+    const head = Math.min(1, i / inFade);
+    const tail = Math.min(1, (a.length - i) / outFade);
+    out[i] = a[i] * k * head * tail;
+  }
+  return out;
+}
+
+/* الضربة الخشبية الأساسية */
+function wood({ dur = 0.045, body = 185, tone = 0.3, bright = 2600, noiseDecay = 380, bodyDecay = 70, seed = 1, peak = 0.26 }) {
+  const n = Math.floor(SR * dur);
+  const r = rng(seed);
   const raw = new Float32Array(n);
-  for (let i = 0; i < n; i++) raw[i] = r() * Math.exp(-i / SR * 130);
-  const nz = bandpass(raw, noiseF, noiseQ);
+  for (let i = 0; i < n; i++) raw[i] = r() * Math.exp((-i / SR) * noiseDecay);
+  const nz = highpass(lowpass(raw, bright), 90);
   const out = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const t = i / SR;
-    const attack = Math.min(1, t / 0.0008);
-    out[i] = attack * (nz[i] * noiseG * 3 + Math.sin(2 * Math.PI * body * t) * Math.exp(-t * decay) * bodyG + Math.sin(2 * Math.PI * body * 2.3 * t) * Math.exp(-t * decay * 1.7) * bodyG * 0.25);
+    out[i] = nz[i] + Math.sin(2 * Math.PI * body * t) * Math.exp(-t * bodyDecay) * tone
+      + Math.sin(2 * Math.PI * body * 2 * t) * Math.exp(-t * bodyDecay * 1.6) * tone * 0.12;
   }
-  return normalize(out, gain);
-}
-
-/* نغمة ناعمة (جيب فقط) بتبدأ وتنتهي بنعومة */
-function chime(freqs, dur, gain, step = 0) {
-  const total = dur + step * (freqs.length - 1);
-  const n = Math.floor(SR * total);
-  const out = new Float32Array(n);
-  freqs.forEach((f, k) => {
-    const start = Math.floor(SR * step * k);
-    for (let i = 0; i + start < n; i++) {
-      const t = i / SR;
-      const env = Math.min(1, t / 0.006) * Math.exp(-t * (5 / dur));
-      out[i + start] += Math.sin(2 * Math.PI * f * t) * env * 0.5 + Math.sin(2 * Math.PI * f * 2 * t) * env * 0.08;
-    }
-  });
-  return normalize(out, gain);
+  return shape(out, peak);
 }
 
 function mix(parts) {
@@ -2811,37 +2810,88 @@ function mix(parts) {
   return out;
 }
 
-function normalize(a, peak) {
-  let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i]));
-  const k = m ? peak / m : 1;
-  const out = new Float32Array(a.length);
-  const fade = Math.min(a.length, Math.floor(SR * 0.004));
-  for (let i = 0; i < a.length; i++) {
-    const tail = a.length - i < fade ? (a.length - i) / fade : 1;
-    out[i] = a[i] * k * tail;
-  }
-  return out;
+/* نغمة ناعمة للتنبيهات (جيب بس، بتبدأ وتخلص بنعومة) */
+function tone(freqs, dur, peak, step = 0) {
+  const total = dur + step * (freqs.length - 1);
+  const n = Math.floor(SR * total);
+  const out = new Float32Array(n);
+  freqs.forEach((f, k) => {
+    const start = Math.floor(SR * step * k);
+    for (let i = 0; i + start < n; i++) {
+      const t = i / SR;
+      const env = Math.min(1, t / 0.008) * Math.exp((-t * 4.5) / dur);
+      out[i + start] += Math.sin(2 * Math.PI * f * t) * env;
+    }
+  });
+  return shape(out, peak);
 }
+
+function build(name) {
+  switch (name) {
+    case 'move': return wood({ dur: 0.042, body: 190, tone: 0.28, bright: 2500, noiseDecay: 400, bodyDecay: 75, seed: 11, peak: 0.34 });
+    case 'capture': return wood({ dur: 0.062, body: 150, tone: 0.42, bright: 1600, noiseDecay: 320, bodyDecay: 48, seed: 23, peak: 0.42 });
+    case 'castle': return shape(mix([[wood({ dur: 0.042, body: 190, tone: 0.28, bright: 2500, noiseDecay: 400, bodyDecay: 75, seed: 31, peak: 0.26 }), 0], [wood({ dur: 0.042, body: 175, tone: 0.28, bright: 2200, noiseDecay: 400, bodyDecay: 75, seed: 37, peak: 0.34 }), 0.075]]), 0.36);
+    case 'promote': return shape(mix([[wood({ dur: 0.05, body: 200, tone: 0.3, bright: 2400, noiseDecay: 380, bodyDecay: 70, seed: 41, peak: 0.26 }), 0], [tone([784], 0.16, 0.18), 0.05]]), 0.34);
+    case 'check': return shape(mix([[wood({ dur: 0.048, body: 210, tone: 0.26, bright: 2600, noiseDecay: 380, bodyDecay: 70, seed: 51, peak: 0.26 }), 0], [tone([988], 0.13, 0.16), 0.045]]), 0.34);
+    case 'mate': return shape(mix([[wood({ dur: 0.07, body: 145, tone: 0.45, bright: 1500, noiseDecay: 300, bodyDecay: 45, seed: 61, peak: 0.4 }), 0], [wood({ dur: 0.07, body: 120, tone: 0.45, bright: 1300, noiseDecay: 300, bodyDecay: 40, seed: 67, peak: 0.38 }), 0.11]]), 0.42);
+    case 'start': return shape(mix([[wood({ dur: 0.042, body: 185, tone: 0.28, bright: 2400, noiseDecay: 400, bodyDecay: 75, seed: 71, peak: 0.24 }), 0], [wood({ dur: 0.042, body: 205, tone: 0.28, bright: 2600, noiseDecay: 400, bodyDecay: 75, seed: 73, peak: 0.24 }), 0.09]]), 0.26);
+    case 'end': return tone([392, 330], 0.34, 0.2, 0.12);
+    case 'win': return tone([523, 659, 784], 0.32, 0.22, 0.09);
+    case 'lose': return tone([392, 311], 0.34, 0.2, 0.12);
+    case 'illegal': return wood({ dur: 0.03, body: 120, tone: 0.4, bright: 900, noiseDecay: 500, bodyDecay: 90, seed: 81, peak: 0.12 });
+    case 'error': return tone([330, 262], 0.24, 0.18, 0.09);
+    case 'success': return tone([784, 1047], 0.22, 0.18, 0.08);
+    case 'streak': return tone([659, 784, 988], 0.24, 0.18, 0.07);
+    case 'finish': return tone([523, 659, 784], 0.4, 0.2, 0.05);
+    case 'click': return wood({ dur: 0.026, body: 480, tone: 0.2, bright: 3200, noiseDecay: 520, bodyDecay: 120, seed: 91, peak: 0.14 });
+    case 'tick': return wood({ dur: 0.02, body: 760, tone: 0.15, bright: 3800, noiseDecay: 600, bodyDecay: 150, seed: 93, peak: 0.1 });
+    default: return null;
+  }
+}
+
+const NAMES = ['move', 'capture', 'castle', 'promote', 'check', 'mate', 'start', 'end', 'win', 'lose', 'illegal', 'error', 'success', 'streak', 'finish', 'click', 'tick'];
+
+return { build, SR, NAMES };
+})();
+
+__m["sounds.js"] = (function(){
+/* مدير الأصوات: عينات خشبية قصيرة بتتولّد مرة واحدة (أصلية، من غير أي ملف خارجي).
+   كل صوت = ضربة ضوضاء مفلترة + جسم رنّان بيخمد بسرعة. مفيش صدى ولا موجات حادة.
+   الإعدادات بتتحفظ في المتصفح: تشغيل، مستوى الصوت، أصوات النقلات، أصوات التنبيهات. */
+const { build, SR } = __m["sounddsp.js"];
+
+const KEY = 'shatranji.sound.v2';
+const defaults = { on: true, volume: 0.65, moves: true, notify: true };
+let cfg = Object.assign({}, defaults);
+try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ignore */ }
+
+let ctx = null;
+let master = null;
+let buffers = null;
+const listeners = new Set();
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* ignore */ } }
+function emit() { listeners.forEach((f) => { try { f(getSettings()); } catch (e) { /* ignore */ } }); }
 
 /* التصنيف: move = نقلات، notify = تنبيهات */
 const DEFS = {
-  move:    { cat: 'moves',  make: () => thock({ dur: 0.085, body: 240, noiseF: 1500, decay: 55, seed: 11, gain: 0.55 }) },
-  capture: { cat: 'moves',  make: () => thock({ dur: 0.12, body: 170, noiseF: 1000, noiseG: 1.25, bodyG: 0.9, decay: 38, seed: 23, gain: 0.8 }) },
-  castle:  { cat: 'moves',  make: () => mix([[thock({ dur: 0.085, body: 250, noiseF: 1500, decay: 55, seed: 31, gain: 0.55 }), 0], [thock({ dur: 0.085, body: 200, noiseF: 1250, decay: 55, seed: 37, gain: 0.55 }), 0.12]]) },
-  promote: { cat: 'notify', make: () => mix([[thock({ dur: 0.085, body: 240, noiseF: 1500, decay: 55, seed: 41, gain: 0.5 }), 0], [chime([660, 880], 0.28, 0.32, 0.07), 0.06]]) },
-  check:   { cat: 'notify', make: () => mix([[thock({ dur: 0.09, body: 260, noiseF: 1700, decay: 55, seed: 51, gain: 0.55 }), 0], [chime([1175], 0.2, 0.3), 0.045]]) },
-  mate:    { cat: 'notify', make: () => mix([[thock({ dur: 0.12, body: 150, noiseF: 900, bodyG: 0.9, decay: 34, seed: 61, gain: 0.7 }), 0], [chime([262, 330, 392], 0.6, 0.3, 0.09), 0.09]]) },
-  start:   { cat: 'notify', make: () => mix([[thock({ dur: 0.08, body: 200, noiseF: 1200, decay: 55, seed: 71, gain: 0.45 }), 0], [thock({ dur: 0.08, body: 260, noiseF: 1500, decay: 55, seed: 73, gain: 0.5 }), 0.13]]) },
-  end:     { cat: 'notify', make: () => chime([392, 330], 0.5, 0.3, 0.14) },
-  win:     { cat: 'notify', make: () => chime([523, 659, 784, 1047], 0.5, 0.35, 0.1) },
-  lose:    { cat: 'notify', make: () => chime([440, 370, 294], 0.5, 0.3, 0.13) },
-  illegal: { cat: 'moves',  make: () => thock({ dur: 0.05, body: 120, noiseF: 600, noiseG: 0.3, bodyG: 0.8, decay: 70, seed: 81, gain: 0.16 }) },
-  error:   { cat: 'notify', make: () => chime([330, 262], 0.3, 0.28, 0.09) },
-  success: { cat: 'notify', make: () => chime([784, 1047], 0.3, 0.3, 0.08) },
-  streak:  { cat: 'notify', make: () => chime([659, 784, 988, 1319], 0.35, 0.3, 0.06) },
-  finish:  { cat: 'notify', make: () => chime([523, 659, 784], 0.7, 0.3, 0.04) },
-  click:   { cat: 'moves',  make: () => thock({ dur: 0.04, body: 420, noiseF: 2200, noiseG: 0.4, decay: 90, seed: 91, gain: 0.3 }) },
-  tick:    { cat: 'moves',  make: () => thock({ dur: 0.03, body: 900, noiseF: 3000, noiseG: 0.3, decay: 120, seed: 93, gain: 0.18 }) },
+  move:    { cat: 'moves',  make: () => build('move') },
+  capture: { cat: 'moves',  make: () => build('capture') },
+  castle:  { cat: 'moves',  make: () => build('castle') },
+  promote: { cat: 'notify', make: () => build('promote') },
+  check:   { cat: 'notify', make: () => build('check') },
+  mate:    { cat: 'notify', make: () => build('mate') },
+  start:   { cat: 'notify', make: () => build('start') },
+  end:     { cat: 'notify', make: () => build('end') },
+  win:     { cat: 'notify', make: () => build('win') },
+  lose:    { cat: 'notify', make: () => build('lose') },
+  illegal: { cat: 'moves',  make: () => build('illegal') },
+  error:   { cat: 'notify', make: () => build('error') },
+  success: { cat: 'notify', make: () => build('success') },
+  streak:  { cat: 'notify', make: () => build('streak') },
+  finish:  { cat: 'notify', make: () => build('finish') },
+  click:   { cat: 'moves',  make: () => build('click') },
+  tick:    { cat: 'moves',  make: () => build('tick') },
 };
 
 function ensure() {
