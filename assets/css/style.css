@@ -1699,3 +1699,17 @@ html, body { overflow-x: clip; }
 }
 .bp-sw.on { box-shadow: 0 0 0 2px var(--brand, #81b64c); }
 .bp-set .bp-glyph { font-size: 0.95rem; line-height: 1; opacity: 0.8; }
+
+/* ===== ضبط الليبتوب: رقعة أكبر والمساحة مش ضايعة ===== */
+@media (min-width: 901px) {
+  .sh-play {
+    --bs: clamp(420px, calc(100vh - 250px), 700px);
+    grid-template-columns: var(--bs) 360px;
+    justify-content: center;
+    gap: 1.8rem;
+  }
+  .sh-play-board { width: var(--bs); }
+  .sh-play-board .sh-board { max-width: none; width: 100%; }
+  .sh-play .sh-side { max-height: none; }
+  .tr-board { max-width: 540px; margin-inline: auto; }
+}
