@@ -61,7 +61,7 @@ export function quizHTML(quiz) {
   if (!quiz || !quiz.length) return '';
   return `<div class="qz"><h3>كويز سريع</h3>${quiz.map((q, i) => `
     <div class="qz-q" data-i="${i}">
-      <p><b>${i + 1}. ${q.q}</b></p>
+      <p><b><span dir="ltr">${arNum(i + 1)}.</span> ${q.q}</b></p>
       <div class="qz-o">${q.o.map((o, j) => `<button type="button" class="qz-b" data-j="${j}">${o}</button>`).join('')}</div>
       <div class="qz-w sh-small"></div>
     </div>`).join('')}</div>`;
