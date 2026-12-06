@@ -21248,6 +21248,44 @@ function materialFor(game, color) {
   return sum;
 }
 
+/* «ذاكر ده»: سطر واحد لكل نوع غلط ظاهر في المباراة، وكل سطر بيوصل لدرس أو تدريب واحد */
+function kingSquareOf(game, color) {
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) continue;
+    const p = game.board[sq];
+    if (p && ((p >> 3) & 1) === color && (p & 7) === 6) return sqName(sq);
+  }
+  return null;
+}
+
+function studyCard(rows) {
+  const bad = rows.filter((r) => r.key === 'blunder' || r.key === 'mistake');
+  if (!bad.length) return '';
+  const n = { opening: 0, king: 0, endgame: 0, middle: 0 };
+  for (const r of bad) {
+    const g = new Chess(r.fenBefore);
+    const total = materialFor(g, WHITE) + materialFor(g, 1);
+    const home = r.color === 'w' ? 'e1' : 'e8';
+    if (r.number <= 10) n.opening++;
+    else if (total <= 1600) n.endgame++;
+    else if (kingSquareOf(g, r.color === 'w' ? WHITE : 1) === home) n.king++;
+    else n.middle++;
+  }
+  const rowsOut = [
+    { k: 'opening', href: '#/lesson/opening', title: 'مبادئ الافتتاحية', why: 'غلطات في أول عشر نقلات' },
+    { k: 'king', href: '#/lesson/castle', title: 'التبييت', why: 'ملكك كان لسه في نص الرقعة' },
+    { k: 'middle', href: '#/puzzles', title: 'التمارين', why: 'غلطات في وسط المباراة، والتمارين بتدرّبك تشوف التهديد بدري' },
+    { k: 'endgame', href: '#/play', title: 'تدريب النهايات', why: 'غلطات بعد ما القطع خلصت' },
+  ].filter((x) => n[x.k] > 0);
+  if (!rowsOut.length) return '';
+  const count = (c) => (c === 1 ? 'غلطة واحدة' : c === 2 ? 'غلطتين' : `${AR(c)} غلطات`);
+  return `<div class="sh-card" style="margin-top:1rem">
+    <b>ذاكر ده</b>
+    <p class="sh-small sh-muted" style="margin:.2rem 0 .5rem">الغلطات اللي في المباراة دي بترجع لأسباب محدودة. كل سبب ليه درس واحد بس، ابدأ بيه.</p>
+    ${rowsOut.map((x) => `<p class="sh-small" style="margin:.3rem 0;line-height:1.9"><a href="${x.href}">ذاكر ده: ${x.title}</a> <span class="sh-muted">(${count(n[x.k])}، ${x.why})</span></p>`).join('')}
+  </div>`;
+}
+
 function detectLink(text) {
   const t = (text || '').trim();
   if (!t) return null;
@@ -21559,6 +21597,8 @@ function render(root, ctx) {
       <div class="sh-card" style="margin-top:1rem">
         ${summaryHTML(sum)}
       </div>
+
+      ${studyCard(rows)}
 
       <div class="sh-card" style="margin-top:1rem">
         <b>تقييم المباراة نقلة بنقلة</b>
