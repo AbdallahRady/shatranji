@@ -67,6 +67,30 @@ export function reach(board, sq) {
   return out;
 }
 
+/* هل المربع مهاجَم من قطع اللون ده؟ (كش على الملك) */
+function attackedBy(board, sq, color) {
+  const f0 = FILES.indexOf(sq[0]), r0 = +sq[1] - 1;
+  const own = (q) => !!q && q.c === color;
+  const pd = color === 'w' ? -1 : 1;
+  for (const df of [-1, 1]) {
+    const q = board[sqName(f0 + df, r0 + pd)];
+    if (own(q) && q.t === 'p') return true;
+  }
+  for (const [df, dr] of STEPS.n) { const q = board[sqName(f0 + df, r0 + dr)]; if (own(q) && q.t === 'n') return true; }
+  for (const [df, dr] of STEPS.k) { const q = board[sqName(f0 + df, r0 + dr)]; if (own(q) && q.t === 'k') return true; }
+  for (const [pt, dirs] of [['b', SLIDE.b], ['r', SLIDE.r]]) {
+    for (const [df, dr] of dirs) {
+      let f = f0 + df, r = r0 + dr;
+      while (inside(f, r)) {
+        const q = board[sqName(f, r)];
+        if (q) { if (own(q) && (q.t === pt || q.t === 'q')) return true; break; }
+        f += df; r += dr;
+      }
+    }
+  }
+  return false;
+}
+
 const S = 50, M = 16;
 
 function xy(sq, flip) {
@@ -86,6 +110,13 @@ export function diagram(spec) {
     r.dots.forEach((sq) => marks.push({ sq, t: 'dot' }));
     r.rings.forEach((sq) => marks.push({ sq, t: 'ring' }));
     marks.push({ sq: spec.reach, t: 'from' });
+  }
+  // علامة الكش أوتوماتيك: أي ملك مربعه مهاجَم بياخد حلقة، ومن غير تكرار علامة يدوية
+  for (const [sq, p] of Object.entries(board)) {
+    if (p.t !== 'k') continue;
+    if (!attackedBy(board, sq, p.c === 'w' ? 'b' : 'w')) continue;
+    if (marks.some((m) => m.sq === sq && m.t === 'ring')) continue;
+    marks.push({ sq, t: 'ring' });
   }
   const W = M * 2 + S * 8;
   let s = `<svg class="dg" viewBox="0 0 ${W} ${W}" role="img" aria-label="${spec.label || 'رقعة توضيحية'}" xmlns="http://www.w3.org/2000/svg">`;
