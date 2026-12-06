@@ -6,7 +6,7 @@ import { icon, em } from '../icons.js';
 import { BOTS } from '../../../data/bots.js';
 import { describeMove } from '../coach.js';
 import { store } from '../store.js';
-import { toast, modal } from '../ui.js';
+import { toast, modal, arabicNumber } from '../ui.js';
 import { sounds } from '../sounds.js';
 import { classifyMove } from '../quality.js';
 import { botMove, botPick, analyse, toWhiteCp } from '../sf.js';
@@ -102,7 +102,7 @@ export function render(root, ctx) {
       <div class="sh-card">
         <div class="sh-between" style="margin-bottom:.6rem">
           <h3 style="margin:0">المباراة</h3>
-          <span class="sh-chip" id="botElo">${state.bot.elo}</span>
+          <span class="sh-chip" id="botElo">${arabicNumber(state.bot.elo)}</span>
         </div>
         <label class="sh-small sh-muted">اختار البوت</label>
         <select class="sh-input" id="botSel" style="margin:.25rem 0 .7rem">
@@ -198,7 +198,7 @@ export function render(root, ctx) {
   function playerLabel(color, isBot) {
     if (isBot) {
       return `<div class="sh-avatar">${em(state.bot.emoji)}</div>
-        <div class="sh-player-info"><b>${state.bot.name}</b><span>${state.bot.tag} · ${state.bot.elo} إيلو</span></div>
+        <div class="sh-player-info"><b>${state.bot.name}</b><span>${state.bot.tag} · ${arabicNumber(state.bot.elo)} إيلو</span></div>
         <div class="sh-clock" data-clock="${color}">10:00</div>`;
     }
     return `<div class="sh-avatar">${icon('user')}</div>
@@ -647,7 +647,7 @@ export function render(root, ctx) {
   /* الأحداث */
   root.querySelector('#botSel').addEventListener('change', (e) => {
     state.bot = BOTS.find((b) => b.id === e.target.value) || BOTS[0];
-    root.querySelector('#botElo').textContent = state.bot.elo;
+    root.querySelector('#botElo').textContent = arabicNumber(state.bot.elo);
     root.querySelector('#botDesc').textContent = state.bot.desc;
     if (state.bot.teacher) { state.teacher = true; root.querySelector('#teacherChk').checked = true; }
     refreshPlayers();

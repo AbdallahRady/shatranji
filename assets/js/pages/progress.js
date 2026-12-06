@@ -98,9 +98,9 @@ const ACHIEVEMENTS = [
   { id: 'daily_three', title: 'روتين يومي', desc: 'حل تمرين النهاردة ٣ أيام ورا بعض', icon: 'clock', goal: 3, now: dailyStreak },
   { id: 'daily_week', title: 'أسبوع كامل', desc: 'حل تمرين النهاردة ٧ أيام ورا بعض', icon: 'clock', goal: 7, now: dailyStreak },
   { id: 'weekly_first', title: 'تمرين الأسبوع', desc: 'حل تمرين الأسبوع', icon: 'flag', goal: 1, now: (d) => ((d.weekly || {}).total || 0) },
-  { id: 'xp100', title: '100 نقطة', desc: 'اجمع ١٠٠ نقطة', icon: 'flame', goal: 100, now: (d) => d.xp || 0 },
-  { id: 'xp500', title: '500 نقطة', desc: 'اجمع ٥٠٠ نقطة', icon: 'star', goal: 500, now: (d) => d.xp || 0 },
-  { id: 'xp1500', title: '1500 نقطة', desc: 'اجمع ١٥٠٠ نقطة', icon: 'medal', goal: 1500, now: (d) => d.xp || 0 },
+  { id: 'xp100', title: '١٠٠ نقطة', desc: 'اجمع ١٠٠ نقطة', icon: 'flame', goal: 100, now: (d) => d.xp || 0 },
+  { id: 'xp500', title: '٥٠٠ نقطة', desc: 'اجمع ٥٠٠ نقطة', icon: 'star', goal: 500, now: (d) => d.xp || 0 },
+  { id: 'xp1500', title: '١٥٠٠ نقطة', desc: 'اجمع ١٥٠٠ نقطة', icon: 'medal', goal: 1500, now: (d) => d.xp || 0 },
 ];
 
 export function render(root, ctx) {
