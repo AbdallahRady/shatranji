@@ -25430,8 +25430,7 @@ function render(root, ctx) {
         <p class="sh-muted sh-small" style="margin:0">كل حل متحقق منه بالمحرك. بتلعب على الرقعة، وبتاخد رد فعل فوري على كل نقلة.</p>
       </div>
       <div class="sh-row" style="gap:.35rem">
-        <span class="sh-chip brand" id="pzSolved">${arabicNumber(doneCount)} من ${arabicNumber(PUZZLES.length)} محلولة</span>
-        <span class="sh-chip" id="pzStreak">سلسلة ${arabicNumber(stats.streak)}</span>
+        <span class="sh-chip" id="pzStreak">سلسلة المسائل ${arabicNumber(stats.streak)}</span>
       </div>
     </div>
 
@@ -25444,7 +25443,7 @@ function render(root, ctx) {
               <div class="sh-small sh-muted" id="dailyLine"></div>
             </div>
             <div class="sh-row" style="gap:.35rem">
-              <span class="sh-chip" id="dailyStreak">سلسلة ${ar(dailyState().streak || 0)} يوم</span>
+              <span class="sh-chip" id="dailyStreak">سلسلة التدريب ${ar(dailyState().streak || 0)} يوم</span>
               <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة'}</button>
             </div>
           </div>
@@ -25456,6 +25455,7 @@ function render(root, ctx) {
               <div class="sh-small sh-muted" id="weekLine"></div>
             </div>
             <div class="sh-row" style="gap:.35rem">
+              <span class="sh-chip" id="weekNum"></span>
               <span class="sh-chip" id="weekTag"></span>
               <button class="sh-btn sh-btn-sm sh-btn-ghost" id="weekBtn">${isWeeklySolved() ? 'حلّيته، راجعه' : 'افتح تمرين الأسبوع'}</button>
             </div>
@@ -25585,7 +25585,7 @@ function render(root, ctx) {
     const line = root.querySelector('#dailyLine');
     if (line) line.textContent = `${d.title} · ${d.theme}${isDailySolvedToday() ? ' · خلصته النهاردة' : ''}`;
     const st = root.querySelector('#dailyStreak');
-    if (st) st.textContent = `سلسلة ${ar(dailyState().streak || 0)} يوم`;
+    if (st) st.textContent = `سلسلة التدريب ${ar(dailyState().streak || 0)} يوم`;
     const btn = root.querySelector('#dailyBtn');
     if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة';
   }
@@ -25593,7 +25593,12 @@ function render(root, ctx) {
   function paintWeek() {
     const w = weeklyPuzzle();
     const line = root.querySelector('#weekLine');
-    if (line) line.textContent = `${w.title} · ${w.theme}${isWeeklySolved() ? ' · خلصته الأسبوع ده' : ''}`;
+    const m = String(w.title || '').match(/^(.*?)\s*([0-9٠-٩]+)\s*$/);
+    const base = m ? m[1] : (w.title || '');
+    const num = m ? m[2] : '';
+    if (line) line.textContent = `${base} · ${w.theme}${isWeeklySolved() ? ' · خلصته الأسبوع ده' : ''}`;
+    const numEl = root.querySelector('#weekNum');
+    if (numEl) { numEl.textContent = num ? `مسألة ${ar(num)}` : ''; numEl.hidden = !num; }
     const tag = root.querySelector('#weekTag');
     if (tag) tag.textContent = `أسبوع ${ar(weekKey().split('-W')[1])}`;
     const btn = root.querySelector('#weekBtn');
@@ -25628,8 +25633,10 @@ function render(root, ctx) {
   function refreshChips() {
     const d = store.get('puzzles', {}) || {};
     const s = setStats('puzzles');
-    root.querySelector('#pzSolved').textContent = `${arabicNumber(Object.keys(d).length)} من ${arabicNumber(PUZZLES.length)} محلولة`;
-    root.querySelector('#pzStreak').textContent = `سلسلة ${arabicNumber(s.streak)}`;
+    const solvedEl = root.querySelector('#pzSolved');
+    if (solvedEl) solvedEl.textContent = `${arabicNumber(Object.keys(d).length)} من ${arabicNumber(PUZZLES.length)} محلولة`;
+    const streakEl = root.querySelector('#pzStreak');
+    if (streakEl) streakEl.textContent = `سلسلة المسائل ${arabicNumber(s.streak)}`;
     root.querySelectorAll('[data-jump]').forEach((b) => {
       const p = PUZZLES[Number(b.dataset.jump)];
       b.className = 'sh-btn sh-btn-sm ' + (d[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost');
