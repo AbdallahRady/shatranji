@@ -14,6 +14,7 @@ export const COURSES = [
         title: 'الرقعة والقطع',
         note: 'تعرف اسم كل مربع وحركة كل قطعة.',
         items: [
+          { t: 'lesson', id: 'notation' },
           { t: 'lesson', id: 'board' },
           { t: 'lesson', id: 'pawn' },
           { t: 'lesson', id: 'knight' },

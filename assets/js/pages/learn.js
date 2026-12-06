@@ -226,6 +226,7 @@ function chapterView(root, bookId, chapterId) {
           <span class="sh-chip">${book.author}</span>
         </div>
         <h1>${ch.title}</h1>
+        ${idx === 0 && !store.isDone('lessons', 'notation') ? `<a class="sh-small" href="#/lesson/notation" style="display:inline-block;margin:.1rem 0 .4rem">مش عارف تقرا الرموز؟ ابدأ بدرس قراءة النوتة</a>` : ''}
         <div class="sh-coach" style="margin:.8rem 0">
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>

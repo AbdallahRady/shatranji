@@ -6572,6 +6572,36 @@ __m["data-lessons.js"] = (function(){
 /* الدروس التفاعلية: كل درس شرح + تمرين على رقعة حقيقية */
 const LESSONS = [
   {
+    id: 'notation',
+    title: 'قراءة النوتة: إزاي تقرا النقلات',
+    icon: '📖',
+    level: 'مبتدئ',
+    minutes: 6,
+    coach: 'selim',
+    intro: [
+      'كل نقلة في الشطرنج ليها اسم مكتوب، ولما تفتح كتاب أو تحليل هتلاقي النقلات مكتوبة بالطريقة دي. الدرس ده بيعلّمك تقرا الاسم وتكتبه بنفسك.',
+      'اسم المربع حرفين: حرف العمود من <bdi dir="ltr">a</bdi> لـ <bdi dir="ltr">h</bdi>، ورقم الصف من <bdi dir="ltr">1</bdi> لـ <bdi dir="ltr">8</bdi>. يعني <bdi dir="ltr">e4</bdi> هو العمود e والصف الرابع. البيدق بيتكتب بالمربع بس: <bdi dir="ltr">e4</bdi>، <bdi dir="ltr">d5</bdi>.',
+      'القطعة بيتكتب اسمها بحرف كبير قبل المربع: <bdi dir="ltr">N</bdi> حصان، <bdi dir="ltr">B</bdi> فيل، <bdi dir="ltr">R</bdi> رخ، <bdi dir="ltr">Q</bdi> وزير، <bdi dir="ltr">K</bdi> ملك. فـ <bdi dir="ltr">Nf3</bdi> معناها الحصان راح على f3. الموقع نفسه بيقولها بالعربي: «حصان على f3».',
+      'الأكل بيتكتب بعلامة ×: <bdi dir="ltr">e×d5</bdi> يعني البيدق اللي على e أكل اللي على d5. ولو القطعة هي اللي أكلت: <bdi dir="ltr">Rxe8</bdi>، والموقع بيقولها «رخ يأكل على e8».',
+      'الكش بعده علامة <bdi dir="ltr">+</bdi>، والمات <bdi dir="ltr">#</bdi>. فـ <bdi dir="ltr">Qh5+</bdi> معناها «وزير على h5 كش»، و<bdi dir="ltr">Qxf7#</bdi> معناها «وزير يأكل على f7 مات».',
+      'التبييت ليه علامة خاصة: <bdi dir="ltr">O-O</bdi> تبييت قصير ناحية رخ h1، و<bdi dir="ltr">O-O-O</bdi> تبييت طويل ناحية رخ a1. الحرف ده O كبير مش صفر، فمتتلخبطش. والترقية بتتكتب بالقطعة اللي اخترتها: <bdi dir="ltr">a8=Q+</bdi> يعني البيدق وصل a8 وبقى وزير وبيدّي كش.',
+    ],
+    points: [
+      'المربع = حرف عمود + رقم صف، زي <bdi dir="ltr">g7</bdi>.',
+      'البيدق بيتكتب لوحده، والقطعة بحرف كبير قبل المربع.',
+      '× أكل، + كش، # مات.',
+      '<bdi dir="ltr">O-O</bdi> تبييت قصير، و<bdi dir="ltr">O-O-O</bdi> تبييت طويل.',
+      'الترقية: المربع، بعدين =، بعدين القطعة، زي <bdi dir="ltr">a8=Q</bdi>.',
+    ],
+    task: {
+      fen: '4r1k1/8/8/8/8/8/8/4R1K1 w - - 0 1',
+      prompt: 'رخك الأبيض على <bdi dir="ltr">e1</bdi> ورخ الأسود على <bdi dir="ltr">e8</bdi>. العب النقلة اللي مكتوبة كده: رخ يأكل على <bdi dir="ltr">e8</bdi> كش.',
+      solution: ['Rxe8+'],
+      hint: 'الرخ بيمشي في خط مستقيم. دوس على الرخ الأبيض اللي على e1 وبعدين على مربع رخ الأسود في e8.',
+      success: 'دي بالظبط <bdi dir="ltr">Rxe8+</bdi>: الأكل بعلامة ×، والكش بعلامة +. أي حد يكتبها بالطريقة دي هتعرف تقراها.',
+    },
+  },
+  {
     id: 'board',
     title: 'الرقعة والإحداثيات',
     icon: '🗺️',
@@ -17943,6 +17973,7 @@ function chapterView(root, bookId, chapterId) {
           <span class="sh-chip">${book.author}</span>
         </div>
         <h1>${ch.title}</h1>
+        ${idx === 0 && !store.isDone('lessons', 'notation') ? `<a class="sh-small" href="#/lesson/notation" style="display:inline-block;margin:.1rem 0 .4rem">مش عارف تقرا الرموز؟ ابدأ بدرس قراءة النوتة</a>` : ''}
         <div class="sh-coach" style="margin:.8rem 0">
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>
@@ -18324,6 +18355,7 @@ const COURSES = [
         title: 'الرقعة والقطع',
         note: 'تعرف اسم كل مربع وحركة كل قطعة.',
         items: [
+          { t: 'lesson', id: 'notation' },
           { t: 'lesson', id: 'board' },
           { t: 'lesson', id: 'pawn' },
           { t: 'lesson', id: 'knight' },
