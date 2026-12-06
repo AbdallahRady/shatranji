@@ -9,7 +9,7 @@ import { startDrill, itemsFromChapter } from '../drill.js';
 import { openPlayPos, playGoal, playStatsLine } from '../playpos.js';
 import { roundInfo, fmtTime } from '../training.js';
 const BOOK_PLATE = { fundamentals: 'k', strategy: 'b', mate3: 'q', code: 'x', tactics: 'n' };
-import { BOOKS, bookById } from '../../../data/library.js';
+import { BOOKS, bookById, resolveBook } from '../../../data/library.js';
 import { OPENINGS, OPENING_PATH } from '../../../data/openings.js';
 import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
@@ -17,7 +17,11 @@ import { toast, arabicNumber } from '../ui.js';
 import { sounds } from '../sounds.js';
 import { icon, em } from '../icons.js';
 
-const coach = (id) => COACHES.find((c) => c.id === id) || COACHES[0];
+const coach = (id) => COACHES.find((c) => c.id === id) || null;
+
+const credit = (b) => (b.series === 'كلاسيكيات' && b.author !== 'إعداد موقع شطرنجي'
+  ? `مرجع: ${b.author}${b.year ? '، ' + arabicNumber(b.year) : ''}`
+  : b.author);
 
 /* ============================ المكتبة ============================ */
 
@@ -37,9 +41,6 @@ function libraryList(root) {
     g.books.push(b);
   });
   const hay = (b) => [b.title, b.titleEn, b.about, b.why, b.level, b.series, b.chapters.map((ch) => ch.title).join(' ')].join(' ').toLowerCase();
-  const credit = (b) => (b.series === 'كلاسيكيات' && b.author !== 'إعداد موقع شطرنجي'
-    ? `مرجع: ${b.author}${b.year ? '، ' + arabicNumber(b.year) : ''}`
-    : b.author);
   const card = (b) => {
     const c = coach(b.coach);
     const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
@@ -52,7 +53,7 @@ function libraryList(root) {
           <span class="sh-chip">${b.level}</span>
           ${b.fresh ? '<span class="sh-chip new">جديد</span>' : ''}
           <span class="sh-chip">${arabicNumber(b.chapters.length)} فصل</span>
-          <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
+          ${c ? `<span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>` : ''}
         </div>
         <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
         <div class="sh-bar" style="margin-top:.5rem"><span style="width:${(doneCount / b.chapters.length) * 100}%"></span></div>
@@ -159,10 +160,10 @@ function libraryList(root) {
 }
 
 function bookView(root, id) {
-  const book = bookById(id);
+  const book = resolveBook(id).book;
   if (!book) { root.innerHTML = '<div class="sh-card">الكتاب مش موجود.</div>'; return null; }
   const c = coach(book.coach);
-  const done = (store.get('books', {}) || {})[id] || {};
+  const done = (store.get('books', {}) || {})[book.id] || {};
   root.innerHTML = `
     <a class="sh-btn sh-btn-ghost sh-btn-sm" href="#/library" style="margin-bottom:1rem">${icon('arrowRight')} المكتبة</a>
     <div class="sh-split sh-split-book">
@@ -171,10 +172,10 @@ function bookView(root, id) {
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
         <p class="sh-muted" style="margin:0 0 .5rem">${credit(book)}</p>
         <p>${book.about}</p>
-        <div class="sh-coach">
+        ${c ? `<div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}، بيشرح الكتاب ده</b><p>${c.quote}</p></div>
-        </div>
+        </div>` : ''}
       </div>
     </div>
 
@@ -228,8 +229,10 @@ function repRows(book) {
 }
 
 function chapterView(root, bookId, chapterId) {
-  const book = bookById(bookId);
-  const ch = book && book.chapters.find((x) => x.id === chapterId);
+  const res = resolveBook(bookId);
+  const book = res.book;
+  const wanted = (res.chapters && res.chapters[chapterId]) || chapterId;
+  const ch = book && book.chapters.find((x) => x.id === wanted);
   if (!ch) { root.innerHTML = '<div class="sh-card">الفصل مش موجود.</div>'; return null; }
   const c = coach(book.coach);
   const idx = book.chapters.indexOf(ch);
@@ -246,10 +249,10 @@ function chapterView(root, bookId, chapterId) {
         </div>
         <h1>${ch.title}</h1>
         ${idx === 0 && !store.isDone('lessons', 'notation') ? `<a class="sh-small" href="#/lesson/notation" style="display:inline-block;margin:.1rem 0 .4rem">مش عارف تقرا الرموز؟ ابدأ بدرس قراءة النوتة</a>` : ''}
-        <div class="sh-coach" style="margin:.8rem 0">
+        ${c ? `<div class="sh-coach" style="margin:.8rem 0">
           <div class="sh-avatar">${em(c.emoji)}</div>
           <div><b class="sh-small">${c.name}</b><p>${ch.coachLine}</p></div>
-        </div>
+        </div>` : ''}
         ${ch.question ? `<p class="st-lead">${ch.question}</p>` : ''}
         <div class="sh-prose">
           <p><b>${ch.summary}</b></p>
