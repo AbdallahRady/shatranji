@@ -59,17 +59,20 @@ function studyCard(rows) {
     else n.middle++;
   }
   const rowsOut = [
-    { k: 'opening', href: '#/lesson/opening', title: 'مبادئ الافتتاحية', why: 'غلطات في أول عشر نقلات' },
-    { k: 'king', href: '#/lesson/castle', title: 'التبييت', why: 'ملكك كان لسه في نص الرقعة' },
-    { k: 'middle', href: '#/puzzles', title: 'التمارين', why: 'غلطات في وسط المباراة، والتمارين بتدرّبك تشوف التهديد بدري' },
-    { k: 'endgame', href: '#/play', title: 'تدريب النهايات', why: 'غلطات بعد ما القطع خلصت' },
-  ].filter((x) => n[x.k] > 0);
+    { k: 'opening', href: '#/lesson/opening', title: 'مبادئ الافتتاحية', why: 'في أول عشر نقلات.' },
+    { k: 'king', href: '#/lesson/castle', title: 'التبييت', why: 'وملكك كان لسه في نص الرقعة، والتبييت بيحميه.' },
+    { k: 'middle', href: '#/puzzles', title: 'التمارين', why: 'في وسط المباراة، والتمارين بتدرّبك تشوف التهديد بدري.' },
+    { k: 'endgame', href: '#/play', title: 'تدريب النهايات', why: 'والقطع كانت خلصت، وتدريب النهايات بيفرق.' },
+  ].filter((x) => n[x.k] > 0).sort((a, b) => n[b.k] - n[a.k]);
   if (!rowsOut.length) return '';
   const count = (c) => (c === 1 ? 'غلطة واحدة' : c === 2 ? 'غلطتين' : `${AR(c)} غلطات`);
   return `<div class="sh-card" style="margin-top:1rem">
     <b>ذاكر ده</b>
-    <p class="sh-small sh-muted" style="margin:.2rem 0 .5rem">الغلطات اللي في المباراة دي بترجع لأسباب محدودة. كل سبب ليه درس واحد بس، ابدأ بيه.</p>
-    ${rowsOut.map((x) => `<p class="sh-small" style="margin:.3rem 0;line-height:1.9"><a href="${x.href}" style="font-weight:800;text-decoration:underline;text-underline-offset:3px">ذاكر ده: ${x.title}</a> <span class="sh-muted">(${count(n[x.k])}، ${x.why})</span></p>`).join('')}
+    <p class="sh-small sh-muted" style="margin:.2rem 0 .6rem">الغلطات اللي في المباراة دي بترجع لأسباب محدودة. كل سبب ليه درس واحد. ابدأ بالأكبر.</p>
+    ${rowsOut.map((x) => `<div style="margin:.55rem 0">
+      <a href="${x.href}" style="font-weight:800;text-decoration:underline;text-underline-offset:3px">ذاكر ده: ${x.title}</a>
+      <p class="sh-small sh-muted" style="margin:.15rem 0 0;line-height:1.7">${count(n[x.k])} ${x.why}</p>
+    </div>`).join('')}
   </div>`;
 }
 

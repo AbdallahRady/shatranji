@@ -9354,7 +9354,7 @@ __m["page-lessons.js"] = (function(){
 const { LESSONS } = __m["data-lessons.js"];
 const { COACHES } = __m["data-coaches.js"];
 const { store } = __m["store.js"];
-const { toast } = __m["ui.js"];
+const { toast, arabicNumber } = __m["ui.js"];
 const { icon, em } = __m["icons.js"];
 const { DEEP } = __m["data-lessons_deep.js"];
 const { DEEP2 } = __m["data-lessons_deep2.js"];
@@ -9440,7 +9440,7 @@ function deepArticle(lesson, deep, idx, coach) {
       <div class="sh-row" style="margin:.8rem 0 .3rem">
         <span class="sh-chip brand">${lesson.level}</span>
         <span class="sh-chip">${deep.steps.length} خطوات</span>
-        <span class="sh-chip">${lesson.minutes + deep.steps.length * 2} دقيقة تقريبًا</span>
+        <span class="sh-chip">${arabicNumber(lesson.minutes + deep.steps.length * 2)} دقيقة تقريبًا</span>
       </div>
       <h1>${lesson.title}</h1>
       <p class="st-lead">${deep.lead}</p>
@@ -9473,19 +9473,19 @@ function renderList(root) {
     <div class="sh-between" style="margin-bottom:1rem">
       <div>
         <h1 style="margin-bottom:.2rem">الدروس التفاعلية</h1>
-        <p class="sh-muted sh-small" style="margin:0">${LESSONS.length} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
+        <p class="sh-muted sh-small" style="margin:0">${arabicNumber(LESSONS.length)} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
       </div>
-      <div class="sh-chip brand">${doneCount} من ${LESSONS.length} مكتمل</div>
+      <div class="sh-chip brand">${arabicNumber(doneCount)} من ${arabicNumber(LESSONS.length)} مكتمل</div>
     </div>
     <div class="sh-bar" style="margin-bottom:1.2rem"><span style="width:${(doneCount / LESSONS.length) * 100}%"></span></div>
     <div class="sh-grid sh-grid-3">
       ${LESSONS.map((l, i) => `
         <a class="sh-lesson ${done[l.id] ? 'done' : ''}" href="#/lesson/${l.id}">
           <div class="top">
-            <h3>${i + 1}. ${l.title}</h3>
+            <h3>${arabicNumber(i + 1)}. ${l.title}</h3>
           </div>
           <div class="card-plate">${plate(PLATE_KIND[l.id], String(i + 1).padStart(2, '0'))}</div>
-          <div class="meta"><span>${l.level}</span><span>${l.minutes + (DEEPALL[l.id] ? DEEPALL[l.id].steps.length * 2 : 0)} دقيقة</span>${DEEPALL[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
+          <div class="meta"><span>${l.level}</span><span>${arabicNumber(l.minutes + (DEEPALL[l.id] ? DEEPALL[l.id].steps.length * 2 : 0))} دقيقة</span>${DEEPALL[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
           <p class="sh-small sh-muted" style="margin:0">${l.summary || (l.intro && l.intro[0].slice(0, 80) + '…') || ''}</p>
         </a>`).join('')}
     </div>`;
@@ -9508,8 +9508,8 @@ function renderLesson(root, id, ctx) {
       ${DEEPALL[lesson.id] ? `<div>${deepArticle(lesson, DEEPALL[lesson.id], idx, coach)}</div>` : `      <div>
         <div class="sh-row" style="margin-bottom:.4rem">
           <span class="sh-chip brand">${lesson.level}</span>
-          <span class="sh-chip">${lesson.minutes} دقايق</span>
-          <span class="sh-chip">درس ${idx + 1} من ${LESSONS.length}</span>
+          <span class="sh-chip">${arabicNumber(lesson.minutes)} دقايق</span>
+          <span class="sh-chip">درس ${arabicNumber(idx + 1)} من ${arabicNumber(LESSONS.length)}</span>
         </div>
         <h1>${em(lesson.icon)} ${lesson.title}</h1>
         <div class="sh-prose">
@@ -17767,7 +17767,7 @@ const { BOOKS, bookById } = __m["data-library.js"];
 const { OPENINGS, OPENING_PATH } = __m["data-openings.js"];
 const { COACHES } = __m["data-coaches.js"];
 const { store } = __m["store.js"];
-const { toast } = __m["ui.js"];
+const { toast, arabicNumber } = __m["ui.js"];
 const { sounds } = __m["sounds.js"];
 const { icon, em } = __m["icons.js"];
 
@@ -17798,11 +17798,11 @@ function libraryList(root) {
       <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
       <div class="sh-book-info">
         <h3>${b.title}</h3>
-        <div class="author">${b.author}${b.year ? ' · ' + b.year : ''}</div>
+        <div class="author">${b.author}${b.year ? ' · ' + arabicNumber(b.year) : ''}</div>
         <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
           <span class="sh-chip">${b.level}</span>
           ${b.fresh ? '<span class="sh-chip new">جديد</span>' : ''}
-          <span class="sh-chip">${b.chapters.length} فصل</span>
+          <span class="sh-chip">${arabicNumber(b.chapters.length)} فصل</span>
           <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
         </div>
         <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
@@ -17866,11 +17866,11 @@ function libraryList(root) {
       const total = Number(chip.dataset.total || 0);
       const filtering = Boolean(q) || lvl !== 'all';
       chip.textContent = filtering
-        ? `${shownInSec} من ${total} ${total === 1 ? 'كتاب' : 'كتب'}`
-        : `${total} ${total === 1 ? 'كتاب' : 'كتب'}`;
+        ? `${arabicNumber(shownInSec)} من ${arabicNumber(total)} ${total === 1 ? 'كتاب' : 'كتب'}`
+        : `${arabicNumber(total)} ${total === 1 ? 'كتاب' : 'كتب'}`;
     });
     const lvlTxt = lvl === 'all' ? '' : ` · ${lvl}`;
-    countEl.textContent = (q || lvl !== 'all') ? `${shown} من ${BOOKS.length} كتاب${lvlTxt}` : `${BOOKS.length} كتاب في ${groups.length} سلاسل`;
+    countEl.textContent = (q || lvl !== 'all') ? `${arabicNumber(shown)} من ${arabicNumber(BOOKS.length)} كتاب${lvlTxt}` : `${arabicNumber(BOOKS.length)} كتاب في ${arabicNumber(groups.length)} سلاسل`;
     emptyEl.hidden = !((q || lvl !== 'all') && shown === 0);
     if (q) {
       const hits = [];
@@ -17904,7 +17904,7 @@ function bookView(root, id) {
       <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
-        <p class="sh-muted" style="margin:0 0 .5rem">${book.author}${book.year ? ' · ' + book.year : ''}</p>
+        <p class="sh-muted" style="margin:0 0 .5rem">${book.author}${book.year ? ' · ' + arabicNumber(book.year) : ''}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>
@@ -17975,7 +17975,7 @@ function chapterView(root, bookId, chapterId) {
     <div class="sh-lesson-view">
       <div>
         <div class="sh-row" style="margin-bottom:.4rem">
-          <span class="sh-chip brand">فصل ${idx + 1}</span>
+          <span class="sh-chip brand">فصل ${arabicNumber(idx + 1)}</span>
           <span class="sh-chip">${ch.minutes} دقايق</span>
           <span class="sh-chip">${book.author}</span>
         </div>
@@ -18210,7 +18210,7 @@ function openingView(root, id) {
           store.addXp(10);
           window.dispatchEvent(new Event('sh:xp'));
         } else {
-          fb.textContent = `صح. النقلة ${step} من ${o.moves.length}. كمّل.`;
+          fb.textContent = `صح. النقلة ${arabicNumber(step)} من ${arabicNumber(o.moves.length)}. كمّل.`;
         }
       } else {
         sounds.error();
@@ -21272,17 +21272,20 @@ function studyCard(rows) {
     else n.middle++;
   }
   const rowsOut = [
-    { k: 'opening', href: '#/lesson/opening', title: 'مبادئ الافتتاحية', why: 'غلطات في أول عشر نقلات' },
-    { k: 'king', href: '#/lesson/castle', title: 'التبييت', why: 'ملكك كان لسه في نص الرقعة' },
-    { k: 'middle', href: '#/puzzles', title: 'التمارين', why: 'غلطات في وسط المباراة، والتمارين بتدرّبك تشوف التهديد بدري' },
-    { k: 'endgame', href: '#/play', title: 'تدريب النهايات', why: 'غلطات بعد ما القطع خلصت' },
-  ].filter((x) => n[x.k] > 0);
+    { k: 'opening', href: '#/lesson/opening', title: 'مبادئ الافتتاحية', why: 'في أول عشر نقلات.' },
+    { k: 'king', href: '#/lesson/castle', title: 'التبييت', why: 'وملكك كان لسه في نص الرقعة، والتبييت بيحميه.' },
+    { k: 'middle', href: '#/puzzles', title: 'التمارين', why: 'في وسط المباراة، والتمارين بتدرّبك تشوف التهديد بدري.' },
+    { k: 'endgame', href: '#/play', title: 'تدريب النهايات', why: 'والقطع كانت خلصت، وتدريب النهايات بيفرق.' },
+  ].filter((x) => n[x.k] > 0).sort((a, b) => n[b.k] - n[a.k]);
   if (!rowsOut.length) return '';
   const count = (c) => (c === 1 ? 'غلطة واحدة' : c === 2 ? 'غلطتين' : `${AR(c)} غلطات`);
   return `<div class="sh-card" style="margin-top:1rem">
     <b>ذاكر ده</b>
-    <p class="sh-small sh-muted" style="margin:.2rem 0 .5rem">الغلطات اللي في المباراة دي بترجع لأسباب محدودة. كل سبب ليه درس واحد بس، ابدأ بيه.</p>
-    ${rowsOut.map((x) => `<p class="sh-small" style="margin:.3rem 0;line-height:1.9"><a href="${x.href}" style="font-weight:800;text-decoration:underline;text-underline-offset:3px">ذاكر ده: ${x.title}</a> <span class="sh-muted">(${count(n[x.k])}، ${x.why})</span></p>`).join('')}
+    <p class="sh-small sh-muted" style="margin:.2rem 0 .6rem">الغلطات اللي في المباراة دي بترجع لأسباب محدودة. كل سبب ليه درس واحد. ابدأ بالأكبر.</p>
+    ${rowsOut.map((x) => `<div style="margin:.55rem 0">
+      <a href="${x.href}" style="font-weight:800;text-decoration:underline;text-underline-offset:3px">ذاكر ده: ${x.title}</a>
+      <p class="sh-small sh-muted" style="margin:.15rem 0 0;line-height:1.7">${count(n[x.k])} ${x.why}</p>
+    </div>`).join('')}
   </div>`;
 }
 

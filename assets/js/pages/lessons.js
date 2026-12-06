@@ -2,7 +2,7 @@
 import { LESSONS } from '../../../data/lessons.js';
 import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
-import { toast } from '../ui.js';
+import { toast, arabicNumber } from '../ui.js';
 import { icon, em } from '../icons.js';
 import { DEEP } from '../../../data/lessons_deep.js';
 import { DEEP2 } from '../../../data/lessons_deep2.js';
@@ -88,7 +88,7 @@ function deepArticle(lesson, deep, idx, coach) {
       <div class="sh-row" style="margin:.8rem 0 .3rem">
         <span class="sh-chip brand">${lesson.level}</span>
         <span class="sh-chip">${deep.steps.length} خطوات</span>
-        <span class="sh-chip">${lesson.minutes + deep.steps.length * 2} دقيقة تقريبًا</span>
+        <span class="sh-chip">${arabicNumber(lesson.minutes + deep.steps.length * 2)} دقيقة تقريبًا</span>
       </div>
       <h1>${lesson.title}</h1>
       <p class="st-lead">${deep.lead}</p>
@@ -121,19 +121,19 @@ function renderList(root) {
     <div class="sh-between" style="margin-bottom:1rem">
       <div>
         <h1 style="margin-bottom:.2rem">الدروس التفاعلية</h1>
-        <p class="sh-muted sh-small" style="margin:0">${LESSONS.length} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
+        <p class="sh-muted sh-small" style="margin:0">${arabicNumber(LESSONS.length)} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
       </div>
-      <div class="sh-chip brand">${doneCount} من ${LESSONS.length} مكتمل</div>
+      <div class="sh-chip brand">${arabicNumber(doneCount)} من ${arabicNumber(LESSONS.length)} مكتمل</div>
     </div>
     <div class="sh-bar" style="margin-bottom:1.2rem"><span style="width:${(doneCount / LESSONS.length) * 100}%"></span></div>
     <div class="sh-grid sh-grid-3">
       ${LESSONS.map((l, i) => `
         <a class="sh-lesson ${done[l.id] ? 'done' : ''}" href="#/lesson/${l.id}">
           <div class="top">
-            <h3>${i + 1}. ${l.title}</h3>
+            <h3>${arabicNumber(i + 1)}. ${l.title}</h3>
           </div>
           <div class="card-plate">${plate(PLATE_KIND[l.id], String(i + 1).padStart(2, '0'))}</div>
-          <div class="meta"><span>${l.level}</span><span>${l.minutes + (DEEPALL[l.id] ? DEEPALL[l.id].steps.length * 2 : 0)} دقيقة</span>${DEEPALL[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
+          <div class="meta"><span>${l.level}</span><span>${arabicNumber(l.minutes + (DEEPALL[l.id] ? DEEPALL[l.id].steps.length * 2 : 0))} دقيقة</span>${DEEPALL[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
           <p class="sh-small sh-muted" style="margin:0">${l.summary || (l.intro && l.intro[0].slice(0, 80) + '…') || ''}</p>
         </a>`).join('')}
     </div>`;
@@ -156,8 +156,8 @@ function renderLesson(root, id, ctx) {
       ${DEEPALL[lesson.id] ? `<div>${deepArticle(lesson, DEEPALL[lesson.id], idx, coach)}</div>` : `      <div>
         <div class="sh-row" style="margin-bottom:.4rem">
           <span class="sh-chip brand">${lesson.level}</span>
-          <span class="sh-chip">${lesson.minutes} دقايق</span>
-          <span class="sh-chip">درس ${idx + 1} من ${LESSONS.length}</span>
+          <span class="sh-chip">${arabicNumber(lesson.minutes)} دقايق</span>
+          <span class="sh-chip">درس ${arabicNumber(idx + 1)} من ${arabicNumber(LESSONS.length)}</span>
         </div>
         <h1>${em(lesson.icon)} ${lesson.title}</h1>
         <div class="sh-prose">

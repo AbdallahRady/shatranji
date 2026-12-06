@@ -13,7 +13,7 @@ import { BOOKS, bookById } from '../../../data/library.js';
 import { OPENINGS, OPENING_PATH } from '../../../data/openings.js';
 import { COACHES } from '../../../data/coaches.js';
 import { store } from '../store.js';
-import { toast } from '../ui.js';
+import { toast, arabicNumber } from '../ui.js';
 import { sounds } from '../sounds.js';
 import { icon, em } from '../icons.js';
 
@@ -44,11 +44,11 @@ function libraryList(root) {
       <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
       <div class="sh-book-info">
         <h3>${b.title}</h3>
-        <div class="author">${b.author}${b.year ? ' · ' + b.year : ''}</div>
+        <div class="author">${b.author}${b.year ? ' · ' + arabicNumber(b.year) : ''}</div>
         <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
           <span class="sh-chip">${b.level}</span>
           ${b.fresh ? '<span class="sh-chip new">جديد</span>' : ''}
-          <span class="sh-chip">${b.chapters.length} فصل</span>
+          <span class="sh-chip">${arabicNumber(b.chapters.length)} فصل</span>
           <span class="sh-chip brand">${em(c.emoji)} ${c.name}</span>
         </div>
         <p class="sh-small sh-muted" style="margin:0">${b.why}</p>
@@ -112,11 +112,11 @@ function libraryList(root) {
       const total = Number(chip.dataset.total || 0);
       const filtering = Boolean(q) || lvl !== 'all';
       chip.textContent = filtering
-        ? `${shownInSec} من ${total} ${total === 1 ? 'كتاب' : 'كتب'}`
-        : `${total} ${total === 1 ? 'كتاب' : 'كتب'}`;
+        ? `${arabicNumber(shownInSec)} من ${arabicNumber(total)} ${total === 1 ? 'كتاب' : 'كتب'}`
+        : `${arabicNumber(total)} ${total === 1 ? 'كتاب' : 'كتب'}`;
     });
     const lvlTxt = lvl === 'all' ? '' : ` · ${lvl}`;
-    countEl.textContent = (q || lvl !== 'all') ? `${shown} من ${BOOKS.length} كتاب${lvlTxt}` : `${BOOKS.length} كتاب في ${groups.length} سلاسل`;
+    countEl.textContent = (q || lvl !== 'all') ? `${arabicNumber(shown)} من ${arabicNumber(BOOKS.length)} كتاب${lvlTxt}` : `${arabicNumber(BOOKS.length)} كتاب في ${arabicNumber(groups.length)} سلاسل`;
     emptyEl.hidden = !((q || lvl !== 'all') && shown === 0);
     if (q) {
       const hits = [];
@@ -150,7 +150,7 @@ function bookView(root, id) {
       <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
-        <p class="sh-muted" style="margin:0 0 .5rem">${book.author}${book.year ? ' · ' + book.year : ''}</p>
+        <p class="sh-muted" style="margin:0 0 .5rem">${book.author}${book.year ? ' · ' + arabicNumber(book.year) : ''}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>
@@ -221,7 +221,7 @@ function chapterView(root, bookId, chapterId) {
     <div class="sh-lesson-view">
       <div>
         <div class="sh-row" style="margin-bottom:.4rem">
-          <span class="sh-chip brand">فصل ${idx + 1}</span>
+          <span class="sh-chip brand">فصل ${arabicNumber(idx + 1)}</span>
           <span class="sh-chip">${ch.minutes} دقايق</span>
           <span class="sh-chip">${book.author}</span>
         </div>
@@ -456,7 +456,7 @@ function openingView(root, id) {
           store.addXp(10);
           window.dispatchEvent(new Event('sh:xp'));
         } else {
-          fb.textContent = `صح. النقلة ${step} من ${o.moves.length}. كمّل.`;
+          fb.textContent = `صح. النقلة ${arabicNumber(step)} من ${arabicNumber(o.moves.length)}. كمّل.`;
         }
       } else {
         sounds.error();
