@@ -100,7 +100,13 @@ function room(root, ctx, id) {
   const host = ctx.params.get('host') === '1';
   let myColor = host ? 'w' : 'b';
   const me = 'p' + rndCode(10);
-  const keyRaw = ctx.params.get('k') || '';
+  /* المفتاح جاي في اللينك. صاحب الغرفة لو فتحها بلينك قديم من غير مفتاح، بنعمل واحد
+     ونحدّث اللينك في العنوان عشان زرار النسخ يبعت اللينك الكامل. */
+  let keyRaw = ctx.params.get('k') || '';
+  if (!keyRaw && host) {
+    keyRaw = newKey();
+    try { history.replaceState(null, '', location.pathname + location.search + '#/room/' + id + '?host=1&k=' + keyRaw); } catch (e) { /* تجاهل */ }
+  }
   const shareUrl = location.origin + location.pathname + '#/room/' + id + (keyRaw ? '?k=' + keyRaw : '');
 
   const st = {
@@ -246,7 +252,12 @@ function room(root, ctx, id) {
 
   importChatKey(keyRaw).then((k) => {
     st.key = k;
-    if (!k) { chatIn.disabled = true; chatSendBtn.disabled = true; chatIn.placeholder = 'الشات مقفول'; }
+    if (!k) {
+      chatIn.disabled = true;
+      chatSendBtn.disabled = true;
+      chatIn.placeholder = 'الشات مقفول';
+      chatLog.innerHTML = '<div class="sh-empty sh-small">الشات مقفول لأن اللينك اللي فتحت بيه الغرفة ناقص المفتاح. اطلب من اللي عمل الغرفة يبعتلك اللينك كامل من زرار «انسخ اللينك»، وبعدها الشات بيفتح لوحده من غير أي خطوة زيادة.</div>';
+    }
     paintPlayers();
   });
 
