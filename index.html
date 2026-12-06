@@ -1690,6 +1690,7 @@ html, body { overflow-x: clip; }
     <div class="sh-footer-inner">
       <div>
         <b>شطرنجي</b>، مشروع مفتوح المصدر لتعليم الشطرنج بالعربي.
+        <div class="sh-small" style="margin-top:.4rem">قطع الشطرنج: <bdi dir="ltr">Colin M. L. Burnett</bdi>، <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>، بألوان معدّلة.</div>
       </div>
       <div class="sh-small">
         <a href="#/library">المكتبة</a> · <a href="#/coaches">المدربون</a> · <a href="#/engine">المحرك</a>
@@ -10619,7 +10620,6 @@ const EXTRA_BOOKS = [
     title: 'الكتاب الأزرق: أساسيات على طريقة ستونتون',
     titleEn: 'The Blue Book of Chess',
     author: 'إعداد موقع شطرنجي',
-    year: 1890,
     coach: 'hassan-coach',
     icon: '📘',
     plate: 'n',
@@ -17761,7 +17761,7 @@ function libraryList(root) {
       <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
       <div class="sh-book-info">
         <h3>${b.title}</h3>
-        <div class="author">${b.author} · ${b.year}</div>
+        <div class="author">${b.author}${b.year ? ' · ' + b.year : ''}</div>
         <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
           <span class="sh-chip">${b.level}</span>
           ${b.fresh ? '<span class="sh-chip new">جديد</span>' : ''}
@@ -17867,7 +17867,7 @@ function bookView(root, id) {
       <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
-        <p class="sh-muted" style="margin:0 0 .5rem">${book.author} · ${book.year}</p>
+        <p class="sh-muted" style="margin:0 0 .5rem">${book.author}${book.year ? ' · ' + book.year : ''}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>

@@ -44,7 +44,7 @@ function libraryList(root) {
       <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
       <div class="sh-book-info">
         <h3>${b.title}</h3>
-        <div class="author">${b.author} · ${b.year}</div>
+        <div class="author">${b.author}${b.year ? ' · ' + b.year : ''}</div>
         <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
           <span class="sh-chip">${b.level}</span>
           ${b.fresh ? '<span class="sh-chip new">جديد</span>' : ''}
@@ -150,7 +150,7 @@ function bookView(root, id) {
       <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
-        <p class="sh-muted" style="margin:0 0 .5rem">${book.author} · ${book.year}</p>
+        <p class="sh-muted" style="margin:0 0 .5rem">${book.author}${book.year ? ' · ' + book.year : ''}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>

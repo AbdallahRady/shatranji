@@ -156,7 +156,6 @@ export const EXTRA_BOOKS = [
     title: 'الكتاب الأزرق: أساسيات على طريقة ستونتون',
     titleEn: 'The Blue Book of Chess',
     author: 'إعداد موقع شطرنجي',
-    year: 1890,
     coach: 'hassan-coach',
     icon: '📘',
     plate: 'n',
