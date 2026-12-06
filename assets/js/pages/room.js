@@ -1,6 +1,7 @@
 /* غرفة لعب خاص: مباراة بين لاعبين على جهازين عن طريق لينك، من غير حساب */
 import { Board } from '../board.js';
 import { mountMoveHistory } from '../movehistory.js';
+import { newKey, importChatKey, encryptChat, decryptChat } from '../chatcrypto.js';
 import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 import { Chess, sqName } from '../engine.js';
 import { Link } from '../net.js';
@@ -81,7 +82,7 @@ function lobby(root, ctx) {
 
   root.querySelector('#mkBtn').addEventListener('click', () => {
     const id = rndCode(6);
-    ctx.navigate('/room/' + id + '?host=1');
+    ctx.navigate('/room/' + id + '?host=1&k=' + newKey());
   });
   const go = () => {
     const v = (root.querySelector('#codeIn').value || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -99,7 +100,8 @@ function room(root, ctx, id) {
   const host = ctx.params.get('host') === '1';
   let myColor = host ? 'w' : 'b';
   const me = 'p' + rndCode(10);
-  const shareUrl = location.origin + location.pathname + '#/room/' + id;
+  const keyRaw = ctx.params.get('k') || '';
+  const shareUrl = location.origin + location.pathname + '#/room/' + id + (keyRaw ? '?k=' + keyRaw : '');
 
   const st = {
     game: new Chess(),
@@ -111,6 +113,10 @@ function room(root, ctx, id) {
     oppSeen: 0,
     oppColor: host ? 'b' : 'w',
     switched: false,
+    req: false,
+    theirs: false,
+    closed: false,
+    key: null,
   };
 
   root.innerHTML = `
@@ -158,13 +164,14 @@ function room(root, ctx, id) {
           <input class="sh-input" id="chatIn" maxlength="200" placeholder="اكتب رسالة…" style="flex:1">
           <button class="sh-btn sh-btn-primary" id="chatSend">ابعت</button>
         </div>
-        <p class="sh-small sh-muted" style="margin:.45rem 0 0">الشات بيمشي على نفس وصلة الغرفة، ومش بيتحفظ بعد ما تقفل الصفحة. أي حد معاه كود الغرفة يقدر يقراه، فمتكتبش حاجة خاصة.</p>
+        <p class="sh-small sh-muted" style="margin:.45rem 0 0">الرسايل بتتشفر على جهازك قبل ما تطلع، والمفتاح جوه اللينك اللي بعتّه للخصم. اللي معاه اللينك كامل يقدر يقرا، والبروكر العام بيشوف تشفير بس. مش بيتحفظ بعد ما تقفل الصفحة.</p>
       </div>
       <div class="sh-card" id="resultCard" style="display:none"></div>
       <div class="sh-controls">
         <button class="sh-btn sh-btn-ghost" id="flipBtn">${icon('refresh')} اقلب</button>
         <button class="sh-btn sh-btn-ghost" id="newBtn">${icon('dice')} مباراة جديدة</button>
         <button class="sh-btn sh-btn-ghost" id="resignBtn">${icon('flag')} استسلم</button>
+        ${host ? '<button class="sh-btn sh-btn-ghost" id="closeBtn">اقفل الغرفة</button>' : ''}
       </div>
       ${boardSettingsHTML()}
 
@@ -225,14 +232,23 @@ function room(root, ctx, id) {
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
-  function sendChat() {
+  async function sendChat() {
     const t = String(chatIn.value || '').trim().slice(0, 200);
     if (!t) return;
+    if (!st.key) { toast('الشات مقفول: اللينك اللي معاك ناقص المفتاح.'); return; }
     if (!st.oppPresent) { toast('الخصم لسه مجاش. ابعتله لينك الغرفة الأول.'); return; }
-    send({ t: 'chat', x: t });
+    const env = await encryptChat(st.key, t);
+    if (!env) { toast('مش قادر يشفّر الرسالة دلوقتي.'); return; }
+    send({ t: 'chat', e: env });
     addChat('me', t);
     chatIn.value = '';
   }
+
+  importChatKey(keyRaw).then((k) => {
+    st.key = k;
+    if (!k) { chatIn.disabled = true; chatSendBtn.disabled = true; chatIn.placeholder = 'الشات مقفول'; }
+    paintPlayers();
+  });
 
   chatSendBtn.addEventListener('click', sendChat);
   chatIn.addEventListener('keydown', (e) => {
@@ -263,7 +279,9 @@ function room(root, ctx, id) {
     const mineIsBottom = st.board.orientation === myColor;
     if (mineIsBottom) { botP.innerHTML = mine; topP.innerHTML = opp; }
     else { topP.innerHTML = mine; botP.innerHTML = opp; }
-    chatHint.textContent = st.oppPresent ? 'الخصم معاك' : 'مستني الخصم';
+    if (st.closed) chatHint.textContent = 'الغرفة اتقفلت';
+    else if (!st.key) chatHint.textContent = 'الشات مقفول: اللينك ناقص المفتاح';
+    else chatHint.textContent = st.oppPresent ? 'الخصم معاك' : 'مستني الخصم';
     waitLine.textContent = st.oppPresent
       ? 'الخصم معاك. لو قفل الصفحة النقلات بتتحفظ على جهازك.'
       : 'مستني صاحبك يفتح اللينك…';
@@ -313,7 +331,10 @@ function room(root, ctx, id) {
         <b>خلصت المباراة</b><span class="sh-chip">${RESULT[reason] || 'خلصت'}</span>
       </div>
       <p style="margin:.2rem 0 .5rem;font-weight:700">${verdict}</p>
-      <p class="sh-small sh-muted" style="margin:0">عايز تلعب تاني؟ اضغط «مباراة جديدة»، لو الخصم لسه موجود هيبدأ معاك.</p>`;
+      <button class="sh-btn sh-btn-primary" id="rmAsk" style="margin-top:.1rem">مباراة تانية</button>
+      <p class="sh-small sh-muted" style="margin:.45rem 0 0">لو الاتنين وافقوا، الألوان بتتبدل.</p>`;
+    const rm = resultCard.querySelector('#rmAsk');
+    if (rm) rm.addEventListener('click', () => askRematch());
     paintTurn();
     toast('خلصت: ' + (RESULT[reason] || ''));
     roomAccuracy();
@@ -348,6 +369,51 @@ function room(root, ctx, id) {
     } catch (e) {
       host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة.</p>';
     }
+  }
+
+  /* مباراة تانية: لازم الطرفين يوافقوا، وبعدها الألوان بتتبدل */
+  function askRematch() {
+    if (st.closed) return;
+    st.req = true;
+    send({ t: 'rematch' });
+    if (st.theirs) { startRematch(); return; }
+    askCard();
+  }
+
+  function startRematch() {
+    st.req = false;
+    st.theirs = false;
+    myColor = myColor === 'w' ? 'b' : 'w';
+    st.oppColor = myColor === 'w' ? 'b' : 'w';
+    st.board.playerColor = myColor;
+    if (st.board.orientation !== myColor) st.board.flip();
+    reset();
+    paintPlayers();
+    toast('مباراة جديدة، والألوان اتبدلت');
+  }
+
+  function askCard() {
+    resultCard.style.display = 'block';
+    resultCard.innerHTML = `<div class="sh-between" style="margin-bottom:.4rem"><b>مباراة تانية</b><span class="sh-chip">${st.req ? 'مستني الخصم' : 'الخصم طالب'}</span></div>
+      <p class="sh-small sh-muted" style="margin:.2rem 0 .5rem">${st.req ? 'طلبك وصل. لو الخصم وافق، الألوان هتتبدل.' : 'الخصم عايز يلعب تاني. لو موافق، الألوان هتتبدل.'}</p>
+      ${st.req ? '' : '<button class="sh-btn sh-btn-primary" id="rmOk">موافق، العب تاني</button>'}`;
+    const ok = resultCard.querySelector('#rmOk');
+    if (ok) ok.addEventListener('click', () => { send({ t: 'rematch' }); startRematch(); });
+  }
+
+  /* صاحب الغرفة يقفلها للطرفين */
+  function closeRoom(msg) {
+    st.closed = true;
+    st.over = 'closed';
+    st.board.setInteractive(false);
+    chatIn.disabled = true;
+    chatSendBtn.disabled = true;
+    resultCard.style.display = 'block';
+    resultCard.innerHTML = `<div class="sh-between" style="margin-bottom:.4rem"><b>الغرفة اتقفلت</b></div>
+      <p class="sh-small sh-muted" style="margin:.2rem 0 .5rem">${msg}</p>
+      <button class="sh-btn sh-btn-primary" id="backLobby">ارجع للوبي</button>`;
+    resultCard.querySelector('#backLobby').addEventListener('click', () => ctx.navigate('/room'));
+    paintTurn();
   }
 
   function reset() {
@@ -437,10 +503,10 @@ function room(root, ctx, id) {
       return;
     }
     if (m.t === 'chat') {
-      const x = String(m.x || '').slice(0, 200).trim();
       st.oppSeen = Date.now();
       if (!st.oppPresent) { st.oppPresent = true; paintPlayers(); }
-      if (x) addChat('opp', x);
+      if (!st.key || !m.e) return;
+      decryptChat(st.key, m.e).then((x) => { const t = String(x || '').slice(0, 200); if (t) addChat('opp', t); });
       return;
     }
     if (m.t === 'over') {
@@ -448,7 +514,11 @@ function room(root, ctx, id) {
       return;
     }
     if (m.t === 'rematch') {
-      reset();
+      if (st.req) { startRematch(); } else { st.theirs = true; askCard(); }
+      return;
+    }
+    if (m.t === 'close') {
+      closeRoom('صاحب الغرفة قفل الغرفة. لو عايز تلعب تاني اعمل غرفة جديدة.');
       return;
     }
   }
@@ -474,9 +544,11 @@ function room(root, ctx, id) {
     st.board.flip();
     paintPlayers();
   });
-  root.querySelector('#newBtn').addEventListener('click', () => {
-    reset();
-    send({ t: 'rematch' });
+  root.querySelector('#newBtn').addEventListener('click', () => askRematch());
+  const closeBtn = root.querySelector('#closeBtn');
+  if (closeBtn) closeBtn.addEventListener('click', () => {
+    send({ t: 'close' });
+    closeRoom('قفلتها. الخصم هيتقفل عنده كمان، ولو عايز تلعب تاني اعمل غرفة جديدة.');
   });
   root.querySelector('#resignBtn').addEventListener('click', () => {
     if (st.over) return;
