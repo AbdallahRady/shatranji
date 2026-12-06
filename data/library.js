@@ -4123,15 +4123,14 @@ export const BOOKS = [
             ],
             "fig": {
               "fen": "4k3/3B4/8/8/8/8/8/4R1K1 b - - 0 1",
-              "arrows": [
-                [
-                  "b5",
-                  "d7"
-                ]
-              ],
+              "arrows": [],
               "marks": [
                 {
                   "sq": "d7",
+                  "t": "ring"
+                },
+                {
+                  "sq": "e8",
                   "t": "ring"
                 }
               ],
@@ -7897,7 +7896,7 @@ export const BOOKS = [
               "fen": "7k/5K2/8/8/8/8/8/1Q6 w - - 0 1",
               "arrows": [
                 [
-                  "a1",
+                  "b1",
                   "h1"
                 ]
               ],
@@ -7924,7 +7923,7 @@ export const BOOKS = [
               "fen": "7k/5K2/8/8/8/8/8/1Q6 w - - 0 1",
               "arrows": [
                 [
-                  "a1",
+                  "b1",
                   "h1"
                 ]
               ],
@@ -8029,7 +8028,7 @@ export const BOOKS = [
               "fen": "k7/8/1K6/8/8/8/7Q/8 w - - 0 1",
               "arrows": [
                 [
-                  "h1",
+                  "h2",
                   "h8"
                 ]
               ],
@@ -8046,7 +8045,7 @@ export const BOOKS = [
               "fen": "k7/8/1K6/8/8/8/7Q/8 w - - 0 1",
               "arrows": [
                 [
-                  "h1",
+                  "h2",
                   "h8"
                 ]
               ],
