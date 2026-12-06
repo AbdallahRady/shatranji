@@ -165,6 +165,7 @@ function renderLesson(root, id, ctx) {
           <h3>النقاط المهمة</h3>
           <ul>${lesson.points.map((p) => `<li>${p}</li>`).join('')}</ul>
         </div>
+        ${quizHTML(LESSON_QUIZ[lesson.id] || [])}
         <div class="sh-coach" style="margin-top:1rem">
           <div class="sh-avatar">${em(coach.emoji)}</div>
           <div><b class="sh-small">${coach.name}</b><p>${lesson.task ? lesson.task.prompt : 'اقرأ الشرح، وبعدين جرّب التمرين.'}</p></div>

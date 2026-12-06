@@ -12,7 +12,7 @@ export const LESSONS = [
       'اسم المربع حرفين: حرف العمود من <bdi dir="ltr">a</bdi> لـ <bdi dir="ltr">h</bdi>، ورقم الصف من <bdi dir="ltr">1</bdi> لـ <bdi dir="ltr">8</bdi>. يعني <bdi dir="ltr">e4</bdi> هو العمود e والصف الرابع. البيدق بيتكتب بالمربع بس: <bdi dir="ltr">e4</bdi>، <bdi dir="ltr">d5</bdi>.',
       'القطعة بيتكتب اسمها بحرف كبير قبل المربع: <bdi dir="ltr">N</bdi> حصان، <bdi dir="ltr">B</bdi> فيل، <bdi dir="ltr">R</bdi> رخ، <bdi dir="ltr">Q</bdi> وزير، <bdi dir="ltr">K</bdi> ملك. فـ <bdi dir="ltr">Nf3</bdi> معناها الحصان راح على f3. الموقع نفسه بيقولها بالعربي: «حصان على f3».',
       'الأكل بيتكتب بعلامة ×: <bdi dir="ltr">e×d5</bdi> يعني البيدق اللي على e أكل اللي على d5. ولو القطعة هي اللي أكلت: <bdi dir="ltr">Rxe8</bdi>، والموقع بيقولها «رخ يأكل على e8».',
-      'الكش بعده علامة <bdi dir="ltr">+</bdi>، والمات <bdi dir="ltr">#</bdi>. فـ <bdi dir="ltr">Qh5+</bdi> معناها «وزير على h5 كش»، و<bdi dir="ltr">Qxf7#</bdi> معناها «وزير يأكل على f7 مات».',
+      'علامة الكش <bdi dir="ltr">+</bdi>، وعلامة المات <bdi dir="ltr">#</bdi>. فـ <bdi dir="ltr">Qh5+</bdi> معناها «وزير على h5 كش»، و<bdi dir="ltr">Qxf7#</bdi> معناها «وزير يأكل على f7 مات».',
       'التبييت ليه علامة خاصة: <bdi dir="ltr">O-O</bdi> تبييت قصير ناحية رخ h1، و<bdi dir="ltr">O-O-O</bdi> تبييت طويل ناحية رخ a1. الحرف ده O كبير مش صفر، فمتتلخبطش. والترقية بتتكتب بالقطعة اللي اخترتها: <bdi dir="ltr">a8=Q+</bdi> يعني البيدق وصل a8 وبقى وزير وبيدّي كش.',
     ],
     points: [
