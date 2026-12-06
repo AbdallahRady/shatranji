@@ -107,12 +107,15 @@ export class Board {
   /* ---------- الحالة العامة ---------- */
 
   setPosition(fen) {
+    if (this._realGame) this.endPreview();
     this.game.load(fen);
     this.resetView();
     this.render(false);
   }
 
   setGame(game) {
+    this._realGame = null;
+    this._previewGame = null;
     this.game = game;
     this.resetView(true);
     this.render(false);
@@ -130,6 +133,63 @@ export class Board {
   }
 
   setInteractive(v) { this.interactive = v; if (!v) this.cancelDrag(); }
+
+  /* علامة الكش مات على ملك الخصم (مختلفة عن حلقة الكش) */
+  paintMate() {
+    for (const c of this.cells) c.classList.remove('mate');
+    if (this._mateEl) { this._mateEl.remove(); this._mateEl = null; }
+    if (this.playerColor === 'none') return;
+    const st = this.game.status();
+    if (!st || !st.over || st.reason !== 'checkmate') return;
+    const sq = this.game.kingSquare(this.game.turn);
+    const cell = this.cellFor(sq);
+    if (cell) cell.classList.add('mate');
+    const pos = this.displayPos(sq);
+    const el = document.createElement('div');
+    el.className = 'matex';
+    el.style.transform = 'translate(' + pos.x * 100 + '%, ' + pos.y * 100 + '%)';
+    el.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<path d="M26 26 L74 74 M74 26 L26 74" stroke="#ffffff" stroke-width="18" stroke-linecap="round" opacity="0.9"/>'
+      + '<path d="M26 26 L74 74 M74 26 L26 74" stroke="#e5484d" stroke-width="11" stroke-linecap="round"/>'
+      + '</svg>';
+    this.pieceLayer.appendChild(el);
+    this._mateEl = el;
+  }
+
+  /* ---------- مراجعة النقلات (عرض بس) ---------- */
+  /* بيعرض وضع قديم من غير ما يلمس اللعب الحقيقي: بيحوّل this.game لوضع مؤقت
+     والتحريك بيتقفل، وendPreview بيرجّع كل حاجة زي ما كانت. */
+  previewFen(fen, last) {
+    if (!this._realGame) { this._realGame = this.game; this._wasInteractive = this.interactive; }
+    if (!this._previewGame) this._previewGame = new Chess();
+    this._previewGame.load(fen);
+    this.game = this._previewGame;
+    this.interactive = false;
+    this.cancelDrag();
+    this.selected = null;
+    this.moves = [];
+    this.markSq = null;
+    this.badges = {};
+    this.clearBadgeEls();
+    this.lastMove = last ? { from: last.from, to: last.to } : null;
+    this.hintMove = null;
+    this.render(false);
+  }
+
+  endPreview() {
+    if (!this._realGame) return;
+    this.game = this._realGame;
+    this._realGame = null;
+    this._previewGame = null;
+    this.interactive = this._wasInteractive !== false;
+    this.selected = null;
+    this.moves = [];
+    this.lastMove = null;
+    this.hintMove = null;
+    this.render(false);
+  }
+
+  get reviewing() { return !!this._realGame; }
 
   setMark(sq) { this.markSq = sq; this.paintCells(); }
 
@@ -157,6 +217,7 @@ export class Board {
     if (this._ori !== this.orientation) { this._ori = this.orientation; this.layoutCells(); animate = false; }
     this.paintCells();
     this.paintBadges();
+    this.paintMate();
     this.syncPieces(animate && this.animate && animScale() > 0);
     this.renderArrows();
     this.checkPremove();
@@ -670,6 +731,7 @@ export class Board {
   }
 
   play(move) {
+    if (this._realGame) this.endPreview();
     /* حارس اختياري: بيسمح للمدرب يراجع نقلة اللاعب قبل ما تتنفذ */
     if (this.guard && !move._ok && this.playerColor !== 'both' && colorOf(move.piece) === (this.playerColor === 'w' ? WHITE : BLACK)) {
       this.selected = null; this.moves = []; this.paintCells();

@@ -2,6 +2,7 @@
    ردود الخصم في التمارين المتعددة، وحل خطوة بخطوة. */
 import { describeMove } from './coach.js';
 import { Board } from './board.js';
+import { mountMoveHistory } from './movehistory.js';
 import { Chess, searchBestMove, typeOf, colorOf, WHITE, BLACK } from './engine.js';
 import { sounds } from './sounds.js';
 import { recordAttempt } from './training.js';
@@ -86,6 +87,7 @@ export function createTrainer(host, spec) {
     showCoords: spec.coords !== false,
     onMove: (move) => onPlayerMove(move),
   });
+  const hist = mountMoveHistory(board, () => game, host.querySelector('.tr-board'));
 
   const state = { step: 0, tries: 0, hint: 0, solved: false, shown: false, busy: false, playing: false };
 
@@ -104,6 +106,7 @@ export function createTrainer(host, spec) {
     const total = Math.ceil(line.length / 2);
     const done = Math.floor(state.step / 2);
     stepEl.textContent = total > 1 ? `${Math.min(done + 1, total)} من ${total}` : '';
+    hist.refresh();
   }
 
   function onPlayerMove(move) {

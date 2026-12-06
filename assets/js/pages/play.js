@@ -1,5 +1,6 @@
 /* صفحة اللعب: بورد + بوت + ساعة + قائمة نقلات + مدرب */
 import { Board } from '../board.js';
+import { mountMoveHistory } from '../movehistory.js';
 import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 import { Chess, START_FEN, WHITE, BLACK, searchBestMove, typeOf, colorOf, sqName } from '../engine.js';
 import { icon, em } from '../icons.js';
@@ -194,6 +195,7 @@ export function render(root, ctx) {
     onMove: (move) => handleMove(move),
     guard: (move, commit) => teacherGuard(move, commit),
   });
+  const hist = mountMoveHistory(state.board, () => state.game, boardHost);
 
   function playerLabel(color, isBot) {
     if (isBot) {
@@ -244,6 +246,7 @@ export function render(root, ctx) {
   function updateMoves(move) {
     if (move && move.san) state.sans.push(move.san);
     rebuildRows();
+    hist.refresh();
     root.querySelector('#moveCount').textContent = state.moveRows.length;
     if (!state.moveRows.length) {
       movesEl.innerHTML = '<div class="sh-empty sh-small">لسه مفيش نقلات</div>';

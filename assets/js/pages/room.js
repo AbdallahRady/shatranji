@@ -1,5 +1,6 @@
 /* غرفة لعب خاص: مباراة بين لاعبين على جهازين عن طريق لينك، من غير حساب */
 import { Board } from '../board.js';
+import { mountMoveHistory } from '../movehistory.js';
 import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 import { Chess, sqName } from '../engine.js';
 import { Link } from '../net.js';
@@ -196,6 +197,9 @@ function room(root, ctx, id) {
     onMove: (move) => localMove(move),
   });
 
+  let hist = null;
+  hist = mountMoveHistory(st.board, () => st.game, boardHost);
+
   const net = new Link({
     topic: 'shatranji/v1/' + id,
     clientId: me,
@@ -287,6 +291,7 @@ function room(root, ctx, id) {
   }
 
   function paint() {
+    if (hist) hist.refresh();
     paintPlayers();
     paintMoves();
     paintTurn();
