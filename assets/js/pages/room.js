@@ -147,6 +147,18 @@ function room(root, ctx, id) {
         </div>
         <div class="sh-moves" id="moves"><div class="sh-empty sh-small">لسه مفيش نقلات</div></div>
       </div>
+      <div class="sh-card" style="padding:.6rem">
+        <div class="sh-between" style="margin-bottom:.4rem">
+          <b class="sh-small">شات الغرفة</b>
+          <span class="sh-small sh-muted" id="chatHint">مستني الخصم</span>
+        </div>
+        <div class="sh-chat" id="chatLog"><div class="sh-empty sh-small">لسه مفيش كلام</div></div>
+        <div class="sh-row" style="gap:.4rem;margin-top:.45rem">
+          <input class="sh-input" id="chatIn" maxlength="200" placeholder="اكتب رسالة…" style="flex:1">
+          <button class="sh-btn sh-btn-primary" id="chatSend">ابعت</button>
+        </div>
+        <p class="sh-small sh-muted" style="margin:.45rem 0 0">الشات بيمشي على نفس وصلة الغرفة، ومش بيتحفظ بعد ما تقفل الصفحة. أي حد معاه كود الغرفة يقدر يقراه، فمتكتبش حاجة خاصة.</p>
+      </div>
       <div class="sh-card" id="resultCard" style="display:none"></div>
       <div class="sh-controls">
         <button class="sh-btn sh-btn-ghost" id="flipBtn">${icon('refresh')} اقلب</button>
@@ -171,6 +183,10 @@ function room(root, ctx, id) {
   const topP = root.querySelector('#pTop');
   const botP = root.querySelector('#pBot');
   const resultCard = root.querySelector('#resultCard');
+  const chatLog = root.querySelector('#chatLog');
+  const chatIn = root.querySelector('#chatIn');
+  const chatSendBtn = root.querySelector('#chatSend');
+  const chatHint = root.querySelector('#chatHint');
 
   st.board = new Board(boardHost, {
     game: st.game,
@@ -193,6 +209,31 @@ function room(root, ctx, id) {
   function send(obj) {
     net.publish(Object.assign({ from: me, c: myColor }, obj));
   }
+
+  function addChat(who, text) {
+    const empty = chatLog.querySelector('.sh-empty');
+    if (empty) empty.remove();
+    const d = document.createElement('div');
+    d.className = 'sh-chat-m' + (who === 'me' ? ' me' : '');
+    d.textContent = text;
+    chatLog.appendChild(d);
+    while (chatLog.children.length > 60) chatLog.removeChild(chatLog.firstChild);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  function sendChat() {
+    const t = String(chatIn.value || '').trim().slice(0, 200);
+    if (!t) return;
+    if (!st.oppPresent) { toast('الخصم لسه مجاش. ابعتله لينك الغرفة الأول.'); return; }
+    send({ t: 'chat', x: t });
+    addChat('me', t);
+    chatIn.value = '';
+  }
+
+  chatSendBtn.addEventListener('click', sendChat);
+  chatIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+  });
 
   function setNet(s) {
     if (s === 'online') {
@@ -218,6 +259,7 @@ function room(root, ctx, id) {
     const mineIsBottom = st.board.orientation === myColor;
     if (mineIsBottom) { botP.innerHTML = mine; topP.innerHTML = opp; }
     else { topP.innerHTML = mine; botP.innerHTML = opp; }
+    chatHint.textContent = st.oppPresent ? 'الخصم معاك' : 'مستني الخصم';
     waitLine.textContent = st.oppPresent
       ? 'الخصم معاك. لو قفل الصفحة النقلات بتتحفظ على جهازك.'
       : 'مستني صاحبك يفتح اللينك…';
@@ -387,6 +429,13 @@ function room(root, ctx, id) {
     if (m.t === 'mv') {
       st.oppSeen = Date.now();
       applyRemote(m.uci);
+      return;
+    }
+    if (m.t === 'chat') {
+      const x = String(m.x || '').slice(0, 200).trim();
+      st.oppSeen = Date.now();
+      if (!st.oppPresent) { st.oppPresent = true; paintPlayers(); }
+      if (x) addChat('opp', x);
       return;
     }
     if (m.t === 'over') {

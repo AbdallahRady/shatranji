@@ -339,6 +339,17 @@ img { max-width: 100%; }
   border-radius: 12px; padding: 0.5rem; max-height: 220px; overflow-y: auto;
   font-size: 0.9rem;
 }
+.sh-chat {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 0.5rem; max-height: 200px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 0.3rem;
+}
+.sh-chat-m {
+  font-size: 0.86rem; line-height: 1.65; padding: 0.32rem 0.55rem;
+  border-radius: 12px; background: var(--card-2); max-width: 88%;
+  align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.sh-chat-m.me { align-self: flex-end; background: var(--brand-soft); }
 .sh-move-row { display: grid; grid-template-columns: 32px 1fr 1fr; gap: 0.3rem; padding: 0.15rem 0.3rem; border-radius: 7px; }
 .sh-move-row:nth-child(odd) { background: rgba(255, 255, 255, 0.02); }
 .sh-move-row span.num { color: var(--muted); font-size: 0.8rem; }
