@@ -82,7 +82,7 @@ function libraryList(root) {
       <section class="lib-series" data-series="${g.name}">
         <div class="sh-section-title">
           <h2>${g.name}</h2>
-          <span class="sh-chip" data-total="${g.books.length}">${g.books.length} ${g.books.length === 1 ? 'كتاب' : 'كتب'}</span>
+          <span class="sh-chip" data-total="${g.books.length}">${arabicNumber(g.books.length)} ${g.books.length === 1 ? 'كتاب' : 'كتب'}</span>
         </div>
         <div class="sh-grid sh-grid-2">${g.books.map(card).join('')}</div>
       </section>`).join('')}
@@ -183,10 +183,10 @@ function bookView(root, id) {
     <div class="sh-grid" style="gap:.6rem">
       ${book.chapters.map((ch, i) => `
         <a class="sh-chapter ${done[ch.id] ? 'done' : ''}" href="#/book/${book.id}/${ch.id}" style="text-decoration:none;color:inherit">
-          <span class="n">${i + 1}</span>
+          <span class="n">${arabicNumber(i + 1)}</span>
           <div style="flex:1">
             <b>${ch.title}</b>
-            <div class="sh-small sh-muted">${ch.minutes} دقايق</div>
+            <div class="sh-small sh-muted">${arabicNumber(ch.minutes)} دقايق</div>
           </div>
           ${done[ch.id] ? `<span class="sh-chip brand">${icon('check')}</span>` : '<span class="sh-chip">ابدأ</span>'}
         </a>`).join('')}
@@ -244,7 +244,7 @@ function chapterView(root, bookId, chapterId) {
       <div>
         <div class="sh-row" style="margin-bottom:.4rem">
           <span class="sh-chip brand">فصل ${arabicNumber(idx + 1)}</span>
-          <span class="sh-chip">${ch.minutes} دقايق</span>
+          <span class="sh-chip">${arabicNumber(ch.minutes)} دقايق</span>
           <span class="sh-chip">${book.author}</span>
         </div>
         <h1>${ch.title}</h1>

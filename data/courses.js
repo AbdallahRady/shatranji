@@ -73,7 +73,7 @@ export const COURSES = [
       },
       {
         title: 'حساب التكتيك',
-        note: 'تشوف الشوكة والقرص قبل ما ييجوا عليك.',
+        note: 'تشوف الشوكة والتثبيت قبل ما ييجوا عليك.',
         items: [
           { t: 'puzzle', id: 'p8' },
           { t: 'puzzle', id: 'p9' },
@@ -139,7 +139,7 @@ export const COURSES = [
     units: [
       {
         title: 'الأنماط التلاتة',
-        note: 'القرص، الهجوم المكشوف، والشوكة.',
+        note: 'التثبيت، الهجوم المكشوف، والشوكة.',
         items: [
           { t: 'lesson', id: 'pin' },
           { t: 'lesson', id: 'backrank' },
