@@ -271,16 +271,16 @@ img { max-width: 100%; }
 }
 .sq .coord {
   position: absolute;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  opacity: 0.45;
+  opacity: 0.6;
   color: #1c2417;
   pointer-events: none;
   line-height: 1;
 }
 .sq.dark .coord { color: #eef3e2; }
 .sq .coord-b { bottom: 3px; left: 4px; }
-.sq .coord-l { top: 3px; right: 4px; }
+.sq .coord-l { top: 3px; left: 4px; }
 .ghost {
   position: fixed;
   z-index: 999;
@@ -630,7 +630,7 @@ a.sh-card:hover { border-color: var(--brand); transform: translateY(-2px); }
 .sq.check::before {
   background: radial-gradient(circle, rgba(214, 48, 48, 0.92) 12%, rgba(214, 48, 48, 0.42) 52%, transparent 76%);
 }
-.sq .coord { font-size: 0.58rem; font-weight: 700; opacity: 0.5; }
+.sq .coord { font-size: 0.6rem; font-weight: 700; opacity: 0.62; }
 .sq .coord { color: #6b4a2f; }
 .sq.dark .coord { color: #f0d9b5; }
 
@@ -670,7 +670,7 @@ a.sh-card:hover { border-color: var(--brand); transform: translateY(-2px); }
   .sh-hero h1 { font-size: 1.55rem; }
   .sh-hero-actions .sh-btn { flex: 1 1 auto; }
   .sh-board { border-radius: 4px; }
-  .sq .coord { font-size: 0.5rem; }
+  .sq .coord { font-size: 0.56rem; }
 }
 
 /* لوجو */

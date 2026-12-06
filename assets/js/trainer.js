@@ -83,7 +83,7 @@ export function createTrainer(host, spec) {
     game,
     playerColor: startSide,
     orientation: startSide,
-    showCoords: !!spec.coords,
+    showCoords: spec.coords !== false,
     onMove: (move) => onPlayerMove(move),
   });
 
