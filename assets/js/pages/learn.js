@@ -66,8 +66,12 @@ function libraryList(root) {
       <br>الدروس دي مكتوبة بالكامل عندنا. الكتب اللي تحت مراجع بنستلهم منها، مش ترجمة ولا إعادة نشر.
     </p>
     <div class="lib-search">
-      <input class="sh-input" id="libSearch" type="search" placeholder="دوّر على كتاب أو موضوع… مثال: الحصان، التبادل، التثبيت" />
+      <input class="sh-input" id="libSearch" type="search" placeholder="دور على كتاب أو موضوع" />
       <span class="sh-small sh-muted" id="libCount"></span>
+    </div>
+    <div class="lib-ex" id="libEx" hidden>
+      <span class="sh-small sh-muted">جرّب:</span>
+      ${['الحصان', 'التبادل', 'التثبيت', 'النهايات', 'الشوكة'].map((t) => `<button class="sh-chip" type="button" data-ex="${t}">${t}</button>`).join('')}
     </div>
     <div class="lib-levels" id="libLevels">
       ${['الكل', 'مبتدئ', 'متوسط', 'متقدم'].map((L, i) => `<button class="sh-chip${i === 0 ? ' on' : ''}" type="button" data-lvl="${i === 0 ? 'all' : L}">${L}</button>`).join('')}
@@ -84,6 +88,7 @@ function libraryList(root) {
     <p class="sh-small sh-muted" id="libEmpty" hidden>مفيش كتاب بالاسم ده. جرّب كلمة تانية زي «نهايات» أو «شوكة».</p>
 `;
   const input = root.querySelector('#libSearch');
+  const exEl = root.querySelector('#libEx');
   const countEl = root.querySelector('#libCount');
   const emptyEl = root.querySelector('#libEmpty');
   const chEl = root.querySelector('#libChapters');
@@ -138,8 +143,18 @@ function libraryList(root) {
       chEl.innerHTML = '';
     }
   }
-  input.addEventListener('input', filter);
+  const syncEx = () => { exEl.hidden = !(document.activeElement === input || (input.value || '').trim()); };
+  root.querySelectorAll('#libEx [data-ex]').forEach((btn) => btn.addEventListener('click', () => {
+    input.value = btn.dataset.ex;
+    filter();
+    syncEx();
+    input.focus();
+  }));
+  input.addEventListener('input', () => { filter(); syncEx(); });
+  input.addEventListener('focus', syncEx);
+  input.addEventListener('blur', () => { setTimeout(syncEx, 120); });
   filter();
+  syncEx();
   return null;
 }
 

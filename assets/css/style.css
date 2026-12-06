@@ -1190,6 +1190,7 @@ main h1:not(.tb-h1)::after,
 
 .lib-search { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .8rem 0 1rem; }
 .lib-search .sh-input { flex: 1; min-width: 200px; }
+.lib-ex { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; margin: -.5rem 0 1rem; }
 .lib-levels { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1rem; }
 .lib-levels .sh-chip { cursor: pointer; background: transparent; }
 .lib-levels .sh-chip.on { background: var(--gold, #e9a03c); color: #14100d; border-color: var(--gold, #e9a03c); }

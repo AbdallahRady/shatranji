@@ -184,7 +184,7 @@ export const BOOKS = [
     titleEn: 'Chess Strategy',
     author: 'إدوارد لاسكر',
     year: 1915,
-    coach: 'hassan-coach',
+    coach: 'selim',
     icon: '📗',
     level: 'متوسط',
     pages: 7,
