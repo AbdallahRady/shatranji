@@ -247,6 +247,7 @@ function chapterView(root, bookId, chapterId) {
           <span class="sh-chip">${arabicNumber(ch.minutes)} دقايق</span>
           <span class="sh-chip">${book.author}</span>
         </div>
+        ${book.series === 'كلاسيكيات' && book.author !== 'إعداد موقع شطرنجي' ? '<p class="sh-small sh-muted" style="margin:0 0 .35rem">الفصل ده مكتوب عندنا بالكامل. الكتاب مرجع، مش مصدر النص.</p>' : ''}
         <h1>${ch.title}</h1>
         ${idx === 0 && !store.isDone('lessons', 'notation') ? `<a class="sh-small" href="#/lesson/notation" style="display:inline-block;margin:.1rem 0 .4rem">مش عارف تقرا الرموز؟ ابدأ بدرس قراءة النوتة</a>` : ''}
         ${c ? `<div class="sh-coach" style="margin:.8rem 0">
