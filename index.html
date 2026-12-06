@@ -1702,6 +1702,17 @@ html, body { overflow-x: clip; }
 .sh-hist .sh-btn { padding: 0.26rem 0.55rem; font-size: 0.76rem; }
 .sh-hist .h-lbl { font-size: 0.76rem; }
 
+/* اختيار شكل الرقعة: مربّعات ألوان + أطقم قطع */
+.bp-opts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.bp-sw { padding: 0.2rem !important; }
+.bp-sw-box {
+  display: block; width: 22px; height: 22px; border-radius: 4px;
+  background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+.bp-sw.on { box-shadow: 0 0 0 2px var(--brand, #81b64c); }
+.bp-set .bp-glyph { font-size: 0.95rem; line-height: 1; opacity: 0.8; }
+
 </style>
 </head>
 <body>
@@ -2585,13 +2596,15 @@ __m["boardprefs.js"] = (function(){
 /* إعدادات الرقعة: ألوان، إحداثيات، سرعة الحركة، طقم القطع. بتتحفظ في المتصفح وبتطبّق على كل الرقع. */
 const KEY = 'shatranji.board.v1';
 const THEMES = {
-  green: { name: 'أخضر', light: null, dark: null },
-  brown: { name: 'بني', light: '#f0d9b5', dark: '#b58863' },
-  blue: { name: 'أزرق', light: '#dee3e6', dark: '#7f9bab' },
-  gray: { name: 'رمادي', light: '#e9e9e7', dark: '#8f9390' },
+  green: { name: 'أخضر', light: null, dark: null, sw: ['#eef3e2', '#81b64c'] },
+  olive: { name: 'زيتي', light: '#eaf0dc', dark: '#7d9b52', sw: ['#eaf0dc', '#7d9b52'] },
+  brown: { name: 'بني', light: '#f0d9b5', dark: '#b58863', sw: ['#f0d9b5', '#b58863'] },
+  wood: { name: 'خشبي', light: '#ecd3ad', dark: '#a97a4e', sw: ['#ecd3ad', '#a97a4e'] },
+  blue: { name: 'أزرق', light: '#dee3e6', dark: '#7f9bab', sw: ['#dee3e6', '#7f9bab'] },
+  gray: { name: 'رمادي', light: '#e9e9e7', dark: '#8f9390', sw: ['#e9e9e7', '#8f9390'] },
 };
 const SPEEDS = { fast: { name: 'سريعة', k: 0.65 }, normal: { name: 'عادية', k: 1 }, slow: { name: 'بطيئة', k: 1.7 }, off: { name: 'من غير حركة', k: 0 } };
-const SETS = { classic: 'كلاسيك', flat: 'مسطّح' };
+const SETS = { classic: 'كلاسيك', flat: 'مسطّح', warm: 'دافئ' };
 
 const defaults = { theme: 'green', coords: true, speed: 'normal', set: 'classic', voice: 'auto', rate: 1 };
 let prefs = Object.assign({}, defaults);
@@ -2618,14 +2631,20 @@ function setPref(key, value) {
 
 const optBtns = (key, map, cur) => Object.entries(map).map(([k, v]) => `<button type="button" class="sh-chip bp-opt${k === cur ? ' on' : ''}" data-bp="${key}" data-v="${k}" aria-pressed="${k === cur}">${typeof v === 'string' ? v : v.name}</button>`).join('');
 
+/* ثيمات بألوان مصغّرة بدل نص: مربّع بنصين لون زي الرقعة نفسها */
+const themeBtns = (map, cur) => Object.entries(map).map(([k, v]) => `<button type="button" class="sh-chip bp-opt bp-sw${k === cur ? ' on' : ''}" data-bp="theme" data-v="${k}" aria-pressed="${k === cur}" aria-label="${v.name}" title="${v.name}"><span class="bp-sw-box" style="--a:${v.sw[0]};--b:${v.sw[1]}"></span></button>`).join('');
+
+const setBtns = (map, cur) => Object.entries(map).map(([k, v]) => `<button type="button" class="sh-chip bp-opt bp-set${k === cur ? ' on' : ''}" data-bp="set" data-v="${k}" aria-pressed="${k === cur}"><span class="bp-glyph">♞</span> ${v}</button>`).join('');
+
 function boardSettingsHTML() {
   const p = prefs;
   return `<div class="sh-card bp-card" style="padding:.7rem">
-    <b class="sh-small">الرقعة</b>
-    <div class="bp-row"><span class="sh-small sh-muted">الألوان</span><div class="bp-opts">${optBtns('theme', THEMES, p.theme)}</div></div>
-    <div class="bp-row"><span class="sh-small sh-muted">القطع</span><div class="bp-opts">${optBtns('set', SETS, p.set)}</div></div>
+    <b class="sh-small">شكل الرقعة</b>
+    <div class="bp-row"><span class="sh-small sh-muted">الألوان</span><div class="bp-opts">${themeBtns(THEMES, p.theme)}</div></div>
+    <div class="bp-row"><span class="sh-small sh-muted">القطع</span><div class="bp-opts">${setBtns(SETS, p.set)}</div></div>
     <div class="bp-row"><span class="sh-small sh-muted">حركة القطع</span><div class="bp-opts">${optBtns('speed', SPEEDS, p.speed)}</div></div>
     <label class="sh-check"><input type="checkbox" class="bp-coords" ${p.coords ? 'checked' : ''}> <span>إظهار الأرقام والحروف</span></label>
+    <p class="sh-small sh-muted" style="margin:.5rem 0 0">القطع الكلاسيك من طقم cburnett (CC BY-SA 3.0)، والباقي إعداد الموقع. الاختيار بيتحفظ على جهازك.</p>
   </div>`;
 }
 
@@ -2667,11 +2686,27 @@ const PIECE_URI = {
   bP: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxwYXRoIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTIyLjUgOWE0IDQgMCAwIDAtMy4yMiA2LjM4IDYuNDggNi40OCAwIDAgMC0uODcgMTAuNjVjLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3YTYuNDYgNi40NiAwIDAgMC0uODctMTAuNjVBNC4wMSA0LjAxIDAgMCAwIDIyLjUgOXoiLz48L3N2Zz4=',
 };
 
+/* طقم «دافئ»: نفس رسمنا المسطّح بألوان أدفأ (مشتق من أصولنا، مش منقول من حد) */
+const recolor = (uri, pairs) => {
+  try {
+    const head = 'data:image/svg+xml;base64,';
+    let svg = atob(uri.slice(head.length));
+    for (const [a, b] of pairs) svg = svg.split(a).join(b);
+    return head + btoa(svg);
+  } catch (e) { return uri; }
+};
+const WARM_URI = {};
+for (const [k, v] of Object.entries(FLAT_URI)) {
+  WARM_URI[k] = recolor(v, [['#f7f7f2', '#f6e7c6'], ['#2b322d', '#5b4632'], ['#3a423c', '#5b4632'], ['#14170f', '#3c2d1b']]);
+}
+
 const TYPE_KEY = { 1: 'p', 2: 'n', 3: 'b', 4: 'r', 5: 'q', 6: 'k' };
 
 function pieceURI(type, color) {
   const k = (color === 'w' ? 'w' : 'b') + TYPE_KEY[type].toUpperCase();
-  return (pieceSet() === 'flat' ? FLAT_URI : PIECE_URI)[k];
+  const set = pieceSet();
+  const map = set === 'flat' ? FLAT_URI : set === 'warm' ? WARM_URI : PIECE_URI;
+  return map[k];
 }
 
 function pieceSVG(type, color) {
@@ -2682,7 +2717,8 @@ const PIECE_GLYPH = { 1: '♟', 2: '♞', 3: '♝', 4: '♜', 5: '♛', 6: '♚'
 
 if (typeof window !== 'undefined') {
   window.addEventListener('sh:boardprefs', () => {
-    const map = pieceSet() === 'flat' ? FLAT_URI : PIECE_URI;
+    const set = pieceSet();
+    const map = set === 'flat' ? FLAT_URI : set === 'warm' ? WARM_URI : PIECE_URI;
     document.querySelectorAll('img.pc[data-k]').forEach((im) => { im.src = map[im.dataset.k]; });
   });
 }

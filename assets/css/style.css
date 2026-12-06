@@ -1688,3 +1688,14 @@ html, body { overflow-x: clip; }
 .sh-hist { justify-content: center; }
 .sh-hist .sh-btn { padding: 0.26rem 0.55rem; font-size: 0.76rem; }
 .sh-hist .h-lbl { font-size: 0.76rem; }
+
+/* اختيار شكل الرقعة: مربّعات ألوان + أطقم قطع */
+.bp-opts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.bp-sw { padding: 0.2rem !important; }
+.bp-sw-box {
+  display: block; width: 22px; height: 22px; border-radius: 4px;
+  background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+.bp-sw.on { box-shadow: 0 0 0 2px var(--brand, #81b64c); }
+.bp-set .bp-glyph { font-size: 0.95rem; line-height: 1; opacity: 0.8; }

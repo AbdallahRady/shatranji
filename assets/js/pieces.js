@@ -21,11 +21,27 @@ export const PIECE_URI = {
   bP: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxwYXRoIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTIyLjUgOWE0IDQgMCAwIDAtMy4yMiA2LjM4IDYuNDggNi40OCAwIDAgMC0uODcgMTAuNjVjLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3YTYuNDYgNi40NiAwIDAgMC0uODctMTAuNjVBNC4wMSA0LjAxIDAgMCAwIDIyLjUgOXoiLz48L3N2Zz4=',
 };
 
+/* طقم «دافئ»: نفس رسمنا المسطّح بألوان أدفأ (مشتق من أصولنا، مش منقول من حد) */
+const recolor = (uri, pairs) => {
+  try {
+    const head = 'data:image/svg+xml;base64,';
+    let svg = atob(uri.slice(head.length));
+    for (const [a, b] of pairs) svg = svg.split(a).join(b);
+    return head + btoa(svg);
+  } catch (e) { return uri; }
+};
+const WARM_URI = {};
+for (const [k, v] of Object.entries(FLAT_URI)) {
+  WARM_URI[k] = recolor(v, [['#f7f7f2', '#f6e7c6'], ['#2b322d', '#5b4632'], ['#3a423c', '#5b4632'], ['#14170f', '#3c2d1b']]);
+}
+
 const TYPE_KEY = { 1: 'p', 2: 'n', 3: 'b', 4: 'r', 5: 'q', 6: 'k' };
 
 export function pieceURI(type, color) {
   const k = (color === 'w' ? 'w' : 'b') + TYPE_KEY[type].toUpperCase();
-  return (pieceSet() === 'flat' ? FLAT_URI : PIECE_URI)[k];
+  const set = pieceSet();
+  const map = set === 'flat' ? FLAT_URI : set === 'warm' ? WARM_URI : PIECE_URI;
+  return map[k];
 }
 
 export function pieceSVG(type, color) {
@@ -36,7 +52,8 @@ export const PIECE_GLYPH = { 1: '♟', 2: '♞', 3: '♝', 4: '♜', 5: '♛', 6
 
 if (typeof window !== 'undefined') {
   window.addEventListener('sh:boardprefs', () => {
-    const map = pieceSet() === 'flat' ? FLAT_URI : PIECE_URI;
+    const set = pieceSet();
+    const map = set === 'flat' ? FLAT_URI : set === 'warm' ? WARM_URI : PIECE_URI;
     document.querySelectorAll('img.pc[data-k]').forEach((im) => { im.src = map[im.dataset.k]; });
   });
 }
