@@ -21275,7 +21275,7 @@ function studyCard(rows) {
     { k: 'opening', href: '#/lesson/opening', title: 'مبادئ الافتتاحية', why: 'في أول عشر نقلات.' },
     { k: 'king', href: '#/lesson/castle', title: 'التبييت', why: 'وملكك كان لسه في نص الرقعة، والتبييت بيحميه.' },
     { k: 'middle', href: '#/puzzles', title: 'التمارين', why: 'في وسط المباراة، والتمارين بتدرّبك تشوف التهديد بدري.' },
-    { k: 'endgame', href: '#/play', title: 'تدريب النهايات', why: 'والقطع كانت خلصت، وتدريب النهايات بيفرق.' },
+    { k: 'endgame', href: '#/play', title: 'تدريب النهايات', why: 'بعد ما القطع خلصت، وتدريب النهايات بيفرق.' },
   ].filter((x) => n[x.k] > 0).sort((a, b) => n[b.k] - n[a.k]);
   if (!rowsOut.length) return '';
   const count = (c) => (c === 1 ? 'غلطة واحدة' : c === 2 ? 'غلطتين' : `${AR(c)} غلطات`);
