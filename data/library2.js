@@ -153,7 +153,7 @@ export const EXTRA_BOOKS = [
   {
     id: 'blue-book',
     series: 'كلاسيكيات',
-    title: 'الكتاب الأزرق: أساسيات على طريقة ستونتون',
+    title: 'الكتاب الأزرق: أساسيات البداية',
     titleEn: 'The Blue Book of Chess',
     author: 'إعداد موقع شطرنجي',
     coach: 'hassan-coach',

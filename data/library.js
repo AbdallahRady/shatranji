@@ -347,11 +347,10 @@ export const BOOKS = [
 
   {
     id: 'mate3',
-    series: 'كلاسيكيات',
+    series: 'دفاتر شطرنجي',
     title: 'كش مات بثلاث قطع',
-    titleEn: 'Checkmates for Three Pieces',
-    author: 'ويليام بريت فيشبورن',
-    year: 2003,
+    author: 'إعداد موقع شطرنجي',
+    year: 2026,
     coach: 'nour-coach',
     icon: '📘',
     level: 'مبتدئ',

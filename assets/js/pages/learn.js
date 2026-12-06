@@ -37,6 +37,9 @@ function libraryList(root) {
     g.books.push(b);
   });
   const hay = (b) => [b.title, b.titleEn, b.about, b.why, b.level, b.series, b.chapters.map((ch) => ch.title).join(' ')].join(' ').toLowerCase();
+  const credit = (b) => (b.series === 'كلاسيكيات' && b.author !== 'إعداد موقع شطرنجي'
+    ? `مرجع: ${b.author}${b.year ? '، ' + arabicNumber(b.year) : ''}`
+    : b.author);
   const card = (b) => {
     const c = coach(b.coach);
     const doneCount = Object.keys((store.get('books', {}) || {})[b.id] || {}).length;
@@ -44,7 +47,7 @@ function libraryList(root) {
       <div class="sh-book-cover">${plate(b.plate || BOOK_PLATE[b.id])}</div>
       <div class="sh-book-info">
         <h3>${b.title}</h3>
-        <div class="author">${b.author}${b.year ? ' · ' + arabicNumber(b.year) : ''}</div>
+        <div class="author">${credit(b)}</div>
         <div class="sh-row" style="gap:.3rem;margin-bottom:.4rem">
           <span class="sh-chip">${b.level}</span>
           ${b.fresh ? '<span class="sh-chip new">جديد</span>' : ''}
@@ -60,6 +63,7 @@ function libraryList(root) {
     <h1>المكتبة</h1>
     <p class="sh-muted">
       كل كتاب هنا بيشرحه مدرب بالعربي: فصول قصيرة، رسم على الرقعة، تمرين بتنفّذه بإيدك، وكويز في آخر الفصل. الكتب مرتبة في سلاسل، ابدأ بالسلسلة اللي على مستواك.
+      <br>الدروس دي مكتوبة بالكامل عندنا. الكتب اللي تحت مراجع بنستلهم منها، مش ترجمة ولا إعادة نشر.
     </p>
     <div class="lib-search">
       <input class="sh-input" id="libSearch" type="search" placeholder="دوّر على كتاب أو موضوع… مثال: الحصان، التبادل، التثبيت" />
@@ -150,7 +154,7 @@ function bookView(root, id) {
       <div class="sh-book-cover" style="width:100%;height:250px">${plate(book.plate || BOOK_PLATE[book.id])}</div>
       <div>
         <h1 style="margin-bottom:.2rem">${book.title}</h1>
-        <p class="sh-muted" style="margin:0 0 .5rem">${book.author}${book.year ? ' · ' + arabicNumber(book.year) : ''}</p>
+        <p class="sh-muted" style="margin:0 0 .5rem">${credit(book)}</p>
         <p>${book.about}</p>
         <div class="sh-coach">
           <div class="sh-avatar">${em(c.emoji)}</div>
