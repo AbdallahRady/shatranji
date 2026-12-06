@@ -1680,3 +1680,11 @@ html, body { overflow-x: clip; }
 /* علامة الكش مات على ملك الخصم: إكس أحمر فوق القطعة، مش حلقة الكش */
 .sh-pcs .matex { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; z-index: 6; pointer-events: none; }
 .sh-pcs .matex svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- لمسة أخيرة على الرقعة ---------- */
+.sh-board { border-radius: 8px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 14px 28px -22px rgba(0, 0, 0, 0.6); }
+.sq .coord { opacity: 0.78; letter-spacing: 0; }
+.sq.check::before { background: radial-gradient(circle, rgba(214, 48, 48, 0.7) 10%, rgba(214, 48, 48, 0.3) 50%, transparent 74%); }
+.sh-hist { justify-content: center; }
+.sh-hist .sh-btn { padding: 0.26rem 0.55rem; font-size: 0.76rem; }
+.sh-hist .h-lbl { font-size: 0.76rem; }
