@@ -11326,7 +11326,7 @@ export const BOOKS = [
                   "t": "fill"
                 }
               ],
-              "cap": "الاختيار الوحيد الصح."
+              "cap": "الحساب بيقف هنا: العب المات."
             },
             "try": {
               "fen": "6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1",
@@ -11523,11 +11523,11 @@ export const BOOKS = [
           {
             "h": "الشكل",
             "p": [
-              "البيدق على e5 محمي بالحصان على c6، والأبيض عنده حصان على f3 وحصان على c3 يقدر يهاجم.",
+              "البيدق على e5 محمي بالحصان على c6، والأبيض عنده حصان على f3 وبيدق على d4، والاتنين بيضربوا e5.",
               "المهاجمين اتنين، والمدافع واحد: الأكل مجاني."
             ],
             "fig": {
-              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1",
               "arrows": [
                 [
                   "f3",
@@ -11540,24 +11540,24 @@ export const BOOKS = [
                   "t": "ok"
                 }
               ],
-              "cap": "الحصان على f3 بيشوف e5."
+              "cap": "الحصان على f3 والبيدق على d4 بيضربوا e5."
             }
           },
           {
             "h": "العدّ",
             "p": [
-              "Nxe5: الحصان بياخد البيدق. الأسود بيرد Nxe5 بالحصان، وبعدها الأبيض بيلعب d4 أو يكمّل.",
-              "المهم إن العدّ بيقولك الأكل ده مش خسارة: انت بتاخد بيدق مجاني في أي حال."
+              "Nxe5: الحصان بياخد البيدق. الأسود بيرد Nxe5 بالحصان، وبعدها البيدق d4 بياخد الحصان على e5.",
+              "المهم إن العدّ بيقولك الأكل ده مكسب: حصان بحصان، وبيدق زيادة ليك."
             ],
             "fig": {
-              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1",
               "arrows": [
                 [
                   "f3",
                   "e5"
                 ]
               ],
-              "cap": "Nxe5: مادة مجانية."
+              "cap": "Nxe5: حصان بحصان، وبيدق زيادة."
             }
           },
           {
@@ -11567,7 +11567,7 @@ export const BOOKS = [
               "خد البيدق بالحصان."
             ],
             "fig": {
-              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1",
               "arrows": [
                 [
                   "f3",
@@ -11577,7 +11577,7 @@ export const BOOKS = [
               "cap": "عدّ الأول، وبعدين خد."
             },
             "try": {
-              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+              "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1",
               "prompt": "خد البيدق المجاني.",
               "solution": [
                 "Nxe5"
@@ -11612,11 +11612,11 @@ export const BOOKS = [
           }
         ],
         "diagram": {
-          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1",
           "caption": "الدور للأبيض."
         },
         "task": {
-          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 1",
           "prompt": "عدّ وخد.",
           "solution": [
             "Nxe5"
