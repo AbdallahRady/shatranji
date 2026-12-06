@@ -69,7 +69,7 @@ function studyCard(rows) {
   return `<div class="sh-card" style="margin-top:1rem">
     <b>ذاكر ده</b>
     <p class="sh-small sh-muted" style="margin:.2rem 0 .5rem">الغلطات اللي في المباراة دي بترجع لأسباب محدودة. كل سبب ليه درس واحد بس، ابدأ بيه.</p>
-    ${rowsOut.map((x) => `<p class="sh-small" style="margin:.3rem 0;line-height:1.9"><a href="${x.href}">ذاكر ده: ${x.title}</a> <span class="sh-muted">(${count(n[x.k])}، ${x.why})</span></p>`).join('')}
+    ${rowsOut.map((x) => `<p class="sh-small" style="margin:.3rem 0;line-height:1.9"><a href="${x.href}" style="font-weight:800;text-decoration:underline;text-underline-offset:3px">ذاكر ده: ${x.title}</a> <span class="sh-muted">(${count(n[x.k])}، ${x.why})</span></p>`).join('')}
   </div>`;
 }
 
