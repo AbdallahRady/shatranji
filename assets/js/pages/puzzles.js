@@ -61,13 +61,16 @@ export function render(root, ctx) {
             </div>
           </div>
         </div>
+        <div class="sh-section-title" style="margin:1.4rem 0 .4rem">
+          <h2 style="font-size:1.05rem">مسائل للتمرين</h2>
+        </div>
+        <p class="sh-small sh-muted" id="pzBrowseLabel" style="margin:0 0 .6rem"></p>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
             <div class="sh-row">
               <span class="sh-chip" id="pTheme"></span>
               <span class="sh-chip" id="pLevel"></span>
             </div>
-            <span class="sh-small sh-muted" id="pIndex"></span>
           </div>
           <div id="pzTrainer"></div>
           <div class="sh-row" style="margin-top:.6rem">
@@ -212,7 +215,10 @@ export function render(root, ctx) {
     const p = PUZZLES[index];
     root.querySelector('#pTheme').textContent = p.theme;
     root.querySelector('#pLevel').textContent = p.level === 1 ? 'سهل' : p.level === 2 ? 'متوسط' : 'صعب';
-    root.querySelector('#pIndex').textContent = `${arabicNumber(index + 1)} من ${arabicNumber(PUZZLES.length)}`;
+    const pIdx = root.querySelector('#pIndex');
+    if (pIdx) pIdx.textContent = `${arabicNumber(index + 1)} من ${arabicNumber(PUZZLES.length)}`;
+    const browseLabel = root.querySelector('#pzBrowseLabel');
+    if (browseLabel) browseLabel.textContent = `من قائمة المسائل · المسألة ${arabicNumber(index + 1)} من ${arabicNumber(PUZZLES.length)}`;
     if (trainer) trainer.destroy();
     trainer = createTrainer(host, spec(index));
   }

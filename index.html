@@ -8730,19 +8730,19 @@ function mountTry(host, spec) {
 function stepsHTML(steps) {
   return steps.map((st, i) => `
         <section class="st">
-          <div class="st-text">
+          <div class="st-text"${st.fig ? '' : ' style="grid-column:1/-1"'}>
             <div class="st-n">${String(i + 1).padStart(2, '0')}</div>
             <h2>${st.h}</h2>
             ${st.p.map((t) => `<p>${t}</p>`).join('')}
           </div>
-          <figure class="st-fig">
+          ${st.fig ? `<figure class="st-fig">
             ${diagram(st.fig)}
             <figcaption>${st.fig.cap || ''}</figcaption>
             ${st.try ? `<div class="st-try" data-i="${i}">
               <div class="try-board"></div>
               <div class="try-fb sh-small"></div>
             </div>` : ''}
-          </figure>
+          </figure>` : ''}
         </section>`).join('');
 }
 
@@ -11937,7 +11937,7 @@ const BOOKS = [
         "id": "k1",
         "title": "التثبيت: القطعة اللي مش بتقدر تتحرك",
         "titleEn": "The Pin",
-        "minutes": 8,
+        "minutes": 12,
         "coachLine": "التثبيت أخطر من الأكل نفسه. قطعة مثبّتة بتبقى قطعة مش موجودة، بتشل حركتها من غير ما تاخدها.",
         "summary": "التثبيت: قطعة الخصم محبوسة لأن حركتها هتكشف قطعة أغلى ورا منها. أسهل استغلال: هددها ببيدق أو بقطعة أرخص.",
         "body": [
@@ -11948,7 +11948,9 @@ const BOOKS = [
         "ideas": [
           "التثبيت = حبس قطعة على خط.",
           "القطعة المثبّتة مش بتشتغل.",
-          "هدد المثبّت بحاجة أرخص منه."
+          "هدد المثبّت بحاجة أرخص منه.",
+          "التثبيت المطلق على الملك بيمنع القطعة من أي حركة.",
+          "لو إنت اللي اتثبّتت: حرّك اللي وراها، أو سدّ الخط، أو هاجم اللي بيثبّت."
         ],
         "diagram": {
           "fen": "3q2k1/ppp2ppp/4pn2/6B1/3PP3/8/PPP2PPP/3Q2K1 w - - 0 1",
@@ -11985,6 +11987,51 @@ const BOOKS = [
             ],
             "a": 0,
             "why": "القطعة المثبّتة مش بتقدر تهرب، فتهديدها ببيدق أو حصان بيكسبها."
+          },
+          {
+            "q": "إيه أسرع حل لما قطعتك تتثبّت على الوزير؟",
+            "o": [
+              "تحرك الوزير وتخلص من الخط",
+              "تحرك القطعة المثبّتة بعيد",
+              "تسيبها وتلعب على الجنب التاني",
+              "تعمل كش"
+            ],
+            "a": 0,
+            "why": "التثبيت النسبي بيتفك بتحريك القطعة اللي وراه. لو حرّكت القطعة المثبّتة نفسها هتخسر الوزير."
+          }
+        ],
+        "sections": [
+          {
+            "h": "مثال تاني: تثبيت مطلق على الملك",
+            "p": [
+              "الفيل الأبيض على b5 والحصان الأسود على c6 والملك الأسود على e8، والمربع d7 فاضي. الخط b5-c6-d7-e8 خط واحد، فالحصان مثبّت على الملك تثبيت مطلق.",
+              "يعني الحصان مش قادر يتحرك خالص: أي نقلة يعملها هتفتح الخط على ملكه، وده مش مسموح. الحصان ده مش بيدافع عن أي حاجة دلوقتي، وبيده مش بتمتد لحاجة.",
+              "الاستغلال: هدده بحاجة أرخص. البيدق من d4 لـ d5 بيهدد الحصان، والحصان مايقدرش يهرب. الخصم لازم يا يحرك الملك، يا ياكل البيدق، يا يشيل الحصان من الخط بحاجة تانية."
+            ],
+            "fig": {
+              "fen": "4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1",
+              "arrows": [
+                [
+                  "d4",
+                  "d5"
+                ]
+              ],
+              "marks": [
+                {
+                  "sq": "c6",
+                  "t": "bad"
+                }
+              ],
+              "cap": "الحصان على c6 مثبّت على الملك على e8، والبيدق جاي من d4 لـ d5."
+            }
+          },
+          {
+            "h": "لما تتثبّت إنت: إزاي تفك التثبيت",
+            "p": [
+              "لو قطعتك اتثبّتت، عندك تلات حلول بالترتيب ده: تحرك القطعة اللي وراها (الملك أو الوزير) لو ينفع، أو تحط قطعة تانية على الخط تسدّه، أو تهاجم القطعة اللي بتثبّت.",
+              "أسرع حل غالبًا هو التالت: لو القطعة اللي بتثبّت مش محمية، خدها. لو محمية، هددها بحاجة أرخص منها عشان تجبر الخصم ياخد قرار.",
+              "الغلط الشائع: تسيب القطعة المثبّتة مكانها وتلعب على الجنب التاني من الرقعة، كأن مفيش حاجة حصلت. الخصم بياخد القطعة في نقلة، وبعدها بتلاقي نفسك بتدافع بدل ما تهاجم."
+            ]
           }
         ]
       },
@@ -25461,13 +25508,16 @@ function render(root, ctx) {
             </div>
           </div>
         </div>
+        <div class="sh-section-title" style="margin:1.4rem 0 .4rem">
+          <h2 style="font-size:1.05rem">مسائل للتمرين</h2>
+        </div>
+        <p class="sh-small sh-muted" id="pzBrowseLabel" style="margin:0 0 .6rem"></p>
         <div class="sh-card" style="padding:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
             <div class="sh-row">
               <span class="sh-chip" id="pTheme"></span>
               <span class="sh-chip" id="pLevel"></span>
             </div>
-            <span class="sh-small sh-muted" id="pIndex"></span>
           </div>
           <div id="pzTrainer"></div>
           <div class="sh-row" style="margin-top:.6rem">
@@ -25612,7 +25662,10 @@ function render(root, ctx) {
     const p = PUZZLES[index];
     root.querySelector('#pTheme').textContent = p.theme;
     root.querySelector('#pLevel').textContent = p.level === 1 ? 'سهل' : p.level === 2 ? 'متوسط' : 'صعب';
-    root.querySelector('#pIndex').textContent = `${arabicNumber(index + 1)} من ${arabicNumber(PUZZLES.length)}`;
+    const pIdx = root.querySelector('#pIndex');
+    if (pIdx) pIdx.textContent = `${arabicNumber(index + 1)} من ${arabicNumber(PUZZLES.length)}`;
+    const browseLabel = root.querySelector('#pzBrowseLabel');
+    if (browseLabel) browseLabel.textContent = `من قائمة المسائل · المسألة ${arabicNumber(index + 1)} من ${arabicNumber(PUZZLES.length)}`;
     if (trainer) trainer.destroy();
     trainer = createTrainer(host, spec(index));
   }

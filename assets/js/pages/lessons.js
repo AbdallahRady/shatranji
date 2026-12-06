@@ -37,19 +37,19 @@ function mountTry(host, spec) {
 export function stepsHTML(steps) {
   return steps.map((st, i) => `
         <section class="st">
-          <div class="st-text">
+          <div class="st-text"${st.fig ? '' : ' style="grid-column:1/-1"'}>
             <div class="st-n">${String(i + 1).padStart(2, '0')}</div>
             <h2>${st.h}</h2>
             ${st.p.map((t) => `<p>${t}</p>`).join('')}
           </div>
-          <figure class="st-fig">
+          ${st.fig ? `<figure class="st-fig">
             ${diagram(st.fig)}
             <figcaption>${st.fig.cap || ''}</figcaption>
             ${st.try ? `<div class="st-try" data-i="${i}">
               <div class="try-board"></div>
               <div class="try-fb sh-small"></div>
             </div>` : ''}
-          </figure>
+          </figure>` : ''}
         </section>`).join('');
 }
 
