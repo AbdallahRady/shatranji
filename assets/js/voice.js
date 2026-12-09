@@ -60,19 +60,49 @@ function chunks(text) {
   if (cur) out.push(cur); return out;
 }
 
-let token = 0, activeBar = null;
-export function voStop() {
-  token++; const s = synth(); try { s && s.cancel(); } catch (e) { /* ignore */ }
-  if (activeBar) { setBusy(activeBar, false); activeBar = null; }
+let token = 0, activeBar = null, mode = 'idle'; /* idle | playing | paused */
+
+/* شريط الصوت: زرار واحد بيبدّل بين التشغيل والإيقاف المؤقت، وزرار إيقاف نهائي جنبه */
+function setBar(bar, m) {
+  if (!bar) return;
+  const word = bar.dataset.word || 'الدرس';
+  const sig = m + '|' + word + '|' + (bar.dataset.scope || '');
+  if (bar.dataset.sig === sig) return; /* نفس الحالة: مفيش داعي نلمس الـDOM (المراقب بيلف على الفاضي) */
+  bar.dataset.sig = sig;
+  const p = bar.querySelector('.vo-play');
+  const st = bar.querySelector('.vo-stop');
+  const on = m !== 'idle';
+  const idle = bar.dataset.scope === 'whole' ? 'اسمع ' + word + ' كله' : 'اسمع الشرح';
+  if (p) {
+    p.classList.toggle('on', on);
+    p.setAttribute('aria-pressed', String(m === 'playing'));
+    p.innerHTML = icon(m === 'playing' ? 'pause' : on ? 'play' : 'sound') +
+      ' <span class="vo-lbl">' + (m === 'playing' ? 'إيقاف مؤقت' : m === 'paused' ? 'كمّل القراءة' : idle) + '</span>';
+  }
+  if (st) st.hidden = !on;
 }
 
-function setBusy(bar, on) {
-  const b = bar.querySelector('.vo-play');
-  if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('.vo-lbl').textContent = on ? 'إيقاف القراءة' : 'اسمع الشرح'; }
-  const a = bar.querySelector('.vo-all');
-  if (a && !a.hidden) { const w = a.dataset.whole || 'الدرس'; a.classList.toggle('on', on); a.setAttribute('aria-pressed', String(on)); a.querySelector('.vo-lbl').textContent = on ? 'إيقاف ' + w : 'اسمع ' + w + ' كله'; }
-}
+const applyBar = (bar) => setBar(bar, activeBar === bar ? mode : 'idle');
 const say = (bar, msg) => { const m = bar.querySelector('.vo-msg'); if (m) { m.textContent = msg || ''; m.hidden = !msg; } };
+
+export function voStop() {
+  token++;
+  const s = synth(); try { s && s.cancel(); } catch (e) { /* ignore */ }
+  const bar = activeBar; activeBar = null; mode = 'idle';
+  if (bar) { setBar(bar, 'idle'); say(bar, ''); }
+}
+
+/* إيقاف مؤقت وكمّل من نفس المكان (المتصفح بيرجع من النص اللي وقف عنده) */
+export function voPauseResume(bar) {
+  const s = synth(); if (!s || activeBar !== bar) return;
+  if (mode === 'playing') {
+    try { s.pause(); } catch (e) { return; }
+    mode = 'paused'; setBar(bar, 'paused');
+  } else if (mode === 'paused') {
+    try { s.resume(); } catch (e) { return; }
+    mode = 'playing'; setBar(bar, 'playing');
+  }
+}
 
 export function voSpeak(bar, text) {
   say(bar, '');
@@ -83,17 +113,24 @@ export function voSpeak(bar, text) {
   const clean = voCleanText(text);
   if (!clean) return false;
   voStop();
-  const my = token; activeBar = bar; setBusy(bar, true);
+  const my = token; activeBar = bar; mode = 'playing'; setBar(bar, 'playing');
   const q = chunks(clean);
   const next = () => {
     if (my !== token) return;
     const part = q.shift();
-    if (!part) { setBusy(bar, false); if (activeBar === bar) activeBar = null; return; }
+    if (!part) { activeBar = null; mode = 'idle'; setBar(bar, 'idle'); return; }
     let u;
     try { u = new window.SpeechSynthesisUtterance(part); } catch (e) { voStop(); return; }
     u.voice = voice; u.lang = voice.lang || 'ar'; u.rate = Number(getPrefs().rate) || 1;
     u.onend = () => setTimeout(next, 120);
-    u.onerror = (ev) => { if (my !== token) return; const err = ev && ev.error; if (err === 'canceled' || err === 'interrupted') return; voStop(); if (err === 'not-allowed') say(bar, 'المتصفح منع الصوت. اضغط الزرار تاني.'); };
+    u.onerror = (ev) => {
+      if (my !== token) return;
+      const err = ev && ev.error;
+      if (err === 'canceled' || err === 'interrupted') return;
+      voStop();
+      if (err === 'not-allowed') say(bar, 'المتصفح منع الصوت. اضغط الزرار تاني.');
+      else if (err === 'audio-busy') say(bar, 'الصوت مشغول في حاجة تانية. جرّب تاني.');
+    };
     try { s.speak(u); } catch (e) { voStop(); }
   };
   try { s.resume && s.resume(); } catch (e) { /* ignore */ }
@@ -113,7 +150,7 @@ function barHTML() {
   const opts = voiceOptions();
   const rates = Object.entries(RATES).map(([k, n]) => `<option value="${k}"${Number(p.rate || 1) === Number(k) ? ' selected' : ''}>${n}</option>`).join('');
   return `<button type="button" class="sh-btn sh-btn-ghost sh-btn-sm vo-play" aria-pressed="false">${icon('sound')} <span class="vo-lbl">اسمع الشرح</span></button>
-    <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm vo-all" aria-pressed="false" hidden>${icon('sound')} <span class="vo-lbl">اسمع الدرس كله</span></button>
+    <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm vo-stop" hidden title="إيقاف القراءة">${icon('stop')} <span class="vo-lbl">إيقاف</span></button>
     <details class="vo-set"><summary>إعدادات الصوت</summary>
       <label class="sh-small">الصوت <select class="vo-voice">${opts}</select></label>
       <label class="sh-small">السرعة <select class="vo-rate">${rates}</select></label>
@@ -134,43 +171,56 @@ export function lessonText() {
 
 const readable = (target) => voCleanText(target.innerText || target.textContent || '').length > 12;
 
+/* الشريط: scope = block (نص بلوك واحد) أو whole (الدرس/الفصل كله) */
+function wire(bar, scope) {
+  bar.dataset.scope = scope;
+  bar.querySelector('.vo-play').addEventListener('click', () => {
+    if (activeBar === bar) { voPauseResume(bar); return; }
+    if (scope === 'whole') { voSpeak(bar, lessonText()); return; }
+    const prev = bar.previousElementSibling;
+    voSpeak(bar, (prev ? (prev.innerText || prev.textContent) : '').replace(/^\s*\d{1,2}\s*\n/, ''));
+  });
+  bar.querySelector('.vo-stop').addEventListener('click', () => { if (activeBar === bar) voStop(); });
+  const det = bar.querySelector('details');
+  det.addEventListener('toggle', () => { if (det.open) bar.querySelector('.vo-voice').innerHTML = voiceOptions(); });
+  bar.querySelector('.vo-voice').addEventListener('change', (e) => { setPref('voice', e.target.value); voStop(); });
+  bar.querySelector('.vo-rate').addEventListener('change', (e) => { setPref('rate', Number(e.target.value)); });
+}
+
 function ensureBar(target) {
   let bar = target.nextElementSibling && target.nextElementSibling.classList.contains('vo-bar') ? target.nextElementSibling : null;
   if (!bar) {
     bar = document.createElement('div'); bar.className = 'vo-bar'; bar.innerHTML = barHTML();
     target.insertAdjacentElement('afterend', bar);
-    bar.querySelector('.vo-play').addEventListener('click', () => {
-      if (activeBar === bar) { voStop(); return; }
-      voSpeak(bar, (bar.previousElementSibling ? (bar.previousElementSibling.innerText || bar.previousElementSibling.textContent) : '').replace(/^\s*\d{1,2}\s*\n/, ''));
-    });
-    bar.querySelector('.vo-all').addEventListener('click', () => {
-      if (activeBar === bar) { voStop(); return; }
-      voSpeak(bar, lessonText());
-    });
-    const det = bar.querySelector('details');
-    det.addEventListener('toggle', () => { if (det.open) bar.querySelector('.vo-voice').innerHTML = voiceOptions(); });
-    bar.querySelector('.vo-voice').addEventListener('change', (e) => { setPref('voice', e.target.value); voStop(); });
-    bar.querySelector('.vo-rate').addEventListener('change', (e) => { setPref('rate', Number(e.target.value)); });
+    wire(bar, 'block');
   }
   bar.hidden = !(readable(target) && getComputedStyle(target).display !== 'none');
   return bar;
 }
 
+/* شريط «اسمع الدرس/الفصل كله» بيتحط تحت عنوان الدرس أو الفصل */
+function wholeBar(root) {
+  const view = root.querySelector('.sh-lesson-view');
+  const h1 = view ? view.querySelector('h1') : null;
+  if (!h1) return null;
+  let bar = h1.nextElementSibling && h1.nextElementSibling.classList.contains('vo-bar') ? h1.nextElementSibling : null;
+  if (!bar) {
+    bar = document.createElement('div'); bar.className = 'vo-bar vo-bar-whole'; bar.innerHTML = barHTML();
+    h1.insertAdjacentElement('afterend', bar);
+    wire(bar, 'whole');
+  }
+  return bar;
+}
+
 /* زرار «اسمع الدرس/الفصل كله» بيتحط على أول شريط صوت جوه صفحة الدرس أو الفصل */
 function markWhole(root) {
-  const view = root.querySelector('.sh-lesson-view');
-  const bars = view ? Array.from(view.querySelectorAll('.vo-bar')).filter((b) => !b.hidden) : [];
   const word = String(location.hash || '').startsWith('#/book/') ? 'الفصل' : 'الدرس';
-  const first = (bars.length && (view.querySelector('.st') || view.querySelector('.sh-prose'))) ? bars[0] : null;
-  const keep = first ? first.querySelector('.vo-all') : null;
-  root.querySelectorAll('.vo-all').forEach((btn) => { if (btn !== keep) btn.hidden = true; });
-  if (!keep) return;
-  keep.hidden = false;
-  keep.dataset.whole = word;
-  if (activeBar !== first) {
-    keep.classList.remove('on'); keep.setAttribute('aria-pressed', 'false');
-    keep.querySelector('.vo-lbl').textContent = 'اسمع ' + word + ' كله';
-  }
+  const head = wholeBar(root);
+  root.querySelectorAll('.vo-bar').forEach((bar) => {
+    bar.dataset.word = word;
+    applyBar(bar);
+  });
+  if (head) { head.hidden = !synth(); applyBar(head); }
 }
 
 function sweep() {

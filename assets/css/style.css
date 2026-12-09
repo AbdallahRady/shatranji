@@ -1623,6 +1623,10 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .vo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .4rem 0 .8rem; }
 .vo-bar[hidden] { display: none; }
 .vo-play.on { background: var(--brand-2, #315B35); border-color: var(--brand-2, #315B35); color: #fff; }
+.vo-bar .vo-stop { color: var(--muted, #5b665d); }
+.vo-bar .vo-stop:hover { color: inherit; }
+.vo-bar .vo-stop[hidden], .vo-bar .vo-play[hidden], .vo-bar[hidden] { display: none; }
+.vo-bar-whole { margin: .15rem 0 .9rem; }
 .vo-set { font-size: .85rem; }
 .vo-set summary { cursor: pointer; color: var(--muted, #5b665d); }
 .vo-set label { display: inline-flex; align-items: center; gap: .35rem; margin-inline-end: .75rem; margin-top: .4rem; }

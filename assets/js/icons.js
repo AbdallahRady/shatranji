@@ -27,6 +27,8 @@ export const ICONS = {
   trophy: P('<path d="M8 4h8v5.2a4 4 0 0 1-8 0z"/><path d="M8 5.4H5.2a3.4 3.4 0 0 0 3.4 3.4"/><path d="M16 5.4h2.8a3.4 3.4 0 0 1-3.4 3.4"/><path d="M12 13.4V17"/><path d="M8.6 20.4h6.8"/>'),
   star: P('<path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/>'),
   play: P('<path d="M7.6 4.8 19 12 7.6 19.2z" fill="currentColor" stroke="none"/>'),
+  pause: P('<path d="M8.6 5v14M15.4 5v14"/>'),
+  stop: P('<rect x="6.4" y="6.4" width="11.2" height="11.2" rx="1.6" fill="currentColor" stroke="none"/>'),
   check: P('<path d="m4.6 12.6 4.6 4.6L19.4 6.8"/>'),
   arrowRight: P('<path d="M4.6 12h14.2"/><path d="M13.4 6.4 19.2 12l-5.8 5.6"/>'),
   arrowLeft: P('<path d="M19.4 12H5.2"/><path d="M10.6 6.4 4.8 12l5.8 5.6"/>'),
