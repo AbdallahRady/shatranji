@@ -166,22 +166,29 @@ export function render(root, ctx) {
 
   root.innerHTML = `
     <h1>تقدّمي</h1>
-    <div class="sh-grid sh-grid-4">
-      <div class="sh-card" style="text-align:center">
-        ${ring(Math.min(100, Math.round((lessonsDone / LESSONS.length) * 100)), 84)}
-        <div class="sh-small sh-muted">الدروس</div><b>${arN(lessonsDone)} من ${arN(LESSONS.length)}</b>
+    <div class="sh-stats-row">
+      <div class="sh-card sh-stat-tile">
+        <span class="sh-stat-num">${arN(lessonsDone)}</span>
+        <span class="sh-stat-label">الدروس</span>
+        <span class="sh-stat-sub">من ${arN(LESSONS.length)}</span>
+        <div class="sh-bar"><span style="width:${Math.min(100, Math.round((lessonsDone / LESSONS.length) * 100))}%"></span></div>
       </div>
-      <div class="sh-card" style="text-align:center">
-        ${ring(Math.min(100, Math.round((puzzlesDone / PUZZLES.length) * 100)), 84)}
-        <div class="sh-small sh-muted">التمارين</div><b>${arN(puzzlesDone)} من ${arN(PUZZLES.length)}</b>
+      <div class="sh-card sh-stat-tile">
+        <span class="sh-stat-num">${arN(puzzlesDone)}</span>
+        <span class="sh-stat-label">التمارين</span>
+        <span class="sh-stat-sub">من ${arN(PUZZLES.length)}</span>
+        <div class="sh-bar"><span style="width:${Math.min(100, Math.round((puzzlesDone / PUZZLES.length) * 100))}%"></span></div>
       </div>
-      <div class="sh-card" style="text-align:center">
-        ${ring(Math.min(100, Math.round((booksDone / chaptersTotal) * 100)), 84)}
-        <div class="sh-small sh-muted">فصول الكتب</div><b>${arN(booksDone)} من ${arN(chaptersTotal)}</b>
+      <div class="sh-card sh-stat-tile">
+        <span class="sh-stat-num">${arN(booksDone)}</span>
+        <span class="sh-stat-label">فصول الكتب</span>
+        <span class="sh-stat-sub">من ${arN(chaptersTotal)}</span>
+        <div class="sh-bar"><span style="width:${Math.min(100, Math.round((booksDone / chaptersTotal) * 100))}%"></span></div>
       </div>
-      <div class="sh-card" style="text-align:center">
-        <div class="sh-card-ico" style="margin:0 auto .4rem">${icon('medal')}</div>
-        <div class="sh-small sh-muted">نقاطك</div><b>${arN(data.xp || 0)}</b>
+      <div class="sh-card sh-stat-tile">
+        <span class="sh-stat-num">${arN(data.xp || 0)}</span>
+        <span class="sh-stat-label">نقاطك</span>
+        <span class="sh-stat-sub">من الدروس والتمارين</span>
       </div>
     </div>
 
