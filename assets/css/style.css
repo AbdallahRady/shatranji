@@ -2508,3 +2508,143 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
   }
 }
+
+/* ---------- ١٨) إصلاحات الجولة التانية: شبكات، صفحة الكتاب، الغرفة، الحالات ---------- */
+/* الشبكات كانت بتتكتب لوحدها من غير display:grid فالصفحات بتتراكم فوق بعض */
+.sh-grid-2, .sh-grid-3, .sh-grid-4 { display: grid; }
+
+/* صفحة الكتاب: الغلاف والكلام جنب بعض بمقاس ثابت */
+.sh-split-book {
+  display: grid;
+  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+.sh-split-book .sh-book-cover { height: 260px !important; width: 100% !important; border-radius: var(--radius) !important; }
+.sh-split-book h1 { margin-top: 0; }
+@media (max-width: 700px) {
+  .sh-split-book { grid-template-columns: minmax(0, 1fr); }
+  .sh-split-book .sh-book-cover { height: 150px !important; }
+}
+
+/* فصول الكتاب: قائمة واحدة بفواصل بدل كروت مكررة */
+.sh-grid:has(> .sh-chapter) {
+  gap: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.sh-grid:has(> .sh-chapter) > .sh-chapter {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 13px var(--sp-5);
+}
+.sh-grid:has(> .sh-chapter) > .sh-chapter:last-child { border-bottom: 0; }
+.sh-grid:has(> .sh-chapter) > .sh-chapter:hover { background: var(--card-2); border-color: transparent; }
+.sh-grid:has(> .sh-chapter) > .sh-chapter.done { background: transparent; }
+.sh-grid:has(> .sh-chapter) > .sh-chapter.done .n { background: var(--brand-soft); color: var(--brand-2); }
+.sh-chapter { display: flex; align-items: center; gap: var(--sp-3); }
+.sh-chapter b { font-size: 0.98rem; }
+.sh-chapter .n {
+  width: 30px; height: 30px; flex: 0 0 30px;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--card-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.sh-chapter .sh-chip { margin-inline-start: auto; }
+
+/* الغرفة: زرار ادخل أساسي والكارت شكله واحد */
+#mkBtn { margin-top: var(--sp-3); }
+#goBtn { min-width: 72px; }
+
+/* الحالات: فاضي / تحميل / خطأ */
+.sh-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--card-2) 45%, transparent);
+}
+.sh-moves .sh-empty, .sh-chat .sh-empty { border: 0; background: none; padding: var(--sp-4) var(--sp-2); }
+.sh-empty .big { font-size: 1.6rem; opacity: 0.85; margin-bottom: 2px; }
+.sh-card > .sh-empty { border: 0; background: none; }
+
+/* شريط تقدّم النوع في التمارين: صفوف أوسع */
+.pz-type-row, .pzth-row { padding: 7px 0; }
+
+/* ---------- ١٩) الجولة التانية: عنوان صفحة واحد، رقعة أهدى، قراءة أطول ---------- */
+/* عنوان الصفحة: نفس الحجم في كل صفحة سواء اتكتب h1 أو h2 جوه .sh-page-h */
+.sh-page-h { margin: 0 0 var(--sp-5); }
+.sh-page-h h2, .sh-page-h h1 {
+  font-size: clamp(1.65rem, 2.4vw, var(--fs-h1));
+  font-weight: 700;
+  line-height: 1.28;
+  margin: 0 0 var(--sp-2);
+}
+.sh-page-h p { margin: 0; color: var(--muted); max-width: 70ch; }
+
+/* صف اللاعب والساعة: أهدى ومفصول عن الرقعة */
+.sh-play-board { padding: var(--sp-3); }
+.sh-play-board .sh-player {
+  background: var(--card-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 8px var(--sp-3);
+  margin: 0 0 var(--sp-2);
+}
+.sh-play-board .sh-player:last-of-type { margin: var(--sp-2) 0 0; }
+.sh-player-info b { font-size: 0.92rem; }
+.sh-player-info span { font-size: 0.74rem; }
+.sh-clock {
+  font-size: 0.98rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  min-width: 74px;
+  text-align: center;
+}
+.sh-clock.active { background: var(--brand-soft); border-color: transparent; color: var(--brand-2); }
+.sh-play-board .sh-board-wrap { margin: 0 !important; }
+
+/* أزرار تدريب النهايات: شبكة عمودين متساوية */
+#endTrainRow { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px !important; }
+#endTrainRow .sh-btn { width: 100%; justify-content: flex-start; padding-inline: 10px; }
+@media (max-width: 460px) { #endTrainRow { grid-template-columns: minmax(0, 1fr); } }
+
+/* القراءة: الرقعة تفضل معاك وانت بتنزل في الفصل */
+@media (min-width: 1081px) {
+  .sh-lesson-view > div:last-child { position: sticky; top: 84px; align-self: start; }
+}
+.sh-prose p { margin-bottom: var(--sp-3); }
+.st-text { scroll-margin-top: 90px; }
+.sh-prose h2, .st-text h2 { scroll-margin-top: 90px; }
+
+/* حركة موحّدة */
+.sh-btn, .sh-chip, .sh-card, .sh-book, .sh-chapter, .sh-nav a, .sh-icon-btn { transition-duration: var(--dur); transition-timing-function: var(--ease); }
+
+/* صف اللاعب: أبيض بحد خفيف وفاصل عن الرقعة */
+.sh-play-board .sh-player {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+.sh-play-board .sh-board-wrap { margin: var(--sp-2) 0 !important; }
+.sh-play-board .sh-cap { padding: 0 2px; }
+.sh-cap { min-height: 0; }

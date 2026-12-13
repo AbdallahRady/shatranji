@@ -59,14 +59,14 @@ function lobby(root, ctx) {
     <div class="sh-card">
       <h3 style="margin-top:0">اعمل غرفة</h3>
       <p class="sh-small sh-muted">انت الأبيض. هتاخد لينك تبعته لصاحبك، وأول ما يفتحه تبدأوا.</p>
-      <button class="sh-btn sh-btn-primary" id="mkBtn" style="width:100%">${icon('handshake')} اعمل غرفة جديدة</button>
+      <button class="sh-btn sh-btn-primary" id="mkBtn" style="width:auto;min-width:220px">${icon('handshake')} اعمل غرفة جديدة</button>
     </div>
     <div class="sh-card">
       <h3 style="margin-top:0">ادخل بكود</h3>
       <p class="sh-small sh-muted">لو صاحبك باعتلك كود من ٦ حروف.</p>
       <div class="sh-row" style="gap:.4rem">
         <input class="sh-input" id="codeIn" maxlength="10" placeholder="الكود" style="flex:1">
-        <button class="sh-btn sh-btn-ghost" id="goBtn">ادخل</button>
+        <button class="sh-btn sh-btn-primary" id="goBtn">ادخل</button>
       </div>
     </div>
   </div>
