@@ -2426,6 +2426,66 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
   max-width: 62ch;
 }
 
+/* ---------- ١٧) شريط التنقل: ٨ عناصر + قائمة «المزيد» ---------- */
+.sh-nav { overflow: visible; gap: 2px; }
+.sh-nav-more { position: relative; display: inline-flex; }
+.sh-nav-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.sh-nav-more-btn:hover { background: var(--card-2); color: var(--text); }
+.sh-nav-more-btn.active { background: var(--brand-soft); color: var(--brand-2); font-weight: 700; }
+.sh-nav-more-btn svg { transition: transform var(--dur) var(--ease); }
+.sh-nav-more.open .sh-nav-more-btn { background: var(--card-2); color: var(--text); }
+.sh-nav-more.open .sh-nav-more-btn svg { transform: rotate(180deg); }
+.sh-nav-more-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  min-width: 200px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  z-index: 60;
+}
+.sh-nav-more.open .sh-nav-more-list { display: flex; }
+.sh-nav-more-list a { padding: 8px 11px; border-radius: var(--radius-sm); font-size: 0.9rem; }
+.sh-nav-more-list a.active { background: var(--brand-soft); color: var(--brand-2); font-weight: 700; }
+
+@media (max-width: 900px) {
+  .sh-nav { overflow-x: auto; }
+  .sh-nav-more { display: contents; }
+  .sh-nav-more-btn { display: none; }
+  .sh-nav-more-list {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    gap: 2px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -30359,9 +30419,31 @@ const ROUTES = [
 const app = document.getElementById('app');
 let cleanup = null;
 
+/* التنقل: ٨ عناصر أساسية في الشريط والباقي في قائمة «المزيد» عشان الشريط ميزحمش */
+const NAV_MAIN = ['/', '/play', '/room', '/courses', '/lessons', '/puzzles', '/library', '/progress'];
+const navLink = (r) => `<a href="#${r.path}" data-path="${r.path}">${r.title}</a>`;
+
 function buildNav() {
   const nav = document.getElementById('nav');
-  nav.innerHTML = ROUTES.map((r) => `<a href="#${r.path}" data-path="${r.path}">${r.title}</a>`).join('');
+  const main = ROUTES.filter((r) => NAV_MAIN.includes(r.path));
+  const more = ROUTES.filter((r) => !NAV_MAIN.includes(r.path));
+  nav.innerHTML = main.map(navLink).join('') +
+    `<div class="sh-nav-more">
+      <button type="button" class="sh-nav-more-btn" aria-expanded="false" aria-controls="navMore">المزيد
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="sh-nav-more-list" id="navMore">${more.map(navLink).join('')}</div>
+    </div>`;
+  const moreBox = nav.querySelector('.sh-nav-more');
+  const moreBtn = nav.querySelector('.sh-nav-more-btn');
+  const setMore = (o) => { if (!moreBox || !moreBtn) return; moreBox.classList.toggle('open', o); moreBtn.setAttribute('aria-expanded', String(o)); };
+  if (moreBtn) {
+    moreBtn.addEventListener('click', (e) => { e.stopPropagation(); setMore(!moreBox.classList.contains('open')); });
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMore(false); });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.sh-nav-more')) setMore(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMore(false); });
+    window.addEventListener('hashchange', () => setMore(false));
+  }
   const acts = document.querySelector('.sh-top-actions');
   if (acts && !document.getElementById('navBtn')) {
     const btn = document.createElement('button');
@@ -30383,6 +30465,8 @@ function setActive(path) {
     a.classList.toggle('active', a.dataset.path === path);
     if (a.dataset.path === path) { try { const n = a.parentElement; n.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (n.getBoundingClientRect().left + n.clientWidth / 2); } catch (e) {} }
   });
+  const moreBtn = document.querySelector('.sh-nav-more-btn');
+  if (moreBtn) moreBtn.classList.toggle('active', !!document.querySelector('#nav .sh-nav-more-list a.active'));
 }
 
 function parseHash() {

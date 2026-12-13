@@ -46,9 +46,31 @@ const ROUTES = [
 const app = document.getElementById('app');
 let cleanup = null;
 
+/* التنقل: ٨ عناصر أساسية في الشريط والباقي في قائمة «المزيد» عشان الشريط ميزحمش */
+const NAV_MAIN = ['/', '/play', '/room', '/courses', '/lessons', '/puzzles', '/library', '/progress'];
+const navLink = (r) => `<a href="#${r.path}" data-path="${r.path}">${r.title}</a>`;
+
 function buildNav() {
   const nav = document.getElementById('nav');
-  nav.innerHTML = ROUTES.map((r) => `<a href="#${r.path}" data-path="${r.path}">${r.title}</a>`).join('');
+  const main = ROUTES.filter((r) => NAV_MAIN.includes(r.path));
+  const more = ROUTES.filter((r) => !NAV_MAIN.includes(r.path));
+  nav.innerHTML = main.map(navLink).join('') +
+    `<div class="sh-nav-more">
+      <button type="button" class="sh-nav-more-btn" aria-expanded="false" aria-controls="navMore">المزيد
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="sh-nav-more-list" id="navMore">${more.map(navLink).join('')}</div>
+    </div>`;
+  const moreBox = nav.querySelector('.sh-nav-more');
+  const moreBtn = nav.querySelector('.sh-nav-more-btn');
+  const setMore = (o) => { if (!moreBox || !moreBtn) return; moreBox.classList.toggle('open', o); moreBtn.setAttribute('aria-expanded', String(o)); };
+  if (moreBtn) {
+    moreBtn.addEventListener('click', (e) => { e.stopPropagation(); setMore(!moreBox.classList.contains('open')); });
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMore(false); });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.sh-nav-more')) setMore(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMore(false); });
+    window.addEventListener('hashchange', () => setMore(false));
+  }
   const acts = document.querySelector('.sh-top-actions');
   if (acts && !document.getElementById('navBtn')) {
     const btn = document.createElement('button');
@@ -70,6 +92,8 @@ function setActive(path) {
     a.classList.toggle('active', a.dataset.path === path);
     if (a.dataset.path === path) { try { const n = a.parentElement; n.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - (n.getBoundingClientRect().left + n.clientWidth / 2); } catch (e) {} }
   });
+  const moreBtn = document.querySelector('.sh-nav-more-btn');
+  if (moreBtn) moreBtn.classList.toggle('active', !!document.querySelector('#nav .sh-nav-more-list a.active'));
 }
 
 function parseHash() {
