@@ -141,7 +141,7 @@ export function render(root, ctx) {
   const imp = mountImageImport(root.querySelector('#imgCard'), { onAnalyse: (fen) => analysePositionFen(fen) });
 
   engineReady()
-    .then(() => { engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; })
+    .then(() => { engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; engEl.classList.remove('is-busy'); })
     .catch(() => { engEl.textContent = 'المحرك: مش راضي يشتغل هنا'; });
 
   root.querySelector('#runBtn').addEventListener('click', startFromText);
@@ -185,7 +185,7 @@ export function render(root, ctx) {
   async function resolveLink(link) {
     noteEl.textContent = '';
     if (link.kind === 'lichess') {
-      results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>بنجيب المباراة من Lichess…</b></div>`;
+      results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><div class="sh-loading">بنجيب المباراة من Lichess…</div></div>`;
       try {
         const res = await fetch('https://lichess.org/game/export/' + link.id + '.pgn', { headers: { Accept: 'application/x-chess-pgn' } });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -203,7 +203,7 @@ export function render(root, ctx) {
       const url = link.url || ('https://www.chess.com/game/live/' + link.id);
       results.innerHTML = '';
       const logHtml = (att) => att.map((a) => `<li class="${a.ok ? 'ok' : 'bad'}">${a.ok ? '✓' : '✕'} ${a.route} (${a.kind === 'live' ? 'لايف' : 'يومي'}): ${a.ok ? 'اشتغل في ' + AR((a.ms / 1000).toFixed(1)).replace('.', '٫') + ' ثانية' : a.why}</li>`).join('');
-      noteEl.innerHTML = '<b>بنجيب المباراة من chess.com…</b><ul class="cc-log" id="ccLog"></ul>';
+      noteEl.innerHTML = '<div class="sh-loading">بنجيب المباراة من chess.com…</div><ul class="cc-log" id="ccLog"></ul>';
       try {
         const got = await fetchChesscomGame(link.id, (att) => { const ul = noteEl.querySelector('#ccLog'); if (ul) ul.innerHTML = logHtml(att); });
         noteEl.innerHTML = `<b>جبناها من chess.com عن طريق ${got.route}</b> (${AR(got.plies)} نصف نقلة).<ul class="cc-log">${logHtml(got.attempts)}</ul>`;
@@ -268,7 +268,7 @@ export function render(root, ctx) {
         <p class="sh-small sh-muted" style="margin:.4rem 0 0">جرّب تحديث الصفحة أو متصفح تاني (Chrome أو Safari جديد). التحليل محتاج WebAssembly.</p></div>`;
       return;
     }
-    engEl.textContent = 'المحرك: بيحلّل…';
+    engEl.textContent = 'المحرك: بيحلّل…'; engEl.classList.add('is-busy');
 
     const ev = await evalGame(parsed, depth, {
       pgn: text,
@@ -286,7 +286,7 @@ export function render(root, ctx) {
     if (!ev) return;
     const { evals, bests, pvs } = ev;
     if (state.cancelled) return;
-    engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
+    engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; engEl.classList.remove('is-busy');
     build(parsed, evals, bests, depth, pvs);
   }
 
@@ -528,9 +528,9 @@ export function render(root, ctx) {
     let res;
     try {
       await engineReady();
-      engEl.textContent = 'المحرك: بيحلّل…';
+      engEl.textContent = 'المحرك: بيحلّل…'; engEl.classList.add('is-busy');
       res = await analyse(fen, { depth: Math.max(depth, 14) });
-      engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
+      engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; engEl.classList.remove('is-busy');
     } catch (e) {
       results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>المحرك مش راضي يشتغل في المتصفح ده</b><p class="sh-small sh-muted" style="margin:.4rem 0 0">جرّب تحديث الصفحة أو متصفح تاني.</p></div>`;
       return;

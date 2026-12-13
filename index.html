@@ -2662,6 +2662,100 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .sh-play-board .sh-cap { padding: 0 2px; }
 .sh-cap { min-height: 0; }
 
+/* ==== الجولة 3: بلاطات الإحصاء، حالة التحميل، زر مقفول ==== */
+
+/* الرقم جنب العنوان مش فوقه، والشريط باين */
+.sh-stat-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "num lab" "num sub" "bar bar";
+  column-gap: var(--sp-3);
+  row-gap: 2px;
+  align-items: center;
+  align-content: start;
+  text-align: start;
+}
+.sh-stat-tile .sh-stat-num { grid-area: num; font-size: 2.1rem; line-height: 1; }
+.sh-stat-tile .sh-stat-label { grid-area: lab; }
+.sh-stat-tile .sh-stat-sub { grid-area: sub; }
+.sh-stat-tile .sh-bar {
+  grid-area: bar;
+  flex: none;
+  min-height: 6px;
+  height: 6px;
+  margin-top: var(--sp-3);
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+
+/* حالة تحميل موحّدة */
+.sh-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.sh-loading::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  animation: sh-spin .8s linear infinite;
+}
+@keyframes sh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sh-loading::before, #engState.is-busy::before { animation-duration: 2.4s; }
+}
+
+/* المحرك وهو بيحلّل */
+#engState.is-busy { display: inline-flex; align-items: center; gap: 6px; }
+#engState.is-busy::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  animation: sh-spin .8s linear infinite;
+}
+
+/* زر مقفول: يبان مقفول مش باهت بس */
+.sh-btn[disabled], .sh-btn:disabled {
+  background: var(--card-2);
+  color: var(--muted);
+  border-color: var(--line);
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+  filter: saturate(.35);
+}
+.sh-btn[disabled]:hover, .sh-btn:disabled:hover { transform: none; }
+
+/* قايمة الموبايل: متفتحش لوحدها. كانت قاعدة الشبكة بتاعة ≤900 بتغلب الإخفاء */
+@media (max-width: 900px) {
+  body:not(.nav-open) .sh-nav { display: none !important; }
+}
+
+/* موبايل: أربع بلاطات ٢×٢ مضغوطة بدل عمود طويل */
+@media (max-width: 420px) {
+  .sh-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--sp-2) !important; }
+  .sh-stat-tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "num" "lab" "sub" "bar";
+    row-gap: 0;
+    padding: var(--sp-3);
+  }
+  .sh-stat-tile .sh-stat-num { font-size: 1.5rem; }
+  .sh-stat-tile .sh-stat-sub { font-size: 0.72rem; }
+  .sh-stat-tile .sh-bar { margin-top: var(--sp-2); }
+}
+
 </style>
 </head>
 <body>
@@ -28053,7 +28147,7 @@ function render(root, ctx) {
   const imp = mountImageImport(root.querySelector('#imgCard'), { onAnalyse: (fen) => analysePositionFen(fen) });
 
   engineReady()
-    .then(() => { engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; })
+    .then(() => { engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; engEl.classList.remove('is-busy'); })
     .catch(() => { engEl.textContent = 'المحرك: مش راضي يشتغل هنا'; });
 
   root.querySelector('#runBtn').addEventListener('click', startFromText);
@@ -28097,7 +28191,7 @@ function render(root, ctx) {
   async function resolveLink(link) {
     noteEl.textContent = '';
     if (link.kind === 'lichess') {
-      results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>بنجيب المباراة من Lichess…</b></div>`;
+      results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><div class="sh-loading">بنجيب المباراة من Lichess…</div></div>`;
       try {
         const res = await fetch('https://lichess.org/game/export/' + link.id + '.pgn', { headers: { Accept: 'application/x-chess-pgn' } });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -28115,7 +28209,7 @@ function render(root, ctx) {
       const url = link.url || ('https://www.chess.com/game/live/' + link.id);
       results.innerHTML = '';
       const logHtml = (att) => att.map((a) => `<li class="${a.ok ? 'ok' : 'bad'}">${a.ok ? '✓' : '✕'} ${a.route} (${a.kind === 'live' ? 'لايف' : 'يومي'}): ${a.ok ? 'اشتغل في ' + AR((a.ms / 1000).toFixed(1)).replace('.', '٫') + ' ثانية' : a.why}</li>`).join('');
-      noteEl.innerHTML = '<b>بنجيب المباراة من chess.com…</b><ul class="cc-log" id="ccLog"></ul>';
+      noteEl.innerHTML = '<div class="sh-loading">بنجيب المباراة من chess.com…</div><ul class="cc-log" id="ccLog"></ul>';
       try {
         const got = await fetchChesscomGame(link.id, (att) => { const ul = noteEl.querySelector('#ccLog'); if (ul) ul.innerHTML = logHtml(att); });
         noteEl.innerHTML = `<b>جبناها من chess.com عن طريق ${got.route}</b> (${AR(got.plies)} نصف نقلة).<ul class="cc-log">${logHtml(got.attempts)}</ul>`;
@@ -28180,7 +28274,7 @@ function render(root, ctx) {
         <p class="sh-small sh-muted" style="margin:.4rem 0 0">جرّب تحديث الصفحة أو متصفح تاني (Chrome أو Safari جديد). التحليل محتاج WebAssembly.</p></div>`;
       return;
     }
-    engEl.textContent = 'المحرك: بيحلّل…';
+    engEl.textContent = 'المحرك: بيحلّل…'; engEl.classList.add('is-busy');
 
     const ev = await evalGame(parsed, depth, {
       pgn: text,
@@ -28198,7 +28292,7 @@ function render(root, ctx) {
     if (!ev) return;
     const { evals, bests, pvs } = ev;
     if (state.cancelled) return;
-    engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
+    engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; engEl.classList.remove('is-busy');
     build(parsed, evals, bests, depth, pvs);
   }
 
@@ -28440,9 +28534,9 @@ function render(root, ctx) {
     let res;
     try {
       await engineReady();
-      engEl.textContent = 'المحرك: بيحلّل…';
+      engEl.textContent = 'المحرك: بيحلّل…'; engEl.classList.add('is-busy');
       res = await analyse(fen, { depth: Math.max(depth, 14) });
-      engEl.textContent = 'المحرك: جاهز (Stockfish 16)';
+      engEl.textContent = 'المحرك: جاهز (Stockfish 16)'; engEl.classList.remove('is-busy');
     } catch (e) {
       results.innerHTML = `<div class="sh-card" style="margin-top:1rem"><b>المحرك مش راضي يشتغل في المتصفح ده</b><p class="sh-small sh-muted" style="margin:.4rem 0 0">جرّب تحديث الصفحة أو متصفح تاني.</p></div>`;
       return;

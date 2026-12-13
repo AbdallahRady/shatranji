@@ -2648,3 +2648,97 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .sh-play-board .sh-board-wrap { margin: var(--sp-2) 0 !important; }
 .sh-play-board .sh-cap { padding: 0 2px; }
 .sh-cap { min-height: 0; }
+
+/* ==== الجولة 3: بلاطات الإحصاء، حالة التحميل، زر مقفول ==== */
+
+/* الرقم جنب العنوان مش فوقه، والشريط باين */
+.sh-stat-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "num lab" "num sub" "bar bar";
+  column-gap: var(--sp-3);
+  row-gap: 2px;
+  align-items: center;
+  align-content: start;
+  text-align: start;
+}
+.sh-stat-tile .sh-stat-num { grid-area: num; font-size: 2.1rem; line-height: 1; }
+.sh-stat-tile .sh-stat-label { grid-area: lab; }
+.sh-stat-tile .sh-stat-sub { grid-area: sub; }
+.sh-stat-tile .sh-bar {
+  grid-area: bar;
+  flex: none;
+  min-height: 6px;
+  height: 6px;
+  margin-top: var(--sp-3);
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+
+/* حالة تحميل موحّدة */
+.sh-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.sh-loading::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  animation: sh-spin .8s linear infinite;
+}
+@keyframes sh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sh-loading::before, #engState.is-busy::before { animation-duration: 2.4s; }
+}
+
+/* المحرك وهو بيحلّل */
+#engState.is-busy { display: inline-flex; align-items: center; gap: 6px; }
+#engState.is-busy::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  animation: sh-spin .8s linear infinite;
+}
+
+/* زر مقفول: يبان مقفول مش باهت بس */
+.sh-btn[disabled], .sh-btn:disabled {
+  background: var(--card-2);
+  color: var(--muted);
+  border-color: var(--line);
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+  filter: saturate(.35);
+}
+.sh-btn[disabled]:hover, .sh-btn:disabled:hover { transform: none; }
+
+/* قايمة الموبايل: متفتحش لوحدها. كانت قاعدة الشبكة بتاعة ≤900 بتغلب الإخفاء */
+@media (max-width: 900px) {
+  body:not(.nav-open) .sh-nav { display: none !important; }
+}
+
+/* موبايل: أربع بلاطات ٢×٢ مضغوطة بدل عمود طويل */
+@media (max-width: 420px) {
+  .sh-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--sp-2) !important; }
+  .sh-stat-tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "num" "lab" "sub" "bar";
+    row-gap: 0;
+    padding: var(--sp-3);
+  }
+  .sh-stat-tile .sh-stat-num { font-size: 1.5rem; }
+  .sh-stat-tile .sh-stat-sub { font-size: 0.72rem; }
+  .sh-stat-tile .sh-bar { margin-top: var(--sp-2); }
+}
