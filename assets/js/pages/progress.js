@@ -195,7 +195,7 @@ export function render(root, ctx) {
     <div class="sh-card" style="margin-top:1rem">
       <div class="sh-between" style="margin-bottom:.5rem">
         <b>اللي محتاج شغل</b>
-        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0))}</span>
+        ${(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0)) ? `<span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0))}</span>` : ''}
       </div>
       ${weakThemes.length || drillsLeft || blunderRows.length ? `<div class="wk-list">
         ${weakThemes.map(([th, n]) => `<a class="wk-row" href="#/puzzles?t=${encodeURIComponent(th)}">
@@ -271,7 +271,7 @@ export function render(root, ctx) {
     </div>
 
     <div class="sh-card" style="margin-top:1.2rem">
-      <div class="sh-between"><b>ملاحظاتي</b><span class="sh-chip">${arN(notes.length)}</span></div>
+      <div class="sh-between"><b>ملاحظاتي</b>${notes.length ? `<span class="sh-chip">${arN(notes.length)}</span>` : ''}</div>
       ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
     </div>`;
 

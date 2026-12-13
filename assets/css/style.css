@@ -2655,10 +2655,10 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .sh-stat-tile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "num lab" "num sub" "bar bar";
-  column-gap: var(--sp-3);
+  grid-template-areas: "lab lab" "num sub" "bar bar";
+  column-gap: 6px;
   row-gap: 2px;
-  align-items: center;
+  align-items: baseline;
   align-content: start;
   text-align: start;
 }
@@ -2733,8 +2733,8 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 @media (max-width: 420px) {
   .sh-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--sp-2) !important; }
   .sh-stat-tile {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "num" "lab" "sub" "bar";
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "lab lab" "num sub" "bar bar";
     row-gap: 0;
     padding: var(--sp-3);
   }

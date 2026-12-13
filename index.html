@@ -2668,10 +2668,10 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .sh-stat-tile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "num lab" "num sub" "bar bar";
-  column-gap: var(--sp-3);
+  grid-template-areas: "lab lab" "num sub" "bar bar";
+  column-gap: 6px;
   row-gap: 2px;
-  align-items: center;
+  align-items: baseline;
   align-content: start;
   text-align: start;
 }
@@ -2746,8 +2746,8 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 @media (max-width: 420px) {
   .sh-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--sp-2) !important; }
   .sh-stat-tile {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "num" "lab" "sub" "bar";
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "lab lab" "num sub" "bar bar";
     row-gap: 0;
     padding: var(--sp-3);
   }
@@ -27579,7 +27579,7 @@ function render(root, ctx) {
     <div class="sh-card" style="margin-top:1rem">
       <div class="sh-between" style="margin-bottom:.5rem">
         <b>اللي محتاج شغل</b>
-        <span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0))}</span>
+        ${(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0)) ? `<span class="sh-chip">${arN(weakThemes.length + (drillsLeft ? 1 : 0) + (blunderRows.length ? 1 : 0))}</span>` : ''}
       </div>
       ${weakThemes.length || drillsLeft || blunderRows.length ? `<div class="wk-list">
         ${weakThemes.map(([th, n]) => `<a class="wk-row" href="#/puzzles?t=${encodeURIComponent(th)}">
@@ -27655,7 +27655,7 @@ function render(root, ctx) {
     </div>
 
     <div class="sh-card" style="margin-top:1.2rem">
-      <div class="sh-between"><b>ملاحظاتي</b><span class="sh-chip">${arN(notes.length)}</span></div>
+      <div class="sh-between"><b>ملاحظاتي</b>${notes.length ? `<span class="sh-chip">${arN(notes.length)}</span>` : ''}</div>
       ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
     </div>`;
 
