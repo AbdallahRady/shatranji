@@ -2742,3 +2742,18 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
   .sh-stat-tile .sh-stat-sub { font-size: 0.72rem; }
   .sh-stat-tile .sh-bar { margin-top: var(--sp-2); }
 }
+
+/* الرقم ووحدته وحدة واحدة: نفس المقاس ونفس الوزن وأرقام جدولية */
+.sh-stat-tile .sh-stat-num,
+.sh-stat-tile .sh-stat-sub {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.sh-stat-tile .sh-stat-label { font-size: var(--fs-xs); color: var(--muted); font-weight: 500; }
+@media (max-width: 420px) {
+  .sh-stat-tile .sh-stat-num, .sh-stat-tile .sh-stat-sub { font-size: 1.05rem; }
+}

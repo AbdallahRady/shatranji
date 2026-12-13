@@ -30,7 +30,7 @@ export function render(root, ctx) {
         <p class="sh-muted sh-small" style="margin:0">كل حل متحقق منه بالمحرك. بتلعب على الرقعة، وبتاخد رد فعل فوري على كل نقلة.</p>
       </div>
       <div class="sh-row" style="gap:.35rem">
-        <span class="sh-chip" id="pzStreak">سلسلة المسائل ${arabicNumber(stats.streak)}</span>
+        <span class="sh-chip" id="pzStreak">${stats.streak ? `سلسلة المسائل ${arabicNumber(stats.streak)}` : 'سلسلة المسائل: لسه ما بدأتش'}</span>
       </div>
     </div>
 
@@ -43,7 +43,7 @@ export function render(root, ctx) {
               <div class="sh-small sh-muted" id="dailyLine"></div>
             </div>
             <div class="sh-row" style="gap:.35rem">
-              <span class="sh-chip" id="dailyStreak">سلسلة التدريب ${ar(dailyState().streak || 0)} يوم</span>
+              <span class="sh-chip" id="dailyStreak">${(dailyState().streak || 0) ? `سلسلة التدريب ${ar(dailyState().streak || 0)} يوم` : 'سلسلة التدريب: لسه ما بدأتش'}</span>
               <button class="sh-btn sh-btn-sm sh-btn-primary" id="dailyBtn">${isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة'}</button>
             </div>
           </div>
@@ -133,7 +133,7 @@ export function render(root, ctx) {
           <h3>دورات التكرار</h3>
           <p class="sh-small sh-muted" style="margin:.3rem 0 .5rem">نفس المجموعة بترجعلك على فترات: بعد يوم، ٣ أيام، أسبوع… لحد ما تشوف الحل من غير حساب.</p>
           <div class="rep-rows">
-            <div class="rep-row"><span>الدورات اللي خلصتها</span><b>${arabicNumber(round.n)}</b></div>
+            <div class="rep-row"><span>الدورات اللي خلصتها</span><b>${round.n ? arabicNumber(round.n) : 'ولا دورة'}</b></div>
             <div class="rep-row"><span>الدورة الجاية</span><b>${round.n === 0 ? 'ابدأ دلوقتي' : (round.ready ? 'جاهزة' : `بعد ${round.daysLeft} يوم`)}</b></div>
             <div class="rep-row"><span>أحسن وقت</span><b>${round.bestTime ? fmtTime(round.bestTime) : 'لسه'}</b></div>
           </div>
@@ -188,7 +188,7 @@ export function render(root, ctx) {
     const line = root.querySelector('#dailyLine');
     if (line) line.textContent = `${d.title} · ${d.theme}${isDailySolvedToday() ? ' · خلصته النهاردة' : ''}`;
     const st = root.querySelector('#dailyStreak');
-    if (st) st.textContent = `سلسلة التدريب ${ar(dailyState().streak || 0)} يوم`;
+    if (st) st.textContent = (dailyState().streak || 0) ? `سلسلة التدريب ${ar(dailyState().streak || 0)} يوم` : 'سلسلة التدريب: لسه ما بدأتش';
     const btn = root.querySelector('#dailyBtn');
     if (btn) btn.textContent = isDailySolvedToday() ? 'حلّيته، راجعه' : 'حل تمرين النهاردة';
   }
@@ -242,7 +242,7 @@ export function render(root, ctx) {
     const solvedEl = root.querySelector('#pzSolved');
     if (solvedEl) solvedEl.textContent = `${arabicNumber(Object.keys(d).length)} من ${arabicNumber(PUZZLES.length)} محلولة`;
     const streakEl = root.querySelector('#pzStreak');
-    if (streakEl) streakEl.textContent = `سلسلة المسائل ${arabicNumber(s.streak)}`;
+    if (streakEl) streakEl.textContent = s.streak ? `سلسلة المسائل ${arabicNumber(s.streak)}` : 'سلسلة المسائل: لسه ما بدأتش';
     root.querySelectorAll('[data-jump]').forEach((b) => {
       const p = PUZZLES[Number(b.dataset.jump)];
       b.className = 'sh-btn sh-btn-sm ' + (d[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost');

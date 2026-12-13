@@ -188,7 +188,7 @@ export function render(root, ctx) {
       <div class="sh-card sh-stat-tile">
         <span class="sh-stat-num">${arN(data.xp || 0)}</span>
         <span class="sh-stat-label">نقاطك</span>
-        <span class="sh-stat-sub">من الدروس والتمارين</span>
+        <span class="sh-stat-sub">نقطة</span>
       </div>
     </div>
 
@@ -234,7 +234,7 @@ export function render(root, ctx) {
     <div class="sh-card" style="margin-top:1rem">
       <div class="sh-between">
         <b>الإنجازات (${arN(unlocked.length)} من ${arN(ACHIEVEMENTS.length)})</b>
-        <span class="sh-small sh-muted">${arN(games.length)} مباراة · ${arN(wins)} فوز</span>
+        <span class="sh-small sh-muted">${games.length ? `${arN(games.length)} مباراة · ${wins ? arN(wins) + ' فوز' : 'ولا فوز'}` : 'لسه ما لعبتش ولا مباراة'}</span>
       </div>
       ${next ? `
       <div class="ach-next">
