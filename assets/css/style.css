@@ -2776,3 +2776,7 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .qz-opt { padding: .68rem .9rem; }
 .qz-opt:hover:not(.locked) { border-color: var(--brand); background: rgba(129, 182, 76, .08); }
 .qz-opt:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* رقم الخطوة: يتلزق في سطر العنوان بدل ما يعوم فوقه لوحده */
+.st-text .st-n { float: inline-start; margin-inline-end: .55rem; margin-top: .5rem; margin-bottom: 0; }
+.st-text h2 { overflow-wrap: break-word; }
