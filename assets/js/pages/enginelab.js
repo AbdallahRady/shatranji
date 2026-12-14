@@ -1,7 +1,7 @@
 /* غرفة المحرك: شرح الكود + تجربة أوزان التقييم */
 import { Board } from '../board.js';
 import { Chess, searchBestMove, setWeights } from '../engine.js';
-import { toast } from '../ui.js';
+import { toast, arabicNumber } from '../ui.js';
 import { icon } from '../icons.js';
 
 const POSITIONS = [
@@ -64,7 +64,7 @@ export function render(root, ctx) {
           <b>الكود</b>
           <pre class="sh-code" style="margin-top:.5rem">${CODE}</pre>
           <p class="sh-small sh-muted" style="margin-top:.5rem">
-            الملف الكامل: <code>assets/js/engine.js</code>. التقييم بيرجع رقم بالسنتيباون (100 = بيدق واحد).
+            الملف الكامل: <code>assets/js/engine.js</code>. التقييم بيرجع رقم بالسنتيباون (١٠٠ = بيدق واحد).
           </p>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function render(root, ctx) {
           <span class="${r.score > 50 ? 'cls-best' : r.score < -50 ? 'cls-blunder' : ''}">${score}</span>
         </div>`;
       }).join('');
-      status.textContent = `أفضل نقلة: ${game.moveToSan(res.move)} · العمق 3 · ${res.nodes} موضع اتقيّم · ${res.ms || 0} مللي ثانية`;
+      status.textContent = `أفضل نقلة: ${game.moveToSan(res.move)} · العمق ${arabicNumber(3)} · ${arabicNumber(res.nodes)} موضع اتقيّم · ${arabicNumber(res.ms || 0)} مللي ثانية`;
       board.showHint(res.move);
     }, 30);
   });

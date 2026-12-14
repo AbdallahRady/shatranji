@@ -1,7 +1,7 @@
 /* التطبيق: التوجيه، الشريط العلوي، والإعدادات */
 import { store } from './store.js';
 import { sounds } from './sounds.js';
-import { toast } from './ui.js';
+import { toast, arabicNumber } from './ui.js';
 import { icon } from './icons.js';
 import { Chess } from './engine.js';
 import { Board } from './board.js';
@@ -146,8 +146,8 @@ function applySound() {
 function updateXp() {
   const xp = store.get('xp', 0) || 0;
   const btn = document.getElementById('xpBtn');
-  btn.innerHTML = `${icon('medal')}<span>${xp}</span>`;
-  btn.title = `نقاطك: ${xp}`;
+  btn.innerHTML = xp > 0 ? `${icon('medal')}<span>${arabicNumber(xp)}</span>` : icon('medal');
+  btn.title = xp > 0 ? `نقاطك: ${arabicNumber(xp)}` : 'نقاطك: لسه ما جمعتش ولا نقطة';
 }
 
 document.getElementById('themeBtn').addEventListener('click', () => {
@@ -167,7 +167,10 @@ document.getElementById('xpBtn').addEventListener('click', () => {
   const xp = store.get('xp', 0) || 0;
   const lessonsDone = Object.keys(store.get('lessons', {}) || {}).length;
   const puzzlesDone = Object.keys(store.get('puzzles', {}) || {}).length;
-  toast(`نقاطك ${xp} · دروس ${lessonsDone} · تمارين ${puzzlesDone}`, 'info', 3200);
+  const bits = [xp > 0 ? `نقاطك ${arabicNumber(xp)}` : 'لسه ما جمعتش نقط'];
+  if (lessonsDone > 0) bits.push(`دروس ${arabicNumber(lessonsDone)}`);
+  if (puzzlesDone > 0) bits.push(`تمارين ${arabicNumber(puzzlesDone)}`);
+  toast(bits.join(' · '), 'info', 3200);
 });
 
 window.addEventListener('hashchange', route);

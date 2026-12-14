@@ -100,7 +100,7 @@ export function planFor(game) {
   const moveNo = game.fullmove;
   const ideas = [];
   if (moveNo <= 10) {
-    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول 10 نقلات.');
+    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول ١٠ نقلات.');
     ideas.push('حاول تسيطر على d4 و e4 (أو d5 و e5 لو بتلعب بالأسود).');
     ideas.push('متحركش نفس القطعة مرتين في الافتتاحية من غير سبب.');
   } else if (moveNo <= 30) {

@@ -123,7 +123,7 @@ function renderList(root) {
         <h1 style="margin-bottom:.2rem">الدروس التفاعلية</h1>
         <p class="sh-muted sh-small" style="margin:0">${arabicNumber(LESSONS.length)} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
       </div>
-      <div class="sh-chip brand">${arabicNumber(doneCount)} من ${arabicNumber(LESSONS.length)} مكتمل</div>
+      <div class="sh-chip brand">${doneCount > 0 ? `${arabicNumber(doneCount)} من ${arabicNumber(LESSONS.length)} مكتمل` : 'لسه ما بدأتش'}</div>
     </div>
     <div class="sh-bar" style="margin-bottom:1.2rem"><span style="width:${(doneCount / LESSONS.length) * 100}%"></span></div>
     <div class="sh-grid sh-grid-3">
@@ -178,7 +178,7 @@ function renderLesson(root, id, ctx) {
         <div class="sh-card" style="padding:.8rem">
           <div id="taskBoard"></div>
           ${lesson.task ? '' : '<p class="sh-small sh-muted" style="margin:.6rem 0 0">الدرس ده شرح بدون تمرين.</p>'}
-          <div class="sh-row" style="margin-top:.4rem">
+          <div class="sh-row" style="margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)">
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="doneBtn" style="margin-inline-start:auto">${icon('check')} علّم كمكتمل</button>
           </div>
           ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="playItBtn" style="margin-top:.5rem;width:100%">${icon('target')} العب الموقف ده ضد البوت</button>${playStatsLine(lesson.task.fen)}` : ''}
@@ -208,7 +208,7 @@ function renderLesson(root, id, ctx) {
       onSolved: () => {
         if (store.markDone('lessons', lesson.id)) {
           window.dispatchEvent(new Event('sh:xp'));
-          toast('+10 نقاط', 'good', 1600);
+          toast(`+${arabicNumber(10)} نقاط`, 'good', 1600);
         }
       },
     });
@@ -223,7 +223,7 @@ function renderLesson(root, id, ctx) {
   root.querySelector('#doneBtn').addEventListener('click', () => {
     if (store.markDone('lessons', lesson.id)) {
       window.dispatchEvent(new Event('sh:xp'));
-      toast('الدرس اتسجل كمكتمل (+10)', 'good');
+      toast(`الدرس اتسجل كمكتمل (+${arabicNumber(10)})`, 'good');
     } else {
       toast('الدرس ده متسجل قبل كده', 'info');
     }

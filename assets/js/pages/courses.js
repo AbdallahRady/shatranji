@@ -81,7 +81,7 @@ function courseList(root) {
           <p class="sh-small sh-muted">${c.blurb}</p>
           <div class="sh-bar"><span style="width:${p.pct}%"></span></div>
           <div class="sh-between" style="margin-top:.5rem;gap:.5rem;flex-wrap:wrap">
-            <small class="sh-muted">خلصت ${arabicNumber(p.done)} من ${arabicNumber(p.total)}</small>
+            <small class="sh-muted">${p.done > 0 ? `خلصت ${arabicNumber(p.done)} من ${arabicNumber(p.total)}` : 'لسه ما بدأتش'}</small>
             <a class="sh-btn sh-btn-sm ${p.done ? '' : 'sh-btn-primary'}" href="#/course/${c.id}">
               ${p.done === 0 ? 'ابدأ المسار' : p.done === p.total ? 'راجع المسار' : 'كمّل'}
             </a>

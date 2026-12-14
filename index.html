@@ -2777,6 +2777,19 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .cr-card .sh-between { margin-top: auto !important; }
 .cr-card .sh-bar:has(> span[style*="width:0%"]) { display: block; }
 
+/* سطر معلومات الدرس: فواصل بين العناصر بدل ما يتقروا كلام متلزق */
+.sh-lesson .meta > span + span::before {
+  content: '·';
+  margin-inline-end: .45rem;
+  color: var(--muted);
+  opacity: .7;
+}
+
+/* خيارات الاختبار والكويز: هوفر واضح وحلقة كيبورد، من غير ما تتوه على الكارت */
+.qz-opt { padding: .68rem .9rem; }
+.qz-opt:hover:not(.locked) { border-color: var(--brand); background: rgba(129, 182, 76, .08); }
+.qz-opt:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
 </style>
 </head>
 <body>
@@ -5368,7 +5381,7 @@ function planFor(game) {
   const moveNo = game.fullmove;
   const ideas = [];
   if (moveNo <= 10) {
-    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول 10 نقلات.');
+    ideas.push('ركّز على تطوير الأحصنة والفيلة، وبيّت في أول ١٠ نقلات.');
     ideas.push('حاول تسيطر على d4 و e4 (أو d5 و e5 لو بتلعب بالأسود).');
     ideas.push('متحركش نفس القطعة مرتين في الافتتاحية من غير سبب.');
   } else if (moveNo <= 30) {
@@ -6515,7 +6528,7 @@ const COACHES = [
     emoji: '📖',
     title: 'مدرب الافتتاحيات',
     style: 'منظم، بيشرح الأفكار مش الحفظ',
-    bio: 'مش هيخليك تحفظ 20 نقلة. هيفهمك فكرة كل افتتاحية، وامتى تلعبها، وإيه الأخطاء اللي بتحصل فيها.',
+    bio: 'مش هيخليك تحفظ ٢٠ نقلة. هيفهمك فكرة كل افتتاحية، وامتى تلعبها، وإيه الأخطاء اللي بتحصل فيها.',
     books: ['strategy'],
     quote: 'الافتتاحية مش نقلات، الافتتاحية خطة بتلبس شكل نقلات.',
     level: 'مبتدئ إلى متقدم',
@@ -10364,7 +10377,7 @@ function renderList(root) {
         <h1 style="margin-bottom:.2rem">الدروس التفاعلية</h1>
         <p class="sh-muted sh-small" style="margin:0">${arabicNumber(LESSONS.length)} درس · كل درس شرح قصير وتمرين على رقعة حقيقية</p>
       </div>
-      <div class="sh-chip brand">${arabicNumber(doneCount)} من ${arabicNumber(LESSONS.length)} مكتمل</div>
+      <div class="sh-chip brand">${doneCount > 0 ? `${arabicNumber(doneCount)} من ${arabicNumber(LESSONS.length)} مكتمل` : 'لسه ما بدأتش'}</div>
     </div>
     <div class="sh-bar" style="margin-bottom:1.2rem"><span style="width:${(doneCount / LESSONS.length) * 100}%"></span></div>
     <div class="sh-grid sh-grid-3">
@@ -10419,7 +10432,7 @@ function renderLesson(root, id, ctx) {
         <div class="sh-card" style="padding:.8rem">
           <div id="taskBoard"></div>
           ${lesson.task ? '' : '<p class="sh-small sh-muted" style="margin:.6rem 0 0">الدرس ده شرح بدون تمرين.</p>'}
-          <div class="sh-row" style="margin-top:.4rem">
+          <div class="sh-row" style="margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)">
             <button class="sh-btn sh-btn-primary sh-btn-sm" id="doneBtn" style="margin-inline-start:auto">${icon('check')} علّم كمكتمل</button>
           </div>
           ${lesson.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="playItBtn" style="margin-top:.5rem;width:100%">${icon('target')} العب الموقف ده ضد البوت</button>${playStatsLine(lesson.task.fen)}` : ''}
@@ -10449,7 +10462,7 @@ function renderLesson(root, id, ctx) {
       onSolved: () => {
         if (store.markDone('lessons', lesson.id)) {
           window.dispatchEvent(new Event('sh:xp'));
-          toast('+10 نقاط', 'good', 1600);
+          toast(`+${arabicNumber(10)} نقاط`, 'good', 1600);
         }
       },
     });
@@ -10464,7 +10477,7 @@ function renderLesson(root, id, ctx) {
   root.querySelector('#doneBtn').addEventListener('click', () => {
     if (store.markDone('lessons', lesson.id)) {
       window.dispatchEvent(new Event('sh:xp'));
-      toast('الدرس اتسجل كمكتمل (+10)', 'good');
+      toast(`الدرس اتسجل كمكتمل (+${arabicNumber(10)})`, 'good');
     } else {
       toast('الدرس ده متسجل قبل كده', 'info');
     }
@@ -24476,10 +24489,10 @@ const OPENINGS = [
 
 /* مسار مقترح لتعلّم الافتتاحيات */
 const OPENING_PATH = [
-  { stage: 'المرحلة الأولى', title: 'اختار افتتاحية واحدة بالأبيض', detail: 'الإيطالية أو اللندنية. العبها 20 مباراة متتالية.' },
+  { stage: 'المرحلة الأولى', title: 'اختار افتتاحية واحدة بالأبيض', detail: 'الإيطالية أو اللندنية. العبها ٢٠ مباراة متتالية.' },
   { stage: 'المرحلة الثانية', title: 'اختار رد واحد ضد e4', detail: 'الكارو-كان أسهل من الصقلية للمبتدئ.' },
   { stage: 'المرحلة الثالثة', title: 'اختار رد واحد ضد d4', detail: 'الهندية الملكية أو غامبيت الوزير.' },
-  { stage: 'المرحلة الرابعة', title: 'افهم الأفكار مش النقلات', detail: 'لكل افتتاحية 3 أفكار. لو نسيت النقلة، ارجع للفكرة.' },
+  { stage: 'المرحلة الرابعة', title: 'افهم الأفكار مش النقلات', detail: 'لكل افتتاحية ٣ أفكار. لو نسيت النقلة، ارجع للفكرة.' },
 ];
 
 return { OPENINGS, OPENING_PATH };
@@ -24804,7 +24817,7 @@ function chapterView(root, bookId, chapterId) {
       store.set('books', bucket);
       store.addXp(10);
       window.dispatchEvent(new Event('sh:xp'));
-      toast('+10 نقاط', 'good', 1500);
+      toast(`+${arabicNumber(10)} نقاط`, 'good', 1500);
     }
   }
   root.querySelector('#bookDone').addEventListener('click', markDone);
@@ -24846,7 +24859,7 @@ function openingsPage(root, ctx) {
 function openingsList(root) {
   root.innerHTML = `
     <h1>الافتتاحيات</h1>
-    <p class="sh-muted">مش حفظ نقلات. كل افتتاحية هنا ليها 3 أفكار وخطط واضحة، وفيه مدرّب تشغّل عليه الافتتاحية من ذاكرتك.</p>
+    <p class="sh-muted">مش حفظ نقلات. كل افتتاحية هنا ليها ٣ أفكار وخطط واضحة، وفيه مدرّب تشغّل عليه الافتتاحية من ذاكرتك.</p>
     <div class="sh-grid sh-grid-2">
       ${OPENINGS.map((o) => `
         <a class="sh-card op-card" href="#/opening/${o.id}" style="text-decoration:none;color:inherit">
@@ -24974,7 +24987,7 @@ function openingView(root, id) {
         game.undoMove();
         board.lastMove = null;
         board.render();
-        fb.innerHTML = `<span style="color:var(--danger);font-weight:700">مش دي. </span>النقلة الصح رقم ${step + 1}.`;
+        fb.innerHTML = `<span style="color:var(--danger);font-weight:700">مش دي. </span>النقلة الصح رقم ${arabicNumber(step + 1)}.`;
       }
     };
     fb.textContent = 'دورك: العب النقلة الأولى من الافتتاحية.';
@@ -26212,7 +26225,7 @@ function courseList(root) {
           <p class="sh-small sh-muted">${c.blurb}</p>
           <div class="sh-bar"><span style="width:${p.pct}%"></span></div>
           <div class="sh-between" style="margin-top:.5rem;gap:.5rem;flex-wrap:wrap">
-            <small class="sh-muted">خلصت ${arabicNumber(p.done)} من ${arabicNumber(p.total)}</small>
+            <small class="sh-muted">${p.done > 0 ? `خلصت ${arabicNumber(p.done)} من ${arabicNumber(p.total)}` : 'لسه ما بدأتش'}</small>
             <a class="sh-btn sh-btn-sm ${p.done ? '' : 'sh-btn-primary'}" href="#/course/${c.id}">
               ${p.done === 0 ? 'ابدأ المسار' : p.done === p.total ? 'راجع المسار' : 'كمّل'}
             </a>
@@ -26928,6 +26941,12 @@ const { icon } = __m["icons.js"];
 
 const COUNT = 10;
 
+/* «اختبارات: ٠» بيقرا كنقطة جنب كلمة، فالصفر بيتقال بالكلام */
+function takenLabel(n) {
+  const v = Number(n) || 0;
+  return v > 0 ? `اختبارات: ${arabicNumber(v)}` : 'اختبارات: ولا واحد';
+}
+
 /* كل الأسئلة من كل المصادر بشكل واحد: {q, options, a, why, src} */
 function pool() {
   const out = [];
@@ -26997,7 +27016,7 @@ function render(root, ctx) {
         </div>
         <div class="sh-row" style="gap:.35rem">
           <span class="sh-chip" id="exBest">أحسن نتيجة: ${st.best ? arabicNumber(st.best) + ' من ' + arabicNumber(COUNT) : 'لسه'}</span>
-          <span class="sh-chip" id="exTaken">اختبارات: ${arabicNumber(st.taken || 0)}</span>
+          <span class="sh-chip" id="exTaken">${takenLabel(st.taken)}</span>
         </div>
       </div>
       <div class="sh-bar qz-bar"><span id="exProg" style="width:0%"></span></div>
@@ -27071,7 +27090,7 @@ function render(root, ctx) {
     const bestEl = root.querySelector('#exBest');
     const takenEl = root.querySelector('#exTaken');
     if (bestEl) bestEl.textContent = `أحسن نتيجة: ${arabicNumber(best)} من ${arabicNumber(COUNT)}`;
-    if (takenEl) takenEl.textContent = `اختبارات: ${arabicNumber((prev.taken || 0) + 1)}`;
+    if (takenEl) takenEl.textContent = takenLabel((prev.taken || 0) + 1);
     const passed = score >= 7;
     if (passed) {
       store.addXp(10);
@@ -28694,7 +28713,7 @@ const ARD = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 const endTrainDoneText = () => {
   const done = PRACTICE.filter((p) => playWon(p.fen)).length;
-  return done ? `خلصت ${ARD(done)} من ${ARD(PRACTICE.length)}` : `٠ من ${ARD(PRACTICE.length)}`;
+  return done ? `خلصت ${ARD(done)} من ${ARD(PRACTICE.length)}` : 'لسه ما بدأتش';
 };
 
 /* أزرار التدريب: اللي خلصته بياخد علامة صح ولون أساسي، عشان تشوف فاضل إيه */
@@ -28762,7 +28781,7 @@ function render(root, ctx) {
         </div>
         <label class="sh-small sh-muted">اختار البوت</label>
         <select class="sh-input" id="botSel" style="margin:.25rem 0 .7rem">
-          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} (${b.elo})</option>`).join('')}
+          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} (${arabicNumber(b.elo)})</option>`).join('')}
         </select>
         <div class="sh-row" style="gap:.4rem">
           <button class="sh-btn sh-btn-primary" id="newBtn" style="flex:1">مباراة جديدة</button>
@@ -28934,7 +28953,7 @@ function render(root, ctx) {
       if (tok !== state.evalTok || state.over) return;
       const ev = searchBestMove(state.game, { depth: 1, timeMs: 60 });
       const cp = Math.round(ev.score * (state.game.turn === WHITE ? 1 : -1));
-      const txt = Math.abs(cp) < 40 ? 'متوازن' : `${cp > 0 ? 'الأبيض' : 'الأسود'} +${(Math.abs(cp) / 100).toFixed(1)}`;
+      const txt = Math.abs(cp) < 40 ? 'متوازن' : `${cp > 0 ? 'الأبيض' : 'الأسود'} +${arabicNumber((Math.abs(cp) / 100).toFixed(1))}`;
       evalChip.textContent = `التقييم: ${txt}`;
     }, 380);
   }
@@ -29590,7 +29609,7 @@ function render(root, ctx) {
         }
         if (store.markDone('puzzles', p.id)) {
           window.dispatchEvent(new Event('sh:xp'));
-          toast('+10 نقاط', 'good', 1500);
+          toast(`+${arabicNumber(10)} نقاط`, 'good', 1500);
         }
         refreshChips();
         clearTimeout(autoNext);
@@ -29855,7 +29874,7 @@ __m["page-enginelab.js"] = (function(){
 /* غرفة المحرك: شرح الكود + تجربة أوزان التقييم */
 const { Board } = __m["board.js"];
 const { Chess, searchBestMove, setWeights } = __m["engine.js"];
-const { toast } = __m["ui.js"];
+const { toast, arabicNumber } = __m["ui.js"];
 const { icon } = __m["icons.js"];
 
 const POSITIONS = [
@@ -29918,7 +29937,7 @@ function render(root, ctx) {
           <b>الكود</b>
           <pre class="sh-code" style="margin-top:.5rem">${CODE}</pre>
           <p class="sh-small sh-muted" style="margin-top:.5rem">
-            الملف الكامل: <code>assets/js/engine.js</code>. التقييم بيرجع رقم بالسنتيباون (100 = بيدق واحد).
+            الملف الكامل: <code>assets/js/engine.js</code>. التقييم بيرجع رقم بالسنتيباون (١٠٠ = بيدق واحد).
           </p>
         </div>
       </div>
@@ -29984,7 +30003,7 @@ function render(root, ctx) {
           <span class="${r.score > 50 ? 'cls-best' : r.score < -50 ? 'cls-blunder' : ''}">${score}</span>
         </div>`;
       }).join('');
-      status.textContent = `أفضل نقلة: ${game.moveToSan(res.move)} · العمق 3 · ${res.nodes} موضع اتقيّم · ${res.ms || 0} مللي ثانية`;
+      status.textContent = `أفضل نقلة: ${game.moveToSan(res.move)} · العمق ${arabicNumber(3)} · ${arabicNumber(res.nodes)} موضع اتقيّم · ${arabicNumber(res.ms || 0)} مللي ثانية`;
       board.showHint(res.move);
     }, 30);
   });
@@ -30667,7 +30686,7 @@ __m["app.js"] = (function(){
 /* التطبيق: التوجيه، الشريط العلوي، والإعدادات */
 const { store } = __m["store.js"];
 const { sounds } = __m["sounds.js"];
-const { toast } = __m["ui.js"];
+const { toast, arabicNumber } = __m["ui.js"];
 const { icon } = __m["icons.js"];
 const { Chess } = __m["engine.js"];
 const { Board } = __m["board.js"];
@@ -30812,8 +30831,8 @@ function applySound() {
 function updateXp() {
   const xp = store.get('xp', 0) || 0;
   const btn = document.getElementById('xpBtn');
-  btn.innerHTML = `${icon('medal')}<span>${xp}</span>`;
-  btn.title = `نقاطك: ${xp}`;
+  btn.innerHTML = xp > 0 ? `${icon('medal')}<span>${arabicNumber(xp)}</span>` : icon('medal');
+  btn.title = xp > 0 ? `نقاطك: ${arabicNumber(xp)}` : 'نقاطك: لسه ما جمعتش ولا نقطة';
 }
 
 document.getElementById('themeBtn').addEventListener('click', () => {
@@ -30833,7 +30852,10 @@ document.getElementById('xpBtn').addEventListener('click', () => {
   const xp = store.get('xp', 0) || 0;
   const lessonsDone = Object.keys(store.get('lessons', {}) || {}).length;
   const puzzlesDone = Object.keys(store.get('puzzles', {}) || {}).length;
-  toast(`نقاطك ${xp} · دروس ${lessonsDone} · تمارين ${puzzlesDone}`, 'info', 3200);
+  const bits = [xp > 0 ? `نقاطك ${arabicNumber(xp)}` : 'لسه ما جمعتش نقط'];
+  if (lessonsDone > 0) bits.push(`دروس ${arabicNumber(lessonsDone)}`);
+  if (puzzlesDone > 0) bits.push(`تمارين ${arabicNumber(puzzlesDone)}`);
+  toast(bits.join(' · '), 'info', 3200);
 });
 
 window.addEventListener('hashchange', route);

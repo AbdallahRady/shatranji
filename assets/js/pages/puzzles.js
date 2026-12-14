@@ -172,7 +172,7 @@ export function render(root, ctx) {
         }
         if (store.markDone('puzzles', p.id)) {
           window.dispatchEvent(new Event('sh:xp'));
-          toast('+10 نقاط', 'good', 1500);
+          toast(`+${arabicNumber(10)} نقاط`, 'good', 1500);
         }
         refreshChips();
         clearTimeout(autoNext);

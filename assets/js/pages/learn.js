@@ -316,7 +316,7 @@ function chapterView(root, bookId, chapterId) {
       store.set('books', bucket);
       store.addXp(10);
       window.dispatchEvent(new Event('sh:xp'));
-      toast('+10 نقاط', 'good', 1500);
+      toast(`+${arabicNumber(10)} نقاط`, 'good', 1500);
     }
   }
   root.querySelector('#bookDone').addEventListener('click', markDone);
@@ -358,7 +358,7 @@ export function openingsPage(root, ctx) {
 function openingsList(root) {
   root.innerHTML = `
     <h1>الافتتاحيات</h1>
-    <p class="sh-muted">مش حفظ نقلات. كل افتتاحية هنا ليها 3 أفكار وخطط واضحة، وفيه مدرّب تشغّل عليه الافتتاحية من ذاكرتك.</p>
+    <p class="sh-muted">مش حفظ نقلات. كل افتتاحية هنا ليها ٣ أفكار وخطط واضحة، وفيه مدرّب تشغّل عليه الافتتاحية من ذاكرتك.</p>
     <div class="sh-grid sh-grid-2">
       ${OPENINGS.map((o) => `
         <a class="sh-card op-card" href="#/opening/${o.id}" style="text-decoration:none;color:inherit">
@@ -486,7 +486,7 @@ function openingView(root, id) {
         game.undoMove();
         board.lastMove = null;
         board.render();
-        fb.innerHTML = `<span style="color:var(--danger);font-weight:700">مش دي. </span>النقلة الصح رقم ${step + 1}.`;
+        fb.innerHTML = `<span style="color:var(--danger);font-weight:700">مش دي. </span>النقلة الصح رقم ${arabicNumber(step + 1)}.`;
       }
     };
     fb.textContent = 'دورك: العب النقلة الأولى من الافتتاحية.';

@@ -39,7 +39,7 @@ const ARD = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 const endTrainDoneText = () => {
   const done = PRACTICE.filter((p) => playWon(p.fen)).length;
-  return done ? `خلصت ${ARD(done)} من ${ARD(PRACTICE.length)}` : `٠ من ${ARD(PRACTICE.length)}`;
+  return done ? `خلصت ${ARD(done)} من ${ARD(PRACTICE.length)}` : 'لسه ما بدأتش';
 };
 
 /* أزرار التدريب: اللي خلصته بياخد علامة صح ولون أساسي، عشان تشوف فاضل إيه */
@@ -107,7 +107,7 @@ export function render(root, ctx) {
         </div>
         <label class="sh-small sh-muted">اختار البوت</label>
         <select class="sh-input" id="botSel" style="margin:.25rem 0 .7rem">
-          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} (${b.elo})</option>`).join('')}
+          ${BOTS.map((b) => `<option value="${b.id}" ${b.id === state.bot.id ? 'selected' : ''}>${b.name} (${arabicNumber(b.elo)})</option>`).join('')}
         </select>
         <div class="sh-row" style="gap:.4rem">
           <button class="sh-btn sh-btn-primary" id="newBtn" style="flex:1">مباراة جديدة</button>
@@ -279,7 +279,7 @@ export function render(root, ctx) {
       if (tok !== state.evalTok || state.over) return;
       const ev = searchBestMove(state.game, { depth: 1, timeMs: 60 });
       const cp = Math.round(ev.score * (state.game.turn === WHITE ? 1 : -1));
-      const txt = Math.abs(cp) < 40 ? 'متوازن' : `${cp > 0 ? 'الأبيض' : 'الأسود'} +${(Math.abs(cp) / 100).toFixed(1)}`;
+      const txt = Math.abs(cp) < 40 ? 'متوازن' : `${cp > 0 ? 'الأبيض' : 'الأسود'} +${arabicNumber((Math.abs(cp) / 100).toFixed(1))}`;
       evalChip.textContent = `التقييم: ${txt}`;
     }, 380);
   }

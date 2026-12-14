@@ -8,6 +8,12 @@ import { icon } from '../icons.js';
 
 const COUNT = 10;
 
+/* «اختبارات: ٠» بيقرا كنقطة جنب كلمة، فالصفر بيتقال بالكلام */
+function takenLabel(n) {
+  const v = Number(n) || 0;
+  return v > 0 ? `اختبارات: ${arabicNumber(v)}` : 'اختبارات: ولا واحد';
+}
+
 /* كل الأسئلة من كل المصادر بشكل واحد: {q, options, a, why, src} */
 function pool() {
   const out = [];
@@ -77,7 +83,7 @@ export function render(root, ctx) {
         </div>
         <div class="sh-row" style="gap:.35rem">
           <span class="sh-chip" id="exBest">أحسن نتيجة: ${st.best ? arabicNumber(st.best) + ' من ' + arabicNumber(COUNT) : 'لسه'}</span>
-          <span class="sh-chip" id="exTaken">اختبارات: ${arabicNumber(st.taken || 0)}</span>
+          <span class="sh-chip" id="exTaken">${takenLabel(st.taken)}</span>
         </div>
       </div>
       <div class="sh-bar qz-bar"><span id="exProg" style="width:0%"></span></div>
@@ -151,7 +157,7 @@ export function render(root, ctx) {
     const bestEl = root.querySelector('#exBest');
     const takenEl = root.querySelector('#exTaken');
     if (bestEl) bestEl.textContent = `أحسن نتيجة: ${arabicNumber(best)} من ${arabicNumber(COUNT)}`;
-    if (takenEl) takenEl.textContent = `اختبارات: ${arabicNumber((prev.taken || 0) + 1)}`;
+    if (takenEl) takenEl.textContent = takenLabel((prev.taken || 0) + 1);
     const passed = score >= 7;
     if (passed) {
       store.addXp(10);

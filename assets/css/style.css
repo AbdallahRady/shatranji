@@ -2763,3 +2763,16 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .cr-list .cr-card { margin: 0; height: 100%; }
 .cr-card .sh-between { margin-top: auto !important; }
 .cr-card .sh-bar:has(> span[style*="width:0%"]) { display: block; }
+
+/* سطر معلومات الدرس: فواصل بين العناصر بدل ما يتقروا كلام متلزق */
+.sh-lesson .meta > span + span::before {
+  content: '·';
+  margin-inline-end: .45rem;
+  color: var(--muted);
+  opacity: .7;
+}
+
+/* خيارات الاختبار والكويز: هوفر واضح وحلقة كيبورد، من غير ما تتوه على الكارت */
+.qz-opt { padding: .68rem .9rem; }
+.qz-opt:hover:not(.locked) { border-color: var(--brand); background: rgba(129, 182, 76, .08); }
+.qz-opt:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
