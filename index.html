@@ -29536,7 +29536,7 @@ function render(root, ctx) {
           </ul>
           <hr class="sh-hr" />
           <div class="sh-small sh-muted">
-            أطول سلسلة صح: <b>${arabicNumber(stats.bestStreak)}</b> · الدقة: <b>${arabicNumber(stats.attempts ? Math.round((stats.solved / stats.attempts) * 100) : 0)}٪</b>
+            ${stats.attempts ? `أطول سلسلة صح: <b>${arabicNumber(stats.bestStreak)}</b> · الدقة: <b>${arabicNumber(Math.round((stats.solved / stats.attempts) * 100))}٪</b>` : 'لسه ما حلّيتش ولا تمرين'}
             ${stats.bestTime ? ` · أحسن وقت جولة: <b>${fmtTime(stats.bestTime)}</b>` : ''}
           </div>
         </div>
