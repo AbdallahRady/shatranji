@@ -249,12 +249,12 @@ export function render(root, ctx) {
         </div>
       </div>` : '<p class="sh-small sh-muted" style="margin:.5rem 0 0">خلصت كل الإنجازات. عاش يا بطل.</p>'}
       <div class="sh-grid sh-grid-4" style="margin-top:.9rem">
-        ${rows.map((a) => `<div class="ach-tile" style="text-align:center;opacity:${a.done ? 1 : 0.45}">
+        ${rows.map((a) => `<div class="ach-tile" style="text-align:center;opacity:${a.done ? 1 : 0.7}">
             <div class="sh-card-ico" style="margin:0 auto .4rem">${icon(a.icon)}</div>
             <b class="sh-small">${a.title}</b>
             <div class="sh-small sh-muted">${a.desc}</div>
             ${a.done ? '' : `<div class="sh-bar" style="margin-top:.35rem"><span style="width:${Math.round(a.ratio * 100)}%"></span></div>
-              <div class="sh-small sh-muted">${arN(a.n)} من ${arN(a.goal)}</div>`}
+              <div class="sh-small sh-muted">${a.n > 0 ? `${arN(a.n)} من ${arN(a.goal)}` : `الهدف ${arN(a.goal)}`}</div>`}
           </div>`).join('')}
       </div>
     </div>

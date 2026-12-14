@@ -2780,3 +2780,8 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 /* رقم الخطوة: يتلزق في سطر العنوان بدل ما يعوم فوقه لوحده */
 .st-text .st-n { float: inline-start; margin-inline-end: .55rem; margin-top: .5rem; margin-bottom: 0; }
 .st-text h2 { overflow-wrap: break-word; }
+
+/* البحث: عدّاد النتايج مايتعصرش في عمود حرفين، وسطور النتايج متتمطش لعرض الشاشة كله */
+.lib-search { flex-wrap: wrap; }
+.lib-search #srCount { flex: 1 0 100%; white-space: nowrap; }
+.sr-item { max-width: 48rem; }
