@@ -2799,6 +2799,155 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 .lib-search #srCount { flex: 1 0 100%; white-space: nowrap; }
 .sr-item { max-width: 48rem; }
 
+/* ==========================================================================
+   الزجاج — طبقة أسطح شفافة فوق نفس التوكنز ونفس سلّم الأحجام.
+   الأسطح اللي بتعوم فوق محتوى (شريط علوي، قائمة الموبايل، مودال، توست) بتاخد
+   بلور حقيقي. الكروت بتاخد نفس الإحساس من غير بلور تقيل: تنت شفاف، حافة ضوء
+   رفيعة، لمعة سطر واحد، وظل واطي. الرقعة والنص الطويل مالهمش دعوة.
+   ========================================================================== */
+
+/* ---------- ١) توكنز الزجاج ---------- */
+:root, :root[data-theme='light'] {
+  --glass: rgba(255, 255, 255, .58);
+  --glass-float: rgba(255, 255, 255, .64);
+  --glass-panel: rgba(255, 255, 255, .93);
+  --glass-ring: rgba(28, 40, 27, .12);
+  --glass-lip: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(28, 40, 27, .05);
+  --glass-sh: 0 10px 26px -16px rgba(20, 28, 18, .34), 0 1px 2px rgba(20, 28, 18, .05);
+  --glass-sh-float: 0 18px 40px -22px rgba(20, 28, 18, .45), 0 2px 6px -3px rgba(20, 28, 18, .10);
+  --glass-blur: 16px;
+  --glass-sat: 170%;
+  --wash-a: rgba(129, 182, 76, .34);
+  --wash-b: rgba(49, 91, 53, .22);
+}
+[data-theme='dark'] {
+  --glass: rgba(54, 66, 57, .60);
+  --glass-float: rgba(28, 36, 31, .74);
+  --glass-panel: rgba(40, 49, 43, .93);
+  --glass-ring: rgba(255, 255, 255, .16);
+  --glass-lip: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .45);
+  --glass-sh: 0 12px 28px -18px rgba(0, 0, 0, .75), 0 1px 2px rgba(0, 0, 0, .4);
+  --glass-sh-float: 0 20px 44px -24px rgba(0, 0, 0, .95), 0 2px 8px -3px rgba(0, 0, 0, .6);
+  --glass-blur: 16px;
+  --glass-sat: 150%;
+  --wash-a: rgba(129, 182, 76, .10);
+  --wash-b: rgba(49, 91, 53, .28);
+}
+
+/* ---------- ٢) غسلة لون ورا المحتوى: من غيرها الزجاج مش بيبان ---------- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62rem 44rem at 86% -14%, var(--wash-a), transparent 72%),
+    radial-gradient(54rem 38rem at -6% 112%, var(--wash-b), transparent 74%);
+}
+
+/* ---------- ٣) الكروت ---------- */
+.sh-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-ring);
+  box-shadow: var(--glass-lip), var(--glass-sh);
+}
+a.sh-card:hover {
+  background: var(--glass);
+  border-color: var(--brand);
+  transform: translateY(-1px);
+  box-shadow: var(--glass-lip), 0 16px 34px -18px rgba(20, 28, 18, .42);
+}
+
+/* ---------- ٤) الشريط العلوي: بيعدّي عليه المحتوى، فهو زجاج حقيقي ---------- */
+.sh-topbar {
+  background: var(--glass-float);
+  border-bottom: 1px solid var(--glass-ring);
+  box-shadow: var(--glass-lip);
+}
+
+/* ---------- ٥) الأسطح اللي بتفتح فوق الصفحة ---------- */
+.sh-modal-box {
+  background: var(--glass-panel);
+  border: 1px solid var(--glass-ring);
+  box-shadow: var(--glass-lip), var(--glass-sh-float);
+}
+.sh-toast {
+  background: var(--glass-panel);
+  border: 1px solid var(--glass-ring);
+  box-shadow: var(--glass-lip), var(--glass-sh-float);
+}
+@media (max-width: 1439px) {
+  .sh-nav {
+    background: var(--glass-panel);
+    border-color: var(--glass-ring);
+    box-shadow: var(--glass-lip), var(--glass-sh-float);
+  }
+}
+
+/* ---------- ٦) عناصر صغيرة بنفس اللغة ---------- */
+.sh-icon-btn {
+  background: var(--glass);
+  border: 1px solid var(--glass-ring);
+  box-shadow: var(--glass-lip);
+}
+.sh-icon-btn:hover { background: var(--glass-float); border-color: var(--glass-ring); }
+.sh-chip { background: var(--glass); border-color: var(--glass-ring); }
+.sh-btn:not(.sh-btn-primary):not(.sh-btn-ghost) {
+  background: var(--glass);
+  border-color: var(--glass-ring);
+  box-shadow: var(--glass-lip);
+}
+.sh-chat-m { background: var(--glass); border: 1px solid var(--glass-ring); }
+
+/* ---------- ٧) البلور: للأسطح العايمة بس، وبميزانية ---------- */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sh-topbar,
+  .sh-modal-box,
+  .sh-toast,
+  .sh-modal {
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+  .sh-nav,
+  .sh-modal-box,
+  .sh-toast {
+    -webkit-backdrop-filter: blur(40px) saturate(190%);
+    backdrop-filter: blur(40px) saturate(190%);
+  }
+  .sh-modal { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+}
+
+/* ---------- ٨) بديل صلب لما البلور مش مدعوم أو الشفافية ممنوعة ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sh-card, .sh-icon-btn, .sh-chip, .sh-btn:not(.sh-btn-primary):not(.sh-btn-ghost), .sh-chat-m { background: var(--card); }
+  .sh-topbar, .sh-modal-box, .sh-toast, .sh-nav { background: var(--card); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sh-card, .sh-icon-btn, .sh-chip, .sh-btn:not(.sh-btn-primary):not(.sh-btn-ghost), .sh-chat-m { background: var(--card); }
+  .sh-topbar, .sh-modal-box, .sh-toast, .sh-nav { background: var(--card); }
+  .sh-topbar, .sh-modal-box, .sh-toast, .sh-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body::after { display: none; }
+}
+
+/* روابط قائمة الموبايل على الزجاج: نص كامل الوضوح، مش رمادي باهت */
+@media (max-width: 1439px) {
+  .sh-nav a { color: var(--text); font-weight: 500; }
+  .sh-nav a.active { color: var(--brand-2); }
+  [data-theme='dark'] .sh-nav a.active { color: var(--brand-2); }
+}
+
+/* على الشاشات الكبيرة الكروت نفسها بتاخد بلور خفيف: بيبان في الكروت اللي
+   بيفضل ثابت والمحتوى بيعدّي تحته. على الموبايل لا، عشان الأجهزة الرخيصة. */
+@media (min-width: 900px) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .sh-card {
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      backdrop-filter: blur(14px) saturate(160%);
+    }
+  }
+}
+
 </style>
 </head>
 <body>
