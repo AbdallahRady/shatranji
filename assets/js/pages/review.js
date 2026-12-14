@@ -137,7 +137,9 @@ export function render(root) {
     el('#rvBar').style.width = `${cards.length ? Math.round((n / cards.length) * 100) : 0}%`;
     const left = cards.length - n;
     el('#rvLine').textContent = left
-      ? `فاضل ${arabicNumber(left)} فكرة. ${arabicNumber(n)} عرفتها.`
+      ? (n
+        ? `فاضل ${arabicNumber(left)} فكرة، عرفت منها ${arabicNumber(n)}.`
+        : `فاضل ${arabicNumber(left)} فكرة، ولسه ما عرفتش ولا فكرة.`)
       : 'عرفت كل الأفكار. تمام.';
     const byBook = new Map();
     for (const c of cards) {
@@ -151,7 +153,7 @@ export function render(root) {
       .sort((a, b) => b[1].known - a[1].known)
       .slice(0, 8)
       .map(([title, v]) => `<div class="sh-between" style="margin-bottom:.25rem"><span>${title}</span><b>${arabicNumber(v.known)} / ${arabicNumber(v.total)}</b></div>`)
-      .join('') || 'لسه ما علمتش أي فكرة. ابدأ بالبطاقة اللي على الشمال.';
+      .join('') || 'لسه ما علمتش أي فكرة. ابدأ بالبطاقة اللي قصادك.';
   }
 
   function step(dir) {

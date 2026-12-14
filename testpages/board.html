@@ -1,0 +1,38 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/assets/css/style.css"><style>body{margin:0;padding:0}.pad{height:600px}#host{width:min(92vw,480px);margin:8px auto}</style></head>
+<body><div id="host"></div><div class="pad"></div>
+<script type="module">
+import { Board } from '/assets/js/board.js';
+import { Chess, colorOf, typeOf, sqOf, fileOf, rankOf } from '/assets/js/engine.js';
+import { sounds } from '/assets/js/sounds.js';
+window.sounds = sounds; sounds.log = [];
+window.Chess = Chess;
+window.mk = (fen, opts = {}) => {
+  const host = document.getElementById('host');
+  if (window.B) window.B.destroy();
+  window.moves = [];
+  window.B = new Board(host, Object.assign({ game: new Chess(fen), playerColor: 'both', orientation: 'w', onMove: (m) => window.moves.push(m.san) }, opts));
+  return true;
+};
+window.domMap = () => {
+  const out = {}; const dup = [];
+  document.querySelectorAll('#host .sh-pcs .pcw').forEach((el) => {
+    if (el.classList.contains('dying')) return;
+    const m = /translate\(([-\d.]+)%, ([-\d.]+)%\)/.exec(el.style.transform); if (!m) return;
+    const x = Math.round(m[1] / 100), y = Math.round(m[2] / 100);
+    const o = window.B.orientation;
+    const f = o === 'w' ? x : 7 - x, r = o === 'w' ? 7 - y : y;
+    const sq = sqOf(f, r); const src = el.querySelector('img').src;
+    if (out[sq]) dup.push(sq);
+    out[sq] = src.length;
+  });
+  return { out, dup };
+};
+window.sync = () => {
+  const g = window.B.game; const { out, dup } = window.domMap(); const bad = [];
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const sq = sqOf(f, r); if (!!g.board[sq] !== !!out[sq]) bad.push(sq); }
+  const imgs = {}; document.querySelectorAll('#host .sh-pcs .pcw:not(.dying) img').forEach((i) => { const m = /translate\(([-\d.]+)%, ([-\d.]+)%\)/.exec(i.parentNode.style.transform); });
+  return { bad, dup, count: document.querySelectorAll('#host .sh-pcs .pcw:not(.dying)').length, all: document.querySelectorAll('#host .sh-pcs .pcw').length, fen: g.fen() };
+};
+window.ready = true;
+</script></body></html>
