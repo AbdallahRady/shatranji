@@ -2991,3 +2991,11 @@ body:has(.vo-bar-whole) .vo-bar:not(.vo-bar-whole) .vo-set { display: none; }
   border-radius: var(--radius-sm);
   padding: .8rem 1rem;
 }
+
+/* زر القايمة كان الأيقونة فيه بتتسحق لصفر والتسمية بتطلع بره الإطار */
+.sh-icon-btn.sh-nav-btn { gap: 0; padding: 0; justify-content: center; align-items: center; }
+.sh-icon-btn.sh-nav-btn > svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.sh-icon-btn.sh-nav-btn > span {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
