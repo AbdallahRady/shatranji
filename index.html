@@ -2771,6 +2771,12 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
   .sh-stat-tile .sh-stat-num, .sh-stat-tile .sh-stat-sub { font-size: 1.05rem; }
 }
 
+/* صفحة الكورسات: كروت الصف الواحد بنفس الطول والفوتر تحت خالص */
+.cr-list { align-items: stretch; gap: var(--sp-4); }
+.cr-list .cr-card { margin: 0; height: 100%; }
+.cr-card .sh-between { margin-top: auto !important; }
+.cr-card .sh-bar:has(> span[style*="width:0%"]) { display: block; }
+
 </style>
 </head>
 <body>
@@ -11310,7 +11316,7 @@ function startDrill(opts) {
           <div><b>${ar(st.solved)} من ${ar(total)}</b><span>محلول</span></div>
           <div><b>${ar(acc)}٪</b><span>دقة</span></div>
           <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
-          <div><b>${ar(st.bestStreak)}</b><span>أطول سلسلة</span></div>
+          <div><b>${ar(st.bestStreak)} يوم</b><span>أطول سلسلة</span></div>
         </div>
         <p class="sh-small sh-muted">دي الدورة رقم ${ar(round.n)}. الدورة الجاية بعد ${daysLabel(round.daysLeft || round.nextGap)}${prevBest && secs < prevBest ? '، ده أحسن وقت ليك!' : ''}.</p>
         <div class="sh-row" style="justify-content:center;margin-top:.8rem">
@@ -26206,7 +26212,7 @@ function courseList(root) {
           <p class="sh-small sh-muted">${c.blurb}</p>
           <div class="sh-bar"><span style="width:${p.pct}%"></span></div>
           <div class="sh-between" style="margin-top:.5rem;gap:.5rem;flex-wrap:wrap">
-            <small class="sh-muted">${arabicNumber(p.done)} من ${arabicNumber(p.total)} خلصت</small>
+            <small class="sh-muted">خلصت ${arabicNumber(p.done)} من ${arabicNumber(p.total)}</small>
             <a class="sh-btn sh-btn-sm ${p.done ? '' : 'sh-btn-primary'}" href="#/course/${c.id}">
               ${p.done === 0 ? 'ابدأ المسار' : p.done === p.total ? 'راجع المسار' : 'كمّل'}
             </a>
@@ -26847,7 +26853,7 @@ function render(root, ctx) {
         </div>
         <div class="tb-daily-row">
           <span class="sh-chip ${dailyDone ? 'brand' : ''}">${dailyDone ? 'حلّيته النهاردة' : 'لسه محلّتوش'}</span>
-          <span class="sh-chip">سلسلة ${ar(dstate.streak || 0)} يوم</span>
+          ${(dstate.streak || 0) ? `<span class="sh-chip">سلسلة ${ar(dstate.streak)} يوم</span>` : ''}
         </div>
       </div>
       ${resume ? `<div class="tb-resume">
@@ -28782,7 +28788,7 @@ function render(root, ctx) {
       <div class="sh-card" style="padding:.6rem">
         <div class="sh-between" style="margin-bottom:.4rem">
           <b class="sh-small">النقلات</b>
-          <span class="sh-small sh-muted" id="moveCount">0</span>
+          <span class="sh-small sh-muted" id="moveCount"></span>
         </div>
         <div class="sh-moves" id="moves"><div class="sh-empty sh-small">لسه مفيش نقلات</div></div>
       </div>
@@ -28896,7 +28902,7 @@ function render(root, ctx) {
     if (move && move.san) state.sans.push(move.san);
     rebuildRows();
     hist.refresh();
-    root.querySelector('#moveCount').textContent = state.moveRows.length;
+    root.querySelector('#moveCount').textContent = state.moveRows.length ? arabicNumber(state.moveRows.length) : '';
     if (!state.moveRows.length) {
       movesEl.innerHTML = '<div class="sh-empty sh-small">لسه مفيش نقلات</div>';
       return;

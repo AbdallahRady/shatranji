@@ -2757,3 +2757,9 @@ textarea { padding: var(--sp-3); line-height: 1.7; }
 @media (max-width: 420px) {
   .sh-stat-tile .sh-stat-num, .sh-stat-tile .sh-stat-sub { font-size: 1.05rem; }
 }
+
+/* صفحة الكورسات: كروت الصف الواحد بنفس الطول والفوتر تحت خالص */
+.cr-list { align-items: stretch; gap: var(--sp-4); }
+.cr-list .cr-card { margin: 0; height: 100%; }
+.cr-card .sh-between { margin-top: auto !important; }
+.cr-card .sh-bar:has(> span[style*="width:0%"]) { display: block; }

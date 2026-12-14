@@ -123,7 +123,7 @@ export function render(root, ctx) {
         </div>
         <div class="tb-daily-row">
           <span class="sh-chip ${dailyDone ? 'brand' : ''}">${dailyDone ? 'حلّيته النهاردة' : 'لسه محلّتوش'}</span>
-          <span class="sh-chip">سلسلة ${ar(dstate.streak || 0)} يوم</span>
+          ${(dstate.streak || 0) ? `<span class="sh-chip">سلسلة ${ar(dstate.streak)} يوم</span>` : ''}
         </div>
       </div>
       ${resume ? `<div class="tb-resume">

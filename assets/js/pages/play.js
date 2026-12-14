@@ -133,7 +133,7 @@ export function render(root, ctx) {
       <div class="sh-card" style="padding:.6rem">
         <div class="sh-between" style="margin-bottom:.4rem">
           <b class="sh-small">النقلات</b>
-          <span class="sh-small sh-muted" id="moveCount">0</span>
+          <span class="sh-small sh-muted" id="moveCount"></span>
         </div>
         <div class="sh-moves" id="moves"><div class="sh-empty sh-small">لسه مفيش نقلات</div></div>
       </div>
@@ -247,7 +247,7 @@ export function render(root, ctx) {
     if (move && move.san) state.sans.push(move.san);
     rebuildRows();
     hist.refresh();
-    root.querySelector('#moveCount').textContent = state.moveRows.length;
+    root.querySelector('#moveCount').textContent = state.moveRows.length ? arabicNumber(state.moveRows.length) : '';
     if (!state.moveRows.length) {
       movesEl.innerHTML = '<div class="sh-empty sh-small">لسه مفيش نقلات</div>';
       return;
