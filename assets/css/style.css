@@ -3135,3 +3135,10 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 /* أرقام إحداثيات الرقعة كانت صغيرة أوي على الموبايل */
 .sq .coord { font-size: .68rem; }
 @media (max-width: 420px) { .sq .coord { font-size: .66rem; } }
+
+/* سطر إحصاءات الدرس: كل رقم في عنصر لوحده عشان الأرقام ما تتلخبطش مع «·» */
+.tb-next-stats { display: flex; flex-wrap: wrap; gap: .1rem .4rem; }
+.tb-next-stats > span { unicode-bidi: isolate; }
+.tb-next-stats > span + span::before { content: '·'; margin-inline-end: .4rem; color: var(--muted); }
+/* «ولا نقطة» بدل صفر لوحده جانب كلمة */
+.sh-stat-tile .sh-stat-num.sh-stat-words { font-size: 1.15rem; font-weight: 600; }

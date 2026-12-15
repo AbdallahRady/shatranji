@@ -140,7 +140,7 @@ export function render(root, ctx) {
         <small>الدرس الجاي</small>
         <a href="#/lesson/${nextLesson.id}">${nextLesson.title}</a>
         <div class="sh-bar"><span style="width:${pct}%"></span></div>
-        <small>${ar(doneLessons)} من ${ar(LESSONS.length)} درس · ${ar(donePuzzles)} من ${ar(PUZZLES.length)} تمرين · ${ar(xp)} نقطة</small>
+        <small class="tb-next-stats"><span>${ar(doneLessons)} من ${ar(LESSONS.length)} درس</span><span>${ar(donePuzzles)} من ${ar(PUZZLES.length)} تمرين</span><span>${xp > 0 ? ar(xp) + ' نقطة' : 'ولا نقطة'}</span></small>
       </div>
       ${dueItems.length ? `<div class="tb-due">
         <small>مستني مراجعة</small>

@@ -186,9 +186,12 @@ export function render(root, ctx) {
         <div class="sh-bar"><span style="width:${Math.min(100, Math.round((booksDone / chaptersTotal) * 100))}%"></span></div>
       </div>
       <div class="sh-card sh-stat-tile">
-        <span class="sh-stat-num">${arN(data.xp || 0)}</span>
+        ${(data.xp || 0) > 0
+          ? `<span class="sh-stat-num">${arN(data.xp)}</span>
         <span class="sh-stat-label">نقاطك</span>
-        <span class="sh-stat-sub">نقطة</span>
+        <span class="sh-stat-sub">نقطة</span>`
+          : `<span class="sh-stat-num sh-stat-words">ولا نقطة</span>
+        <span class="sh-stat-label">نقاطك</span>`}
       </div>
     </div>
 

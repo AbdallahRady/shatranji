@@ -3149,6 +3149,13 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 .sq .coord { font-size: .68rem; }
 @media (max-width: 420px) { .sq .coord { font-size: .66rem; } }
 
+/* سطر إحصاءات الدرس: كل رقم في عنصر لوحده عشان الأرقام ما تتلخبطش مع «·» */
+.tb-next-stats { display: flex; flex-wrap: wrap; gap: .1rem .4rem; }
+.tb-next-stats > span { unicode-bidi: isolate; }
+.tb-next-stats > span + span::before { content: '·'; margin-inline-end: .4rem; color: var(--muted); }
+/* «ولا نقطة» بدل صفر لوحده جانب كلمة */
+.sh-stat-tile .sh-stat-num.sh-stat-words { font-size: 1.15rem; font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -27248,7 +27255,7 @@ function render(root, ctx) {
         <small>الدرس الجاي</small>
         <a href="#/lesson/${nextLesson.id}">${nextLesson.title}</a>
         <div class="sh-bar"><span style="width:${pct}%"></span></div>
-        <small>${ar(doneLessons)} من ${ar(LESSONS.length)} درس · ${ar(donePuzzles)} من ${ar(PUZZLES.length)} تمرين · ${ar(xp)} نقطة</small>
+        <small class="tb-next-stats"><span>${ar(doneLessons)} من ${ar(LESSONS.length)} درس</span><span>${ar(donePuzzles)} من ${ar(PUZZLES.length)} تمرين</span><span>${xp > 0 ? ar(xp) + ' نقطة' : 'ولا نقطة'}</span></small>
       </div>
       ${dueItems.length ? `<div class="tb-due">
         <small>مستني مراجعة</small>
@@ -27975,9 +27982,12 @@ function render(root, ctx) {
         <div class="sh-bar"><span style="width:${Math.min(100, Math.round((booksDone / chaptersTotal) * 100))}%"></span></div>
       </div>
       <div class="sh-card sh-stat-tile">
-        <span class="sh-stat-num">${arN(data.xp || 0)}</span>
+        ${(data.xp || 0) > 0
+          ? `<span class="sh-stat-num">${arN(data.xp)}</span>
         <span class="sh-stat-label">نقاطك</span>
-        <span class="sh-stat-sub">نقطة</span>
+        <span class="sh-stat-sub">نقطة</span>`
+          : `<span class="sh-stat-num sh-stat-words">ولا نقطة</span>
+        <span class="sh-stat-label">نقاطك</span>`}
       </div>
     </div>
 
