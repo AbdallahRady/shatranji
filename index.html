@@ -3076,6 +3076,12 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
   }
 }
 
+/* القايمة على الديسكتوب جوه الشريط مش عايمة: البلور بتاعها كان بيعمل مستطيل
+   بحدّة واضحة على الشريط. البلور يفضل للقايمة العايمة على الموبايل بس */
+@media (min-width: 901px) {
+  .sh-nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+
 </style>
 </head>
 <body>
