@@ -2,6 +2,15 @@
 import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 
 const escA = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// رسالة الخطأ تطلع عربي مفهوم، مش نص إنجليزي من المتصفح
+function friendlyErr(err) {
+  const raw = String((err && err.message) || err || '');
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(raw)) return 'المتصفح منع الوصول للينك';
+  const code = raw.match(/HTTP (\d{3})/i);
+  if (code) return 'اللينك رجّع كود ' + code[1];
+  if (/timeout|abort/i.test(raw)) return 'اللينك خد وقت طويل وما ردّش';
+  return escA(raw);
+}
 import { Board } from '../board.js';
 import { Chess, WHITE, nameToSq, sqName, typeOf, fileOf, rankOf } from '../engine.js';
 import { parsePgn } from '../analysis.js';
@@ -201,7 +210,7 @@ export function render(root, ctx) {
           <span class="sh-alert-icon" aria-hidden="true">!</span>
           <div class="sh-alert-body">
             <p class="sh-alert-title">مقدرتش أجيب المباراة من اللينك</p>
-            <p class="sh-muted">${escA(String(err.message || err))}. اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN تحت.</p>
+            <p class="sh-muted">${friendlyErr(err)}. اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN تحت.</p>
             <div class="sh-alert-actions">
               <button class="sh-btn sh-btn-sm" id="lkRetry" type="button">جرّب تاني</button>
             </div>
