@@ -3142,3 +3142,27 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 .tb-next-stats > span + span::before { content: '·'; margin-inline-end: .4rem; color: var(--muted); }
 /* «ولا نقطة» بدل صفر لوحده جانب كلمة */
 .sh-stat-tile .sh-stat-num.sh-stat-words { font-size: 1.15rem; font-weight: 600; }
+
+/* شريط التمرين: الشرائح وتنقّل التمارين في سطر واحد فوق الرقعة،
+   عشان «التالي» بتاع نقلات الرقعة يفضل لوحده تحت */
+.pz-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem .6rem;
+  margin-bottom: .6rem;
+}
+.pz-pager { gap: .35rem; }
+@media (max-width: 420px) {
+  .pz-bar { justify-content: flex-start; }
+  .pz-pager { width: 100%; }
+  .pz-pager .sh-btn { flex: 1 1 auto; justify-content: center; }
+}
+/* أزرار الجولة في رأس «كل التمارين»: على الموبايل بقت شبكة منظّمة بدل سطر بيكسر */
+.pz-round-bar { display: flex; flex-wrap: wrap; gap: .35rem; }
+@media (max-width: 420px) {
+  .pz-round-bar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .pz-round-bar .sh-btn { justify-content: center; }
+  .pz-round-bar .sh-btn-primary { grid-column: 1 / -1; }
+}

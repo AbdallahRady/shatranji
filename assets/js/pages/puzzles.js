@@ -66,24 +66,24 @@ export function render(root, ctx) {
         </div>
         <p class="sh-small sh-muted" id="pzBrowseLabel" style="margin:0 0 .6rem"></p>
         <div class="sh-card" style="padding:.8rem">
-          <div class="sh-between" style="margin-bottom:.5rem">
+          <div class="pz-bar">
             <div class="sh-row">
               <span class="sh-chip" id="pTheme"></span>
               <span class="sh-chip" id="pLevel"></span>
             </div>
+            <div class="sh-row pz-pager">
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">${icon('arrowRight')} تمرين قبله</button>
+              <button class="sh-btn sh-btn-ghost sh-btn-sm" id="randomBtn">${icon('dice')} عشوائي</button>
+              <button class="sh-btn sh-btn-primary sh-btn-sm" id="nextBtn">تمرين بعده ${icon('arrowLeft')}</button>
+            </div>
           </div>
           <div id="pzTrainer"></div>
-          <div class="sh-row" style="margin-top:.6rem">
-            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="prevBtn">${icon('arrowRight')} السابق</button>
-            <button class="sh-btn sh-btn-ghost sh-btn-sm" id="randomBtn">${icon('dice')} عشوائي</button>
-            <button class="sh-btn sh-btn-primary sh-btn-sm" id="nextBtn" style="margin-inline-start:auto">التمرين التالي ${icon('arrowLeft')}</button>
-          </div>
         </div>
 
         <div class="sh-card" style="margin-top:.8rem">
           <div class="sh-between" style="margin-bottom:.5rem">
             <b class="sh-small">كل التمارين</b>
-            <div class="sh-row" style="gap:.35rem">
+            <div class="sh-row pz-round-bar">
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="wrongBtn">راجع غلطاتك</button>
               <button class="sh-btn sh-btn-ghost sh-btn-sm" id="filterRoundBtn">${icon('refresh')} <span id="frLabel">جولة على الظاهر</span></button>
               <button class="sh-btn sh-btn-primary sh-btn-sm" id="roundBtn">${icon('target')} جولة سريعة</button>
