@@ -31,6 +31,12 @@ function fenToGrid(fen) {
   return g;
 }
 
+// رسالة الخطأ للمستخدم عربي بس؛ أي نص تقني إنجليزي بيتسجل في الكونسول
+function errLine(err) {
+  const raw = String((err && err.message) || err || '');
+  return /[\u0600-\u06FF]/.test(raw) ? raw : 'حصلت مشكلة في قراءة الصورة';
+}
+
 export function validateFen(fen) {
   const errs = [];
   let g;
@@ -260,7 +266,8 @@ export function mountImageImport(host, hooks) {
       showEditor();
       edit.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     } catch (err) {
-      setMsg('معرفتش أقرا الرقعة من الصورة دي (' + (err.message || err) + '). ارسم مربع حواليها أو استخدم الإدخال اليدوي.', 'bad');
+      console.error(err);
+      setMsg('معرفتش أقرا الرقعة من الصورة دي (' + errLine(err) + '). ارسم مربع حواليها أو استخدم الإدخال اليدوي.', 'bad');
     }
   }
 
@@ -283,7 +290,8 @@ export function mountImageImport(host, hooks) {
       drawCrop();
       await rescan();
     } catch (err) {
-      setMsg(String(err.message || err), 'bad');
+      console.error(err);
+      setMsg(errLine(err), 'bad');
     }
   }
 
