@@ -123,7 +123,19 @@ function route() {
     cleanup = match.page.render(app, { path, params, navigate });
   } catch (err) {
     console.error(err);
-    app.innerHTML = `<div class="sh-card"><h2>حصل خطأ في الصفحة</h2><p class="sh-muted">${String(err.message || err)}</p></div>`;
+    app.innerHTML = `<div class="sh-card"><div class="sh-alert is-error">
+      <span class="sh-alert-icon" aria-hidden="true">!</span>
+      <div class="sh-alert-body">
+        <p class="sh-alert-title">حصل خطأ والصفحة ما اشتغلتش</p>
+        <p class="sh-muted">${String(err.message || err)}</p>
+        <div class="sh-alert-actions">
+          <button class="sh-btn sh-btn-primary sh-btn-sm" id="errRetry" type="button">جرّب تاني</button>
+          <a class="sh-btn sh-btn-sm" href="#/">الرئيسية</a>
+        </div>
+      </div>
+    </div></div>`;
+    const errRetry = app.querySelector('#errRetry');
+    if (errRetry) errRetry.addEventListener('click', () => route());
   }
 }
 

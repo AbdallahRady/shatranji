@@ -3082,6 +3082,73 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
   .sh-nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 
+/* ---------- تنبيه واحد لكل الموقع (خطأ / تحذير / معلومة) ---------- */
+.sh-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .5rem .6rem;
+  align-items: start;
+  padding: .8rem .85rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--muted);
+  border-radius: var(--radius-sm);
+  background: var(--card-2);
+  line-height: 1.75;
+  font-size: var(--fs-sm);
+}
+.sh-alert-icon {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: .15rem;
+  border-radius: 50%;
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+}
+.sh-alert-body { min-width: 0; }
+.sh-alert-body > * { margin: 0; }
+.sh-alert-body > * + * { margin-top: .3rem; }
+.sh-alert-title { font-weight: 700; color: var(--text); }
+.sh-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .65rem;
+}
+.sh-alert.is-error {
+  border-inline-start-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 7%, var(--card));
+}
+.sh-alert.is-error .sh-alert-icon {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: color-mix(in srgb, var(--danger) 70%, var(--text));
+}
+.sh-alert.is-warn {
+  border-inline-start-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, var(--card));
+}
+.sh-alert.is-warn .sh-alert-icon {
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
+  color: color-mix(in srgb, var(--gold) 70%, var(--text));
+}
+.sh-alert.is-info {
+  border-inline-start-color: var(--info);
+  background: color-mix(in srgb, var(--info) 7%, var(--card));
+}
+.sh-alert.is-info .sh-alert-icon {
+  background: color-mix(in srgb, var(--info) 20%, transparent);
+  color: color-mix(in srgb, var(--info) 70%, var(--text));
+}
+/* الصندوق القديم بقى نفس الشكل */
+.gm-err.sh-alert { margin-top: 1rem; }
+/* أرقام إحداثيات الرقعة كانت صغيرة أوي على الموبايل */
+.sq .coord { font-size: .68rem; }
+@media (max-width: 420px) { .sq .coord { font-size: .66rem; } }
+
 </style>
 </head>
 <body>
@@ -6553,7 +6620,13 @@ function room(root, ctx, id) {
       const sum = summarizeGame(lightRows(parsed, ev));
       host.innerHTML = summaryHTML(sum, { w: myColor === 'w' ? 'إنت' : 'الخصم', b: myColor === 'b' ? 'إنت' : 'الخصم' }, myColor);
     } catch (e) {
-      host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة.</p>';
+      host.innerHTML = `<div class="sh-alert is-warn">
+        <span class="sh-alert-icon" aria-hidden="true">!</span>
+        <div class="sh-alert-body">
+          <p class="sh-alert-title">الدقة مش جاهزة دلوقتي</p>
+          <p class="sh-small sh-muted">المحرك مش جاهز، فمقدرناش نحسب الدقة.</p>
+        </div>
+      </div>`;
     }
   }
 
@@ -28338,6 +28411,8 @@ return { validateFen, mountImageImport };
 __m["page-analyze.js"] = (function(){
 /* التحليل: لينك أو PGN → مراجعة المباراة على رقعة حيّة بمحرك Stockfish */
 const { boardSettingsHTML, bindBoardSettings } = __m["boardprefs.js"];
+
+const escA = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const { Board } = __m["board.js"];
 const { Chess, WHITE, nameToSq, sqName, typeOf, fileOf, rankOf } = __m["engine.js"];
 const { parsePgn } = __m["analysis.js"];
@@ -28533,7 +28608,18 @@ function render(root, ctx) {
         runAnalysis(pgn);
       } catch (err) {
         results.innerHTML = '';
-        noteEl.textContent = 'مقدرتش أجيب المباراة من اللينك (' + String(err.message || err) + '). اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN.';
+        noteEl.innerHTML = `<div class="sh-alert is-error">
+          <span class="sh-alert-icon" aria-hidden="true">!</span>
+          <div class="sh-alert-body">
+            <p class="sh-alert-title">مقدرتش أجيب المباراة من اللينك</p>
+            <p class="sh-muted">${escA(String(err.message || err))}. اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN تحت.</p>
+            <div class="sh-alert-actions">
+              <button class="sh-btn sh-btn-sm" id="lkRetry" type="button">جرّب تاني</button>
+            </div>
+          </div>
+        </div>`;
+        const lkRetry = noteEl.querySelector('#lkRetry');
+        if (lkRetry) lkRetry.addEventListener('click', () => resolveLink(link));
       }
       return;
     }
@@ -29557,7 +29643,13 @@ function render(root, ctx) {
       const mineKey = state.playerColor;
       host.innerHTML = summaryHTML(sum, { w: mineKey === 'w' ? 'إنت' : state.bot.name, b: mineKey === 'b' ? 'إنت' : state.bot.name }, mineKey);
     } catch (e) {
-      host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة. تقدر تجرب من «افتح التحليل الكامل».</p>';
+      host.innerHTML = `<div class="sh-alert is-warn">
+        <span class="sh-alert-icon" aria-hidden="true">!</span>
+        <div class="sh-alert-body">
+          <p class="sh-alert-title">الدقة مش جاهزة دلوقتي</p>
+          <p class="sh-small sh-muted">المحرك مش جاهز، فمقدرناش نحسب الدقة. تقدر تجرب من «افتح التحليل الكامل».</p>
+        </div>
+      </div>`;
     }
   }
 
@@ -30719,7 +30811,14 @@ function render(root, ctx) {
     if (e.kind === 'notfound') msg = 'اليوزر ده مش موجود على chess.com. اتأكد من الإملاء.';
     else if (e.kind === 'rate') msg = 'chess.com طلب نهدّى شوية (كتير طلبات). جرّب تاني بعد دقيقة.';
     else msg = 'مقدرناش نوصل لـ chess.com دلوقتي. المتصفح مش بيسمح بالوصول المباشر، فبنستخدم وسطاء عامين، وكلهم فشلوا. ممكن يكون وسيط واقع أو النت ضعيف.';
-    return `<div class="gm-err"><b>${msg}</b>${att ? `<div class="sh-small sh-muted" style="margin-top:.3rem">اللي حصل: ${esc(att)}</div>` : ''}<div style="margin-top:.6rem"><button class="sh-btn sh-btn-primary sh-btn-sm" id="ccRetry">جرّب تاني</button></div></div>`;
+    return `<div class="gm-err sh-alert is-error">
+      <span class="sh-alert-icon" aria-hidden="true">!</span>
+      <div class="sh-alert-body">
+        <p class="sh-alert-title">${msg}</p>
+        ${att ? `<p class="sh-small sh-muted">اللي حصل: ${esc(att)}</p>` : ''}
+        <div class="sh-alert-actions"><button class="sh-btn sh-btn-primary sh-btn-sm" id="ccRetry">جرّب تاني</button></div>
+      </div>
+    </div>`;
   }
 
   async function loadUser() {
@@ -31100,7 +31199,19 @@ function route() {
     cleanup = match.page.render(app, { path, params, navigate });
   } catch (err) {
     console.error(err);
-    app.innerHTML = `<div class="sh-card"><h2>حصل خطأ في الصفحة</h2><p class="sh-muted">${String(err.message || err)}</p></div>`;
+    app.innerHTML = `<div class="sh-card"><div class="sh-alert is-error">
+      <span class="sh-alert-icon" aria-hidden="true">!</span>
+      <div class="sh-alert-body">
+        <p class="sh-alert-title">حصل خطأ والصفحة ما اشتغلتش</p>
+        <p class="sh-muted">${String(err.message || err)}</p>
+        <div class="sh-alert-actions">
+          <button class="sh-btn sh-btn-primary sh-btn-sm" id="errRetry" type="button">جرّب تاني</button>
+          <a class="sh-btn sh-btn-sm" href="#/">الرئيسية</a>
+        </div>
+      </div>
+    </div></div>`;
+    const errRetry = app.querySelector('#errRetry');
+    if (errRetry) errRetry.addEventListener('click', () => route());
   }
 }
 

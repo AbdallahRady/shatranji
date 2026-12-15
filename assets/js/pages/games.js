@@ -60,7 +60,14 @@ export function render(root, ctx) {
     if (e.kind === 'notfound') msg = 'اليوزر ده مش موجود على chess.com. اتأكد من الإملاء.';
     else if (e.kind === 'rate') msg = 'chess.com طلب نهدّى شوية (كتير طلبات). جرّب تاني بعد دقيقة.';
     else msg = 'مقدرناش نوصل لـ chess.com دلوقتي. المتصفح مش بيسمح بالوصول المباشر، فبنستخدم وسطاء عامين، وكلهم فشلوا. ممكن يكون وسيط واقع أو النت ضعيف.';
-    return `<div class="gm-err"><b>${msg}</b>${att ? `<div class="sh-small sh-muted" style="margin-top:.3rem">اللي حصل: ${esc(att)}</div>` : ''}<div style="margin-top:.6rem"><button class="sh-btn sh-btn-primary sh-btn-sm" id="ccRetry">جرّب تاني</button></div></div>`;
+    return `<div class="gm-err sh-alert is-error">
+      <span class="sh-alert-icon" aria-hidden="true">!</span>
+      <div class="sh-alert-body">
+        <p class="sh-alert-title">${msg}</p>
+        ${att ? `<p class="sh-small sh-muted">اللي حصل: ${esc(att)}</p>` : ''}
+        <div class="sh-alert-actions"><button class="sh-btn sh-btn-primary sh-btn-sm" id="ccRetry">جرّب تاني</button></div>
+      </div>
+    </div>`;
   }
 
   async function loadUser() {

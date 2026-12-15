@@ -1,5 +1,7 @@
 /* التحليل: لينك أو PGN → مراجعة المباراة على رقعة حيّة بمحرك Stockfish */
 import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
+
+const escA = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 import { Board } from '../board.js';
 import { Chess, WHITE, nameToSq, sqName, typeOf, fileOf, rankOf } from '../engine.js';
 import { parsePgn } from '../analysis.js';
@@ -195,7 +197,18 @@ export function render(root, ctx) {
         runAnalysis(pgn);
       } catch (err) {
         results.innerHTML = '';
-        noteEl.textContent = 'مقدرتش أجيب المباراة من اللينك (' + String(err.message || err) + '). اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN.';
+        noteEl.innerHTML = `<div class="sh-alert is-error">
+          <span class="sh-alert-icon" aria-hidden="true">!</span>
+          <div class="sh-alert-body">
+            <p class="sh-alert-title">مقدرتش أجيب المباراة من اللينك</p>
+            <p class="sh-muted">${escA(String(err.message || err))}. اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN تحت.</p>
+            <div class="sh-alert-actions">
+              <button class="sh-btn sh-btn-sm" id="lkRetry" type="button">جرّب تاني</button>
+            </div>
+          </div>
+        </div>`;
+        const lkRetry = noteEl.querySelector('#lkRetry');
+        if (lkRetry) lkRetry.addEventListener('click', () => resolveLink(link));
       }
       return;
     }

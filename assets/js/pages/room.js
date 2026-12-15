@@ -378,7 +378,13 @@ function room(root, ctx, id) {
       const sum = summarizeGame(lightRows(parsed, ev));
       host.innerHTML = summaryHTML(sum, { w: myColor === 'w' ? 'إنت' : 'الخصم', b: myColor === 'b' ? 'إنت' : 'الخصم' }, myColor);
     } catch (e) {
-      host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة.</p>';
+      host.innerHTML = `<div class="sh-alert is-warn">
+        <span class="sh-alert-icon" aria-hidden="true">!</span>
+        <div class="sh-alert-body">
+          <p class="sh-alert-title">الدقة مش جاهزة دلوقتي</p>
+          <p class="sh-small sh-muted">المحرك مش جاهز، فمقدرناش نحسب الدقة.</p>
+        </div>
+      </div>`;
     }
   }
 

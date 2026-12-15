@@ -591,7 +591,13 @@ export function render(root, ctx) {
       const mineKey = state.playerColor;
       host.innerHTML = summaryHTML(sum, { w: mineKey === 'w' ? 'إنت' : state.bot.name, b: mineKey === 'b' ? 'إنت' : state.bot.name }, mineKey);
     } catch (e) {
-      host.innerHTML = '<p class="sh-small sh-muted">المحرك مش جاهز دلوقتي، فمقدرناش نحسب الدقة. تقدر تجرب من «افتح التحليل الكامل».</p>';
+      host.innerHTML = `<div class="sh-alert is-warn">
+        <span class="sh-alert-icon" aria-hidden="true">!</span>
+        <div class="sh-alert-body">
+          <p class="sh-alert-title">الدقة مش جاهزة دلوقتي</p>
+          <p class="sh-small sh-muted">المحرك مش جاهز، فمقدرناش نحسب الدقة. تقدر تجرب من «افتح التحليل الكامل».</p>
+        </div>
+      </div>`;
     }
   }
 

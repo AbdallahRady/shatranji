@@ -3068,3 +3068,70 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 @media (min-width: 901px) {
   .sh-nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
+
+/* ---------- تنبيه واحد لكل الموقع (خطأ / تحذير / معلومة) ---------- */
+.sh-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .5rem .6rem;
+  align-items: start;
+  padding: .8rem .85rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--muted);
+  border-radius: var(--radius-sm);
+  background: var(--card-2);
+  line-height: 1.75;
+  font-size: var(--fs-sm);
+}
+.sh-alert-icon {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: .15rem;
+  border-radius: 50%;
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+}
+.sh-alert-body { min-width: 0; }
+.sh-alert-body > * { margin: 0; }
+.sh-alert-body > * + * { margin-top: .3rem; }
+.sh-alert-title { font-weight: 700; color: var(--text); }
+.sh-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .65rem;
+}
+.sh-alert.is-error {
+  border-inline-start-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 7%, var(--card));
+}
+.sh-alert.is-error .sh-alert-icon {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: color-mix(in srgb, var(--danger) 70%, var(--text));
+}
+.sh-alert.is-warn {
+  border-inline-start-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, var(--card));
+}
+.sh-alert.is-warn .sh-alert-icon {
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
+  color: color-mix(in srgb, var(--gold) 70%, var(--text));
+}
+.sh-alert.is-info {
+  border-inline-start-color: var(--info);
+  background: color-mix(in srgb, var(--info) 7%, var(--card));
+}
+.sh-alert.is-info .sh-alert-icon {
+  background: color-mix(in srgb, var(--info) 20%, transparent);
+  color: color-mix(in srgb, var(--info) 70%, var(--text));
+}
+/* الصندوق القديم بقى نفس الشكل */
+.gm-err.sh-alert { margin-top: 1rem; }
+/* أرقام إحداثيات الرقعة كانت صغيرة أوي على الموبايل */
+.sq .coord { font-size: .68rem; }
+@media (max-width: 420px) { .sq .coord { font-size: .66rem; } }
