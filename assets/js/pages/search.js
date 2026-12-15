@@ -81,7 +81,7 @@ export function render(root, ctx = {}) {
       group('دروس', lessons, (l) => item(`#/lesson/${l.id}`, esc(l.title), `${esc(l.level)} · ${arN(l.minutes)} دقايق`)),
       group('افتتاحيات', openings, (o) => item(`#/opening/${o.id}`, esc(o.name), `${esc(o.eco)} · ${esc(o.level)}`)),
       group('تمارين', puzzles, (p) => item('#/puzzles', esc(p.title), `${esc(p.theme)} · مستوى ${arN(p.level)}`)),
-    ].join('') || `<div class="sh-card"><p class="sh-muted" style="margin:0">مفيش حاجة بالاسم ده. جرّب كلمة تانية زي «الحصان» أو «التحصين» أو «النهايات».</p></div>`;
+    ].join('') || `<div class="sh-empty">مفيش حاجة بالاسم ده. جرّب كلمة تانية زي «الحصان» أو «التحصين» أو «النهايات».</div>`;
   }
 
   input.addEventListener('input', run);

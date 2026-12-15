@@ -86,7 +86,7 @@ function libraryList(root) {
         </div>
         <div class="sh-grid sh-grid-2">${g.books.map(card).join('')}</div>
       </section>`).join('')}
-    <p class="sh-small sh-muted" id="libEmpty" hidden>مفيش كتاب بالاسم ده. جرّب كلمة تانية زي «نهايات» أو «شوكة».</p>
+    <p class="sh-empty sh-small" id="libEmpty" hidden>مفيش كتاب بالاسم ده. جرّب كلمة تانية زي «نهايات» أو «شوكة».</p>
 `;
   const input = root.querySelector('#libSearch');
   const exEl = root.querySelector('#libEx');

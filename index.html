@@ -3013,6 +3013,69 @@ body:has(.vo-bar-whole) .vo-bar:not(.vo-bar-whole) .vo-set { display: none; }
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 
+/* ===== جولة ١٠: الاختيارات المنسدلة، حالة الفراغ، والقفل، والحركة ===== */
+
+/* القوايم المنسدلة كانت لسه بشكل المتصفح الافتراضي جنب باقي الحقول */
+select.sh-input, select.vo-voice, select.vo-rate {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236b7a63' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left .6rem center;
+  background-size: 12px 8px;
+  padding-inline-start: .7rem;
+  padding-inline-end: 1.9rem;
+  min-height: 2.4rem;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+[data-theme="dark"] select.sh-input,
+[data-theme="dark"] select.vo-voice,
+[data-theme="dark"] select.vo-rate {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23a9b8a2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select.sh-input option, select.vo-voice option, select.vo-rate option {
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* تدريب النهايات: الأزرار كانت بتتراص على مقاسات مختلفة وواحد طالع بعرض كامل */
+#endTrainRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+#endTrainRow > * {
+  width: 100%;
+  min-height: 2.7rem;
+  height: 100%;
+  padding: .35rem .5rem;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+}
+
+/* القفل: شكل واحد في الموقع كله، والزر الأساسي بيسيب لونه */
+.sh-btn[disabled], .sh-btn:disabled, .sh-btn[aria-disabled="true"] {
+  background: var(--card-2) !important;
+  color: var(--muted) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+  opacity: 1;
+  cursor: not-allowed;
+  filter: saturate(.4);
+  transform: none !important;
+}
+
+/* اللي طالب حركة أقل: صفر حركة */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -24810,7 +24873,7 @@ function libraryList(root) {
         </div>
         <div class="sh-grid sh-grid-2">${g.books.map(card).join('')}</div>
       </section>`).join('')}
-    <p class="sh-small sh-muted" id="libEmpty" hidden>مفيش كتاب بالاسم ده. جرّب كلمة تانية زي «نهايات» أو «شوكة».</p>
+    <p class="sh-empty sh-small" id="libEmpty" hidden>مفيش كتاب بالاسم ده. جرّب كلمة تانية زي «نهايات» أو «شوكة».</p>
 `;
   const input = root.querySelector('#libSearch');
   const exEl = root.querySelector('#libEx');
@@ -30363,7 +30426,7 @@ function render(root, ctx = {}) {
       group('دروس', lessons, (l) => item(`#/lesson/${l.id}`, esc(l.title), `${esc(l.level)} · ${arN(l.minutes)} دقايق`)),
       group('افتتاحيات', openings, (o) => item(`#/opening/${o.id}`, esc(o.name), `${esc(o.eco)} · ${esc(o.level)}`)),
       group('تمارين', puzzles, (p) => item('#/puzzles', esc(p.title), `${esc(p.theme)} · مستوى ${arN(p.level)}`)),
-    ].join('') || `<div class="sh-card"><p class="sh-muted" style="margin:0">مفيش حاجة بالاسم ده. جرّب كلمة تانية زي «الحصان» أو «التحصين» أو «النهايات».</p></div>`;
+    ].join('') || `<div class="sh-empty">مفيش حاجة بالاسم ده. جرّب كلمة تانية زي «الحصان» أو «التحصين» أو «النهايات».</div>`;
   }
 
   input.addEventListener('input', run);
