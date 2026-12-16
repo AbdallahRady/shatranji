@@ -3217,6 +3217,13 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
   .st-fig { max-width: 480px; width: 100%; margin-inline: auto; }
 }
 
+/* مقدمة الصفحة مش سطر طويل بالعرض كله: بنفس مقاس عمود القراءة في الفصول */
+@media (min-width: 901px) {
+  .sh-main > h1 + p.sh-muted,
+  .sh-main > h2 + p.sh-muted { max-width: 68ch; }
+  .lib-search .sh-input { max-width: 520px; }
+}
+
 </style>
 </head>
 <body>
