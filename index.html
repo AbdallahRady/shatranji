@@ -3205,6 +3205,18 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 :root[data-theme='dark'] .pz-f.is-on { color: var(--brand-2); }
 :root[data-theme='dark'] .bp-card .sh-chip.bp-opt.on { color: var(--accent-ink); }
 
+/* إيقاع القراءة في الفصول: عمود نص أوسع جانب الرسم، وفراغ أوضح بين الفقرات */
+@media (min-width: 801px) {
+  .st { grid-template-columns: minmax(0, 1fr) minmax(190px, 290px); gap: 1.35rem; }
+}
+.sh-prose p { margin-bottom: 1.25rem; }
+.st-text p { margin: 0 0 1.25rem; }
+
+/* على التابلت الرسم مبياخدش الشاشة كلها: عمود واحد، والرسم وسط بعرض معقول */
+@media (max-width: 800px) {
+  .st-fig { max-width: 480px; width: 100%; margin-inline: auto; }
+}
+
 </style>
 </head>
 <body>
