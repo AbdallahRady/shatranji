@@ -252,7 +252,7 @@ export function render(root, ctx) {
         </div>
       </div>` : '<p class="sh-small sh-muted" style="margin:.5rem 0 0">خلصت كل الإنجازات. عاش يا بطل.</p>'}
       <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm ach-more" id="achToggle" aria-expanded="false" aria-controls="achAll">
-        ${icon('trophy')} <span class="ach-more-t">كل الإنجازات (${arN(unlocked.length)} من ${arN(ACHIEVEMENTS.length)})</span>
+        ${icon('trophy')} <span class="ach-more-t">كل الإنجازات</span>
       </button>
       <div class="sh-grid sh-grid-4 ach-all" id="achAll" style="margin-top:.9rem" hidden>
         ${rows.filter((a) => !next || a.id !== next.id).map((a) => `<div class="ach-tile${a.done ? '' : ' is-locked'}" style="text-align:center">
@@ -289,9 +289,7 @@ export function render(root, ctx) {
       if (open) achAll.removeAttribute('hidden'); else achAll.setAttribute('hidden', '');
       achToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       const lbl = achToggle.querySelector('.ach-more-t');
-      if (lbl) lbl.textContent = open
-        ? 'اقفل القائمة'
-        : `كل الإنجازات (${arN(unlocked.length)} من ${arN(ACHIEVEMENTS.length)})`;
+      if (lbl) lbl.textContent = open ? 'اقفل القائمة' : 'كل الإنجازات';
       if (!open) achToggle.scrollIntoView({ block: 'center' });
     });
   }
