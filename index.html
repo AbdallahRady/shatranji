@@ -1790,7 +1790,7 @@ html, body { overflow-x: clip; }
   --line: #333D34;
   --line-2: #455047;
   --text: #E9EDE4;
-  --muted: #9AA69A;
+  --muted: #AAB6AA;
   --brand: #8FC15C;
   --brand-2: #A9D67C;
   --brand-soft: rgba(129, 182, 76, 0.18);
@@ -3200,6 +3200,10 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 }
 .ach-tile.is-locked .sh-card-ico { opacity: 0.55; }
 .ach-tile.is-locked .sh-bar span { opacity: 0.65; }
+
+/* الوضع الليلي: النص الرمادي أفتح شوية عشان يعدّي ٤.٥ على أسطح الجلاس، والحبر على الأخضر المتري */
+:root[data-theme='dark'] .pz-f.is-on { color: var(--brand-2); }
+:root[data-theme='dark'] .bp-card .sh-chip.bp-opt.on { color: var(--accent-ink); }
 
 </style>
 </head>
