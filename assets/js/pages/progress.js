@@ -251,8 +251,11 @@ export function render(root, ctx) {
           <div class="sh-bar" style="margin-top:.35rem"><span style="width:${Math.round(next.ratio * 100)}%"></span></div>
         </div>
       </div>` : '<p class="sh-small sh-muted" style="margin:.5rem 0 0">خلصت كل الإنجازات. عاش يا بطل.</p>'}
-      <div class="sh-grid sh-grid-4" style="margin-top:.9rem">
-        ${rows.map((a) => `<div class="ach-tile" style="text-align:center;opacity:${a.done ? 1 : 0.7}">
+      <button type="button" class="sh-btn sh-btn-ghost sh-btn-sm ach-more" id="achToggle" aria-expanded="false" aria-controls="achAll">
+        ${icon('trophy')} <span class="ach-more-t">كل الإنجازات (${arN(unlocked.length)} من ${arN(ACHIEVEMENTS.length)})</span>
+      </button>
+      <div class="sh-grid sh-grid-4 ach-all" id="achAll" style="margin-top:.9rem" hidden>
+        ${rows.filter((a) => !next || a.id !== next.id).map((a) => `<div class="ach-tile${a.done ? '' : ' is-locked'}" style="text-align:center">
             <div class="sh-card-ico" style="margin:0 auto .4rem">${icon(a.icon)}</div>
             <b class="sh-small">${a.title}</b>
             <div class="sh-small sh-muted">${a.desc}</div>
@@ -277,6 +280,21 @@ export function render(root, ctx) {
       <div class="sh-between"><b>ملاحظاتي</b>${notes.length ? `<span class="sh-chip">${arN(notes.length)}</span>` : ''}</div>
       ${notes.length ? `<div class="nt-list">${notes.map((n) => `<a href="${n.href}"><b>${n.title}</b><span>${n.text.slice(0, 90)}${n.text.length > 90 ? '…' : ''}</span></a>`).join('')}</div>` : '<p class="sh-small sh-muted" style="margin:.4rem 0 0">مفيش ملاحظات لسه. أي درس أو فصل فيه مربع «ملاحظاتي» بيتحفظ لوحده.</p>'}
     </div>`;
+
+  const achToggle = root.querySelector('#achToggle');
+  const achAll = root.querySelector('#achAll');
+  if (achToggle && achAll) {
+    achToggle.addEventListener('click', () => {
+      const open = achAll.hasAttribute('hidden');
+      if (open) achAll.removeAttribute('hidden'); else achAll.setAttribute('hidden', '');
+      achToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const lbl = achToggle.querySelector('.ach-more-t');
+      if (lbl) lbl.textContent = open
+        ? 'اقفل القائمة'
+        : `كل الإنجازات (${arN(unlocked.length)} من ${arN(ACHIEVEMENTS.length)})`;
+      if (!open) achToggle.scrollIntoView({ block: 'center' });
+    });
+  }
 
   const bdRow = root.querySelector('[data-bd]');
   if (bdRow) {

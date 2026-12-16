@@ -3177,3 +3177,13 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 @media (min-width: 601px) {
   .pz-grid { max-height: 22rem; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: .25rem; }
 }
+
+/* الإنجازات: القائمة الكاملة ورا زر، والمقفول بيتخفّف أيقونته بس والنص يفضل مقروء */
+.ach-all[hidden] { display: none !important; }
+.ach-more {
+  margin-top: .9rem;
+  width: 100%;
+  justify-content: center;
+}
+.ach-tile.is-locked .sh-card-ico { opacity: 0.55; }
+.ach-tile.is-locked .sh-bar span { opacity: 0.65; }
