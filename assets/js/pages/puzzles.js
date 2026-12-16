@@ -100,7 +100,7 @@ export function render(root, ctx) {
             <button class="pz-f is-on" data-th="">كل الأنواع</button>
             ${themes.map((t) => `<button class="pz-f" data-th="${t}" title="${arabicNumber(PUZZLES.filter((p) => p.theme === t).length)} تمرين">${t} <span class="pz-n">${arabicNumber(PUZZLES.filter((p) => p.theme === t).length)}</span></button>`).join('')}
           </div>
-          <div class="sh-row" style="gap:.35rem;flex-wrap:wrap" id="pzGrid">
+          <div class="sh-row pz-grid" id="pzGrid">
             ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" data-lvl="${p.level}" data-theme="${p.theme}" title="${p.title}">${arabicNumber(i + 1)}</button>`).join('')}
           </div>
           <div class="sh-small sh-muted" id="pzCount" style="margin-top:.5rem"></div>

@@ -630,9 +630,6 @@ a.sh-card:hover { border-color: var(--brand); transform: translateY(-2px); }
 .sq.check::before {
   background: radial-gradient(circle, rgba(214, 48, 48, 0.92) 12%, rgba(214, 48, 48, 0.42) 52%, transparent 76%);
 }
-.sq .coord { font-size: 0.6rem; font-weight: 700; opacity: 0.62; }
-.sq .coord { color: #6b4a2f; }
-.sq.dark .coord { color: #f0d9b5; }
 
 /* هيرو */
 .sh-hero { padding: 1.6rem 0 0.6rem; gap: 1.6rem; }
@@ -670,7 +667,6 @@ a.sh-card:hover { border-color: var(--brand); transform: translateY(-2px); }
   .sh-hero h1 { font-size: 1.55rem; }
   .sh-hero-actions .sh-btn { flex: 1 1 auto; }
   .sh-board { border-radius: 4px; }
-  .sq .coord { font-size: 0.56rem; }
 }
 
 /* لوجو */
@@ -1582,8 +1578,6 @@ main h1:not(.tb-h1)::after, .sh-page-h::after { display: none; }
 .sq.cap .ring { inset: 2%; border: 5px solid rgba(20, 40, 20, 0.28); border-radius: 50%; }
 .sq.sel::after { background: rgba(255, 235, 59, 0.5); }
 .sq.last::after { background: rgba(255, 235, 59, 0.34); }
-.sq .coord { color: #5a7a40; opacity: 0.9; font-weight: 700; z-index: 1; }
-.sq.dark .coord { color: #eceed6; }
 .sq .qbadge { z-index: 6; }
 .sh-cap { display: flex; align-items: center; gap: 0; min-height: 22px; direction: ltr; padding: 0 2px; flex-wrap: wrap; }
 .sh-cap .pc { width: 20px; height: 20px; margin-inline-end: -8px; }
@@ -3165,4 +3159,21 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
   .pz-round-bar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .pz-round-bar .sh-btn { justify-content: center; }
   .pz-round-bar .sh-btn-primary { grid-column: 1 / -1; }
+}
+
+/* أرقام الإحداثيات: قاعدة واحدة بعد ما اتشالت ٤ قواعد متغطية */
+.sq .coord { font-weight: 700; z-index: 1; }
+/* شبكة أرقام التمارين: على الموبايل بتتقصّر في صندوق بيسحب جوّه بدل ما تطول الصفحة */
+.pz-grid { gap: .35rem; flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .pz-grid {
+    max-height: 11.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: .25rem;
+  }
+  .pz-grid .sh-btn { min-width: 2.3rem; padding: .25rem .35rem; }
+}
+@media (min-width: 601px) {
+  .pz-grid { max-height: 22rem; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: .25rem; }
 }
