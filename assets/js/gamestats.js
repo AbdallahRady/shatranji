@@ -56,6 +56,20 @@ export function summarizeGame(rows) {
 const ARN = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 /* نفس الكارت في صفحة التحليل وفي شاشة نهاية المباراة. names: {w, b} أسماء الجنبين */
+/* صياغة العدّ: الصفر والواحد والاتنين بالكلام (مفيش «٠» لوحدها جنب كلمة)، ومن ٣ لفوق رقم + الجمع المناسب */
+const FORMS = {
+  blunder: { zero: 'ولا خطأ فادح', one: 'خطأ فادح واحد', two: 'خطأين فادحين', few: 'أخطاء فادحة', many: 'خطأ فادح' },
+  mistake: { zero: 'ولا خطأ', one: 'خطأ واحد', two: 'خطأين', few: 'أخطاء', many: 'خطأ' },
+  inacc: { zero: 'ولا نقلة غير دقيقة', one: 'نقلة واحدة غير دقيقة', two: 'نقلتين غير دقيقتين', few: 'نقلات غير دقيقة', many: 'نقلة غير دقيقة' },
+  moves: { zero: 'ولا نقلة', one: 'نقلة واحدة', two: 'نقلتين', few: 'نقلات', many: 'نقلة' },
+};
+const countCell = (cls, n, f) => (n <= 2
+  ? `<span class="gs-word">${n === 0 ? f.zero : n === 1 ? f.one : f.two}</span>`
+  : `<span><i class="${cls}">${ARN(n)}</i> ${n <= 10 ? f.few : f.many}</span>`);
+const movesText = (n) => (n <= 2
+  ? (n === 0 ? FORMS.moves.zero : n === 1 ? FORMS.moves.one : FORMS.moves.two)
+  : `${ARN(n)} ${n <= 10 ? FORMS.moves.few : FORMS.moves.many}`);
+
 export function summaryHTML(sum, names = { w: 'الأبيض', b: 'الأسود' }, mark = null) {
   const col = (c) => {
     const x = sum[c];
@@ -63,11 +77,11 @@ export function summaryHTML(sum, names = { w: 'الأبيض', b: 'الأسود' 
       <div class="gs-name">${names[c]}</div>
       <div class="gs-acc"><b>${ARN(x.acc)}٪</b><span>دقة</span></div>
       <div class="gs-counts">
-        <span><i class="cls-blunder">${ARN(x.blunder)}</i> خطأ فادح</span>
-        <span><i class="cls-bad">${ARN(x.mistake)}</i> خطأ</span>
-        <span><i class="cls-warn">${ARN(x.inaccuracy)}</i> غير دقيق</span>
+        ${countCell('cls-blunder', x.blunder, FORMS.blunder)}
+        ${countCell('cls-bad', x.mistake, FORMS.mistake)}
+        ${countCell('cls-warn', x.inaccuracy, FORMS.inacc)}
       </div>
-      <div class="sh-small sh-muted">${ARN(x.moves)} نقلة</div>
+      <div class="sh-small sh-muted">${movesText(x.moves)}</div>
     </div>`;
   };
   return `<div class="gs-box">${col('w')}${col('b')}</div>

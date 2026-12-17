@@ -96,7 +96,7 @@ export function render(root, ctx) {
         <span class="sh-chip" id="evalChip">التقييم: متوازن</span>
         <span class="sh-chip" id="qualChip" style="display:none"></span>
       </div>
-      <p class="sh-small sh-muted" style="text-align:center;margin:.55rem 0 0">تقدر تلعب بالكيبورد: الأسهم للتنقل، Enter للنقلة، Esc لإلغاء الاختيار.</p>
+      <p class="sh-small sh-muted" style="text-align:center;margin:.55rem 0 0">تقدر تلعب بالكيبورد: دوس على الرقعة الأول (أو Tab)، وبعدها الأسهم للتنقل، Enter للنقلة، Esc لإلغاء الاختيار.</p>
     </div>
 
     <div class="sh-side">
@@ -709,7 +709,9 @@ export function render(root, ctx) {
     if (state.game.turn !== target) scheduleBot(); else prepTeacher();
   });
   root.querySelector('#hintBtn').addEventListener('click', async () => {
-    if (state.over || state.game.turn !== myCol()) return;
+    if (state.over) return;
+    /* التلميح في دور البوت: كان بيرجع ساكت والزرار شكله شغال */
+    if (state.game.turn !== myCol()) { toast('استنى البوت يلعب نقلته الأول', 'info', 1600); return; }
     const fen = state.game.fen();
     coachEl.textContent = 'بنسأل Stockfish عن أحسن نقلة…';
     try {

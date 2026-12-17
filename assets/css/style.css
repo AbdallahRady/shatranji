@@ -3256,3 +3256,5 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 .sh-promo-box { max-width: min(92vw, 22rem); }
 /* الترقية جوه مودال (تمرين النهاية) كانت بتترسم تحت طبقة المودال، فالاختيار ماكانش بيبان */
 .sh-promo { z-index: 320; }
+/* عدّ بالكلام (صفر/واحد/اتنين) بدل رقم + كلمة: ياخد نفس وزن الرقم الباهت */
+.gs-counts .gs-word { color: var(--muted); }
