@@ -104,6 +104,7 @@ export function render(root, ctx) {
             ${PUZZLES.map((p, i) => `<button class="sh-btn sh-btn-sm ${done[p.id] ? 'sh-btn-primary' : 'sh-btn-ghost'}" data-jump="${i}" data-lvl="${p.level}" data-theme="${p.theme}" title="${p.title}">${arabicNumber(i + 1)}</button>`).join('')}
           </div>
           <div class="sh-small sh-muted" id="pzCount" style="margin-top:.5rem"></div>
+          <div id="pzEmpty" hidden></div>
         </div>
       </div>
 
@@ -278,19 +279,24 @@ export function render(root, ctx) {
     btn.addEventListener('click', () => go(Number(btn.dataset.jump)));
   });
   root.querySelector('#roundBtn').addEventListener('click', () => {
+    /* «جولة سريعة» كانت بتفتح الـ٥٤٢ مسألة كلهم — بقت ٨ مسائل عشوائية من الظاهر */
+    const pool = visibleList().slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const pick = pool.slice(0, 8);
+    if (!pick.length) { toast('مفيش تمارين بالفلاتر دي.', 'info'); return; }
     startDrill({
-      title: 'جولة التمارين',
+      title: `جولة سريعة · ${arabicNumber(pick.length)} مسائل`,
       setId: 'puzzles',
-      note: 'كل المسائل ورا بعض. الوقت بيتسجل، والغلط مش بيوقف الجولة.',
-      items: PUZZLES.map((p) => ({
-        fen: p.fen,
-        line: p.solution,
-        alternatives: p.alternatives || [],
-        prompt: p.hint,
-        hint: p.hint,
-        explain: p.explain || {},
+      note: `${arabicNumber(pick.length)} مسائل عشوائية من اللي ظاهر. الوقت بيتسجل، والغلط مش بيوقف الجولة.`,
+      items: pick.map((i) => ({
+        fen: PUZZLES[i].fen,
+        line: PUZZLES[i].solution,
+        alternatives: PUZZLES[i].alternatives || [],
+        prompt: PUZZLES[i].hint,
+        hint: PUZZLES[i].hint,
+        explain: PUZZLES[i].explain || {},
         success: 'تمام.',
-        done: p.title,
+        done: PUZZLES[i].title,
       })),
       onFinish: () => { refreshChips(); go(index); },
     });
@@ -334,7 +340,17 @@ export function render(root, ctx) {
       if (ok) shown++;
     });
     const c = root.querySelector('#pzCount');
-    if (c) c.textContent = `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${filterTheme ? ` · ${filterTheme}` : ''}${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
+    if (c) c.textContent = shown === 0
+      ? `مفيش ولا مسألة بالفلاتر دي من ${arabicNumber(PUZZLES.length)}`
+      : `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${filterTheme ? ` · ${filterTheme}` : ''}${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
+    /* شبكة فاضية من غير أي كلام كانت بتسيب مساحة مقفولة من غير تفسير */
+    const em = root.querySelector('#pzEmpty');
+    if (em) {
+      em.hidden = shown !== 0;
+      em.innerHTML = shown === 0
+        ? `<div class="sh-empty pz-empty"><p style="margin:0 0 .5rem">مفيش مسائل بالفلاتر دي. جرّب مستوى تاني، أو شيل فلتر النوع.</p><button class="sh-btn sh-btn-sm sh-btn-ghost" id="pzClear" type="button">شيل الفلاتر</button></div>`
+        : '';
+    }
     const fl = root.querySelector('#frLabel');
     const fb = root.querySelector('#filterRoundBtn');
     if (fl) fl.textContent = `جولة على الظاهر (${arabicNumber(shown)})`;
@@ -369,6 +385,13 @@ export function render(root, ctx) {
       root.querySelectorAll('#pzThemes [data-th]').forEach((b) => b.classList.toggle('is-on', b === btn));
       paintFilter();
     });
+  });
+  root.querySelector('#pzEmpty').addEventListener('click', (e) => {
+    if (!e.target.closest('#pzClear')) return;
+    filterLv = 0; filterTheme = ''; filterWrong = false;
+    root.querySelectorAll('.pz-f[data-lv]').forEach((b) => b.classList.toggle('is-on', b.dataset.lv === '0'));
+    root.querySelectorAll('#pzThemes [data-th]').forEach((b) => b.classList.toggle('is-on', !b.dataset.th));
+    paintFilter();
   });
   root.querySelector('#filterRoundBtn').addEventListener('click', () => {
     const list = visibleList();

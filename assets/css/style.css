@@ -3258,3 +3258,7 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 .sh-promo { z-index: 320; }
 /* عدّ بالكلام (صفر/واحد/اتنين) بدل رقم + كلمة: ياخد نفس وزن الرقم الباهت */
 .gs-counts .gs-word { color: var(--muted); }
+/* الحالة الفاضية في شبكة المسائل: صندوق مقفول بحدود باهتة، مش مساحة بيضا */
+.pz-empty { border: 1px dashed var(--line-2); border-radius: var(--radius-sm); padding: .8rem .9rem; margin-top: .5rem; }
+/* زرار قفل جولة التدريب: ٢٨px كان صغير على اللمس */
+.drill-close { min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }

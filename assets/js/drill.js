@@ -20,7 +20,7 @@ export function startDrill(opts) {
         <div class="drill-stats">
           <span class="drill-stat" data-s="idx">٠ / ${items.length}</span>
           <span class="drill-stat" data-s="time">0:00</span>
-          <span class="drill-stat drill-streak" data-s="streak">سلسلة ٠</span>
+          <span class="drill-stat drill-streak" data-s="streak">سلسلة: ولا واحدة</span>
           <button type="button" class="drill-close" aria-label="اقفل">×</button>
         </div>
       </header>
@@ -46,7 +46,8 @@ export function startDrill(opts) {
   function paint() {
     idxEl.textContent = `${ar(Math.min(st.i + 1, items.length))} من ${ar(items.length)}`;
     bar.style.width = `${Math.round((st.i / items.length) * 100)}%`;
-    streakEl.textContent = `سلسلة ${ar(st.streak)}`;
+    /* «سلسلة ٠» كانت بتحط الصفر لوحده جنب كلمة */
+    streakEl.textContent = st.streak ? `سلسلة ${ar(st.streak)}` : 'سلسلة: ولا واحدة';
     streakEl.classList.toggle('hot', st.streak >= 3);
     timeEl.textContent = fmtTime((Date.now() - st.t0) / 1000);
   }
@@ -104,7 +105,7 @@ export function startDrill(opts) {
           <div><b>${ar(st.solved)} من ${ar(total)}</b><span>محلول</span></div>
           <div><b>${ar(acc)}٪</b><span>دقة</span></div>
           <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
-          <div><b>${ar(st.bestStreak)} يوم</b><span>أطول سلسلة</span></div>
+          <div><b>${st.bestStreak ? `${ar(st.bestStreak)} يوم` : 'ولا يوم'}</b><span>أطول سلسلة</span></div>
         </div>
         <p class="sh-small sh-muted">دي الدورة رقم ${ar(round.n)}. الدورة الجاية بعد ${daysLabel(round.daysLeft || round.nextGap)}${prevBest && secs < prevBest ? '، ده أحسن وقت ليك!' : ''}.</p>
         <div class="sh-row" style="justify-content:center;margin-top:.8rem">
