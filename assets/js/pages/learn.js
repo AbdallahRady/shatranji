@@ -369,7 +369,7 @@ function openingsList(root) {
               <span class="sh-chip">${o.level}</span>
             </div>
             <p class="sh-small sh-muted" style="margin:.4rem 0">${o.moves.join(' ')}</p>
-            <p class="sh-small" style="margin:0">${o.idea.slice(0, 110)}…</p>
+            <p class="sh-small" style="margin:0">${o.idea}</p>
           </div>
         </a>`).join('')}
     </div>

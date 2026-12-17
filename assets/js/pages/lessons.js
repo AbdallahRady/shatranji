@@ -34,6 +34,15 @@ function mountTry(host, spec) {
 }
 
 
+/* سطر مختصر: نقص عند آخر كلمة كاملة، ونقطة التعليق بس لو فيه كلام اتقص فعلاً */
+export function shortLine(t, max) {
+  const s = String(t || '').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const at = cut.lastIndexOf(' ');
+  return (at > max * 0.55 ? cut.slice(0, at) : cut).replace(/[.،,؛:\s]+$/, '') + '…';
+}
+
 export function stepsHTML(steps) {
   return steps.map((st, i) => `
         <section class="st">
@@ -134,7 +143,7 @@ function renderList(root) {
           </div>
           <div class="card-plate">${plate(PLATE_KIND[l.id], String(i + 1).padStart(2, '0'))}</div>
           <div class="meta"><span>${l.level}</span><span>${arabicNumber(l.minutes + (DEEPALL[l.id] ? DEEPALL[l.id].steps.length * 2 : 0))} دقيقة</span>${DEEPALL[l.id] ? '<span class="deep-tag">شرح موسّع</span>' : ''}<span>${coachOf(l.coach).name}</span></div>
-          <p class="sh-small sh-muted" style="margin:0">${l.summary || (l.intro && l.intro[0].slice(0, 80) + '…') || ''}</p>
+          <p class="sh-small sh-muted" style="margin:0">${l.summary || (l.intro && shortLine(l.intro[0], 80)) || ''}</p>
         </a>`).join('')}
     </div>`;
   return null;

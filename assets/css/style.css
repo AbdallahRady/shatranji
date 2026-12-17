@@ -3210,3 +3210,6 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
   .sh-main > h2 + p.sh-muted { max-width: 68ch; }
   .lib-search .sh-input { max-width: 520px; }
 }
+
+/* بطاقة المدرب: العنوان والأيقونة في الوسط، والنص نفسه يبدأ من نفس الحرف */
+.sh-coach-card > p { text-align: start; }
