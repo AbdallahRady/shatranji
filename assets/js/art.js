@@ -99,6 +99,8 @@ function xy(sq, flip) {
   return [M + f * S, M + (7 - r) * S];
 }
 
+let dgSeq = 0;
+
 /* diagram({ fen, reach:'e4', marks:[{sq,t}], arrows:[['e2','e4']], coords, flip })
    t: dot | ring | fill | no */
 export function diagram(spec) {
@@ -120,9 +122,9 @@ export function diagram(spec) {
   }
   const W = M * 2 + S * 8;
   let s = `<svg class="dg" viewBox="0 0 ${W} ${W}" role="img" aria-label="${spec.label || 'رقعة توضيحية'}" xmlns="http://www.w3.org/2000/svg">`;
+  const uid = 'dg' + (++dgSeq);
   s += `<defs>
-    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#000" stroke-opacity=".16" stroke-width="1.2"/></pattern>
-    <marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9a03c"/></marker>
+    <marker id="${uid}m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9a03c"/></marker>
   </defs>`;
   s += `<rect x="${M - 3}" y="${M - 3}" width="${S * 8 + 6}" height="${S * 8 + 6}" fill="none" stroke="var(--line-2)" stroke-width="1"/>`;
   for (let f = 0; f < 8; f++) {
@@ -160,7 +162,7 @@ export function diagram(spec) {
     const cx1 = x1 + S / 2, cy1 = y1 + S / 2, cx2 = x2 + S / 2, cy2 = y2 + S / 2;
     const dx = cx2 - cx1, dy = cy2 - cy1, len = Math.hypot(dx, dy) || 1;
     const sh = 9;
-    s += `<line x1="${cx1 + (dx / len) * 8}" y1="${cy1 + (dy / len) * 8}" x2="${cx2 - (dx / len) * sh}" y2="${cy2 - (dy / len) * sh}" stroke="#e9a03c" stroke-width="6" stroke-linecap="butt" marker-end="url(#ah)" stroke-opacity=".92"/>`;
+    s += `<line x1="${cx1 + (dx / len) * 8}" y1="${cy1 + (dy / len) * 8}" x2="${cx2 - (dx / len) * sh}" y2="${cy2 - (dy / len) * sh}" stroke="#e9a03c" stroke-width="6" stroke-linecap="butt" marker-end="url(#${uid}m)" stroke-opacity=".92"/>`;
   }
   s += '</svg>';
   return s;
