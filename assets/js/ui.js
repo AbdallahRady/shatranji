@@ -25,11 +25,24 @@ export function toast(message, kind = 'info', ms = 2600) {
   setTimeout(() => { node.classList.add('out'); setTimeout(() => node.remove(), 350); }, ms);
 }
 
+const OPEN_MODALS = new Set();
+
+/* أي مودال مفتوح بيتقفل لما الصفحة تتغيّر، عشان مايفضلش عائم فوق صفحة تانية */
+export function closeAllModals() {
+  document.querySelectorAll('body > .sh-modal').forEach((ov) => {
+    const x = ov.querySelector('.sh-modal-x');
+    if (x) x.click(); else ov.remove();
+  });
+  document.querySelectorAll('body > .sh-promo').forEach((e) => e.remove());
+  OPEN_MODALS.clear();
+}
+
 export function modal(innerHTML, opts = {}) {
   const overlay = el('div', { class: 'sh-modal' });
   overlay.innerHTML = `<div class="sh-modal-box">${opts.close === false ? '' : '<button class="sh-modal-x" type="button" aria-label="إغلاق">×</button>'}${innerHTML}</div>`;
   document.body.appendChild(overlay);
-  const close = () => overlay.remove();
+  const close = () => { OPEN_MODALS.delete(close); overlay.remove(); };
+  OPEN_MODALS.add(close);
   const x = overlay.querySelector('.sh-modal-x');
   if (x) x.addEventListener('click', close);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });

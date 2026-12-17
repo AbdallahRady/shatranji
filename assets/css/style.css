@@ -3233,3 +3233,24 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 /* تسميات صغيرة كانت ١٠.٥px */
 .cr-kind { font-size: .74rem; }
 .cr-item.here .cr-mark { font-size: .78rem; }
+
+/* ===== جولة ٢١: صفحة اللعب — مساحة اللمس في المودال والصوت، وشكل المقفول ===== */
+/* زرار قفل المودال: ٢٥×٣٥ كان صغير على اللمس، المساحة بقت ٤٠×٤٠ والشكل زي ما هو */
+.sh-modal-x {
+  min-width: 40px; min-height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  inset-inline-end: .35rem; top: .25rem;
+  line-height: 1;
+}
+/* سلايدر مستوى الصوت كان ١٦px */
+.sh-vol input[type='range'] { min-height: 28px; }
+@media (max-width: 900px) {
+  .sh-vol input[type='range'] { min-height: 32px; }
+}
+/* لما الصوت نفسه مقفول: عنوان الصف يبهت معاه بدل ما يبان شغال.
+   الشفافية مش اللون، عشان تشتغل في الوضعين: في الداكن --muted أفتح من نص الكارت فبيقلب التأثير */
+.sh-check:has(input:disabled) > span { opacity: .5; }
+.sh-vol:has(input:disabled) { opacity: .5; }
+/* نافذة الترقية: أزرار ٦٢px في العرض الضيق، بنضمن ٤٤px على الأقل ومنع أي قص */
+.sh-promo-row button { min-width: 44px; min-height: 44px; }
+.sh-promo-box { max-width: min(92vw, 22rem); }

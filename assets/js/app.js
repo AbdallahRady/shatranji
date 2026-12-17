@@ -1,7 +1,7 @@
 /* التطبيق: التوجيه، الشريط العلوي، والإعدادات */
 import { store } from './store.js';
 import { sounds } from './sounds.js';
-import { toast, arabicNumber } from './ui.js';
+import { toast, arabicNumber, closeAllModals } from './ui.js';
 import { icon } from './icons.js';
 import { Chess } from './engine.js';
 import { Board } from './board.js';
@@ -114,6 +114,7 @@ function route() {
     (path.startsWith('/opening/') ? { page: { render: learn.openingsPage }, path: '/openings' } : null) ||
     { page: home, path: '/' };
 
+  closeAllModals();
   if (typeof cleanup === 'function') { try { cleanup(); } catch (e) {} }
   cleanup = null;
   app.innerHTML = '';
