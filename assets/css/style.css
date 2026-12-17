@@ -3254,3 +3254,5 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 /* نافذة الترقية: أزرار ٦٢px في العرض الضيق، بنضمن ٤٤px على الأقل ومنع أي قص */
 .sh-promo-row button { min-width: 44px; min-height: 44px; }
 .sh-promo-box { max-width: min(92vw, 22rem); }
+/* الترقية جوه مودال (تمرين النهاية) كانت بتترسم تحت طبقة المودال، فالاختيار ماكانش بيبان */
+.sh-promo { z-index: 320; }
