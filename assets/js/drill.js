@@ -68,6 +68,8 @@ export function startDrill(opts) {
       setId,
       onAttempt: (ok) => {
         if (ok) {
+          /* بلاغ للصفحة إن العنصر ده اتحل (مراجعة الغلطات بتشيله من القايمة) */
+          if (opts.onItemSolved) { try { opts.onItemSolved(i, it); } catch (e) {} }
           st.solved += 1;
           st.streak += 1;
           st.bestStreak = Math.max(st.bestStreak, st.streak);
@@ -102,8 +104,8 @@ export function startDrill(opts) {
         <div class="drill-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
         <h3>خلصت الجولة</h3>
         <div class="drill-grid">
-          <div><b>${ar(st.solved)} من ${ar(total)}</b><span>محلول</span></div>
-          <div><b>${ar(acc)}٪</b><span>دقة</span></div>
+          <div><b>${st.solved === 0 ? 'ولا مسألة' : `${ar(st.solved)} من ${ar(total)}`}</b><span>${st.solved === 0 ? 'محلولة' : 'محلول'}</span></div>
+          <div><b>${acc === 0 ? 'ولا مسألة' : `${ar(acc)}٪`}</b><span>${acc === 0 ? 'صح' : 'دقة'}</span></div>
           <div><b>${fmtTime(secs)}</b><span>الوقت</span></div>
           <div><b>${st.bestStreak ? `${ar(st.bestStreak)} يوم` : 'ولا يوم'}</b><span>أطول سلسلة</span></div>
         </div>

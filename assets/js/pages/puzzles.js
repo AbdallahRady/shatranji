@@ -8,6 +8,14 @@ import { toast, arabicNumber } from '../ui.js';
 import { dailyPuzzle, dailyIndex, markDailySolved, isDailySolvedToday, dailyState, ar, weeklyPuzzle, weeklyIndex, markWeeklySolved, isWeeklySolved, weekKey } from '../daily.js';
 import { icon } from '../icons.js';
 
+/* عدد المسائل المحتاجة مراجعة بصياغة سليمة: واحد واتنين بالكلام */
+function wrongPhrase(n) {
+  if (n === 1) return 'مسألة محتاجة مراجعة';
+  if (n === 2) return 'مسألتين محتاجين مراجعة';
+  if (n <= 10) return `${arabicNumber(n)} مسائل محتاجة مراجعة`;
+  return `${arabicNumber(n)} مسألة محتاجة مراجعة`;
+}
+
 const wrongMap = () => store.get('pzWrong', {}) || {};
 function setWrong(id, on) {
   const w = wrongMap();
@@ -184,10 +192,16 @@ export function render(root, ctx) {
 
   let autoNext = null;
 
+  /* عنوان المسألة المولّدة بيكون «<النوع> <رقم>»، فطبع النوع بعده كان بيكرّر نفسه */
+  const themeSuffix = (title, theme) => {
+    const norm = (x) => String(x || '').replace(/\s*[0-9\u0660-\u0669]+\s*$/, '').trim();
+    return norm(title) === norm(theme) ? '' : ` · ${theme}`;
+  };
+
   function paintDaily() {
     const d = dailyPuzzle();
     const line = root.querySelector('#dailyLine');
-    if (line) line.textContent = `${d.title} · ${d.theme}${isDailySolvedToday() ? ' · خلصته النهاردة' : ''}`;
+    if (line) line.textContent = `${d.title}${themeSuffix(d.title, d.theme)}${isDailySolvedToday() ? ' · خلصته النهاردة' : ''}`;
     const st = root.querySelector('#dailyStreak');
     if (st) st.textContent = (dailyState().streak || 0) ? `سلسلة التدريب ${ar(dailyState().streak || 0)} يوم` : 'سلسلة التدريب: لسه ما بدأتش';
     const btn = root.querySelector('#dailyBtn');
@@ -200,7 +214,7 @@ export function render(root, ctx) {
     const m = String(w.title || '').match(/^(.*?)\s*([0-9٠-٩]+)\s*$/);
     const base = m ? m[1] : (w.title || '');
     const num = m ? m[2] : '';
-    if (line) line.textContent = `${base} · ${w.theme}${isWeeklySolved() ? ' · خلصته الأسبوع ده' : ''}`;
+    if (line) line.textContent = `${base}${themeSuffix(base, w.theme)}${isWeeklySolved() ? ' · خلصته الأسبوع ده' : ''}`;
     const numEl = root.querySelector('#weekNum');
     if (numEl) { numEl.textContent = num ? `مسألة ${ar(num)}` : ''; numEl.hidden = !num; }
     const tag = root.querySelector('#weekTag');
@@ -342,7 +356,7 @@ export function render(root, ctx) {
     const c = root.querySelector('#pzCount');
     if (c) c.textContent = shown === 0
       ? `مفيش ولا مسألة بالفلاتر دي من ${arabicNumber(PUZZLES.length)}`
-      : `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${filterTheme ? ` · ${filterTheme}` : ''}${Object.keys(w).length ? ` · ${arabicNumber(Object.keys(w).length)} محتاجين مراجعة` : ''}`;
+      : `${arabicNumber(shown)} من ${arabicNumber(PUZZLES.length)} ظاهرين${filterTheme ? ` · ${filterTheme}` : ''}${Object.keys(w).length ? ` · ${wrongPhrase(Object.keys(w).length)}` : ''}`;
     /* شبكة فاضية من غير أي كلام كانت بتسيب مساحة مقفولة من غير تفسير */
     const em = root.querySelector('#pzEmpty');
     if (em) {
@@ -424,10 +438,13 @@ export function render(root, ctx) {
       setId: 'puzzles',
       note: 'التمارين اللي غلطت فيها. لو حليتها، بتخرج من القايمة.',
       items: items.map((p) => ({
+        id: p.id,
         fen: p.fen, line: p.solution, alternatives: p.alternatives || [],
         prompt: p.hint, hint: p.hint, explain: p.explain || {},
         success: 'تمام.', done: p.title,
       })),
+      /* الوعد كان «لو حليتها بتخرج من القايمة» وكانت بتفضل فيها */
+      onItemSolved: (i, it) => { if (it && it.id) setWrong(it.id, false); },
       onFinish: () => { paintFilter(); refreshChips(); go(index); },
     });
   });
