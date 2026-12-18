@@ -3,6 +3,18 @@ import { boardSettingsHTML, bindBoardSettings } from '../boardprefs.js';
 
 const escA = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // رسالة الخطأ تطلع عربي مفهوم، مش نص إنجليزي من المتصفح
+/* سبب الفشل بيفرق في النصيحة: «اتأكد من اللينك» غلط لما المتصفح هو اللي مانع الطلب */
+function linkHint(err) {
+  const raw = String((err && err.message) || err || '');
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(raw)) {
+    return 'المتصفح منع الطلب من هنا، فاللينك نفسه ممكن يكون سليم. افتح المباراة على Lichess أو chess.com والصق نص الـ PGN تحت.';
+  }
+  if (/HTTP 404/i.test(raw)) return 'اللينك رجّع ٤٠٤، يعني المباراة مش موجودة على السيرفر. اتأكد من اللينك، أو الصق الـ PGN تحت.';
+  if (/HTTP 401/i.test(raw)) return 'المباراة دي خاصة أو محتاجة تسجيل دخول. الصق الـ PGN تحت.';
+  if (/HTTP 403/i.test(raw)) return 'السيرفر رفض الطلب. الصق الـ PGN تحت.';
+  return `${friendlyErr(err)}. اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN تحت.`;
+}
+
 function friendlyErr(err) {
   const raw = String((err && err.message) || err || '');
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(raw)) return 'المتصفح منع الوصول للينك';
@@ -211,7 +223,7 @@ export function render(root, ctx) {
           <span class="sh-alert-icon" aria-hidden="true">!</span>
           <div class="sh-alert-body">
             <p class="sh-alert-title">مقدرتش أجيب المباراة من اللينك</p>
-            <p class="sh-muted">${friendlyErr(err)}. اتأكد إن اللينك صح وإن المباراة مش خاصة، أو الصق الـ PGN تحت.</p>
+            <p class="sh-muted">${linkHint(err)}</p>
             <div class="sh-alert-actions">
               <button class="sh-btn sh-btn-sm" id="lkRetry" type="button">جرّب تاني</button>
             </div>
