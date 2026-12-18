@@ -28645,11 +28645,12 @@ const { coachMove, coachPosition, pvSan, evalPhrase } = __m["livecoach.js"];
 const { fetchChesscomGame } = __m["chesscom.js"];
 const { CLS, winPct, lossWin, classifyLoss, summarizeGame, summaryHTML, judgePly, evalGame } = __m["gamestats.js"];
 
+/* التقييم بيتكتب بأرقام عربية زي باقي الموقع، مش «+0.2» جنب «+٠٫٢» في نفس الصفحة */
 function fmtEv(c) {
   if (Math.abs(c) >= 9995) return c > 0 ? '+#' : '-#';
-  if (Math.abs(c) >= 9000) return (c > 0 ? '+#' : '-#') + Math.max(1, Math.round((10000 - Math.abs(c)) / 10));
+  if (Math.abs(c) >= 9000) return (c > 0 ? '+#' : '-#') + AR(Math.max(1, Math.round((10000 - Math.abs(c)) / 10)));
   const e = c / 100;
-  return (e > 0 ? '+' : '') + e.toFixed(1);
+  return (e > 0 ? '+' : '') + AR(e.toFixed(1)).replace('.', '٫');
 }
 const VAL = { 1: 100, 2: 320, 3: 330, 4: 500, 5: 900, 6: 0 };
 
@@ -29048,7 +29049,7 @@ function render(root, ctx) {
             <div><span class="sh-chip cls-${r.cls.color}">${r.cls.icon}</span></div>
             <div>
               <b>${AR(r.number)}${r.color === 'w' ? '.' : '…'} ${r.arSan}</b>
-              <span class="sh-small sh-muted">، ${r.cls.label}</span>
+              <span class="sh-small sh-muted">· ${r.cls.label}</span>
               <p class="sh-small" style="margin:.2rem 0 0;line-height:1.7">${r.explain}</p>
               ${r.bestArSan ? `<p class="sh-small" style="margin:.2rem 0 0;color:var(--brand-2)">الأفضل كان: ${r.bestArSan}</p>` : ''}
             </div>
@@ -29062,7 +29063,7 @@ function render(root, ctx) {
             <thead><tr><th>#</th><th>النقلة</th><th>التقييم</th><th>التصنيف</th><th>الأفضل كان</th></tr></thead>
             <tbody>
               ${rows.map((r) => `<tr data-row="${r.i}">
-                <td>${r.color === 'w' ? r.number + '.' : ''}</td>
+                <td>${r.color === 'w' ? AR(r.number) + '.' : ''}</td>
                 <td>${r.arSan}</td>
                 <td>${fmtEv(r.eval)}</td>
                 <td class="cls-${r.cls.color}">${r.cls.icon} ${r.cls.label}</td>
@@ -29108,7 +29109,7 @@ function render(root, ctx) {
       const arrows = [{ from: r.from, to: r.to, color: '#c9506a' }];
       if (r.bestFrom != null && r.bestUci !== r.uci) arrows.push({ from: r.bestFrom, to: r.bestTo, color: '#7fa650' });
       board.setArrows(arrows);
-      visNum.textContent = `${AR(r.number)}${r.color === 'w' ? '.' : '…'}، ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
+      visNum.textContent = `${AR(r.number)}${r.color === 'w' ? '.' : '…'} ${r.color === 'w' ? 'الأبيض' : 'الأسود'}`;
       visCls.textContent = `${r.cls.icon} ${r.cls.label}`;
       visCls.className = 'sh-chip cls-' + r.cls.color;
       visEval.textContent = fmtEv(r.eval);
