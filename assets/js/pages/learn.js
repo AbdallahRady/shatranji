@@ -270,7 +270,7 @@ function chapterView(root, bookId, chapterId) {
         <div class="sh-card" style="padding:.8rem">
           ${ch.task ? '<div id="bookTask"></div>' : `<div id="bookBoard"></div><div class="sh-small sh-muted" style="margin-top:.5rem">${ch.diagram.caption}</div>`}
           <div class="sh-row" style="margin-top:.4rem">
-            <button class="sh-btn sh-btn-primary sh-btn-sm" id="bookDone" style="margin-inline-start:auto">${icon('check')} علّم كمقروء</button>
+            <button class="sh-btn ${chapterDone() ? 'sh-btn-ghost' : 'sh-btn-primary'} sh-btn-sm" id="bookDone" style="margin-inline-start:auto">${icon('check')} ${chapterDone() ? 'متعلّم كمقروء' : 'علّم كمقروء'}</button>
           </div>
           ${ch.task ? `<button class="sh-btn sh-btn-ghost sh-btn-sm" id="bookPlayBtn" style="margin-top:.5rem;width:100%">${icon('target')} العب الموقف ده ضد البوت</button>${playStatsLine(ch.task.fen)}` : ''}
         </div>
@@ -307,6 +307,12 @@ function chapterView(root, bookId, chapterId) {
     });
   }
 
+  /* هل الفصل متعلّم مقروء أصلاً؟ الزرار كان بيفضل شكله زي ما هو بعد التعليم */
+  function chapterDone() {
+    const books = store.all().books || {};
+    return !!((books[book.id] || {})[ch.id]);
+  }
+
   function markDone() {
     const data = store.all();
     const bucket = data.books || {};
@@ -317,6 +323,12 @@ function chapterView(root, bookId, chapterId) {
       store.addXp(10);
       window.dispatchEvent(new Event('sh:xp'));
       toast(`+${arabicNumber(10)} نقاط`, 'good', 1500);
+    }
+    const btn = root.querySelector('#bookDone');
+    if (btn) {
+      btn.classList.remove('sh-btn-primary');
+      btn.classList.add('sh-btn-ghost');
+      btn.innerHTML = `${icon('check')} متعلّم كمقروء`;
     }
   }
   root.querySelector('#bookDone').addEventListener('click', markDone);

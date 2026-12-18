@@ -3262,3 +3262,5 @@ select.sh-input option, select.vo-voice option, select.vo-rate option {
 .pz-empty { border: 1px dashed var(--line-2); border-radius: var(--radius-sm); padding: .8rem .9rem; margin-top: .5rem; }
 /* زرار قفل جولة التدريب: ٢٨px كان صغير على اللمس */
 .drill-close { min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+/* طول السطر في نص الفصل: ٦٦٦px كان بيدي حوالي ٩٠ حرف في السطر. الحد ٣٤em بيوقفه عند ~٦٥ */
+.sh-prose > p, .sh-prose > ul, .sh-prose > ol { max-width: 30em; }

@@ -195,7 +195,10 @@ export function render(root, ctx) {
   /* عنوان المسألة المولّدة بيكون «<النوع> <رقم>»، فطبع النوع بعده كان بيكرّر نفسه */
   const themeSuffix = (title, theme) => {
     const norm = (x) => String(x || '').replace(/\s*[0-9\u0660-\u0669]+\s*$/, '').trim();
-    return norm(title) === norm(theme) ? '' : ` · ${theme}`;
+    const t = norm(title), th = norm(theme);
+    if (!th) return '';
+    /* لو النوع نفسه موجود جوه العنوان، طبعه تاني بيبقى تكرار */
+    return t.includes(th) ? '' : ` · ${theme}`;
   };
 
   function paintDaily() {
