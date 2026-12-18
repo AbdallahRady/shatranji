@@ -28395,6 +28395,7 @@ function mountImageImport(host, hooks) {
             <label class="pi-ok"><input type="checkbox" id="piOk"> راجعت الرقعة وهي مطابقة للصورة</label>
             <div class="pi-err sh-small" id="piErr" role="alert"></div>
             <button class="sh-btn sh-btn-primary" id="piGo" type="button" disabled>حلّل الموضع ده</button>
+            <p class="sh-small sh-muted" id="piGoHint" role="status" style="margin:.4rem 0 0"></p>
           </div>
         </div>
       </div>
@@ -28446,6 +28447,9 @@ function mountImageImport(host, hooks) {
     errEl.innerHTML = errs.length ? errs.map((e) => `<div>${e}</div>`).join('') : '';
     goBtn.disabled = !!errs.length || !okEl.checked;
     goBtn.title = errs.length ? 'صحّح الموضع الأول' : (okEl.checked ? '' : 'علّم «راجعت الرقعة» الأول');
+    /* على الموبايل مفيش hover، فالسبب لازم يبان مكتوب مش في tooltip */
+    const hint = $('#piGoHint');
+    if (hint) hint.textContent = errs.length ? 'صحّح الموضع الأول عشان التحليل يشتغل.' : (okEl.checked ? '' : 'علّم «راجعت الرقعة» الأول عشان زرار التحليل يشتغل.');
   }
   function showEditor() { edit.hidden = false; okEl.checked = false; refresh(); }
 
@@ -28544,7 +28548,10 @@ function mountImageImport(host, hooks) {
       state.castleAuto = true;
       const n = grid.flat().filter((s) => s.p).length;
       const low = grid.flat().filter((s) => s.low).length;
-      setMsg(`قرينا ${ar(n)} قطعة${low ? '، و' + ar(low) + ' خانة مش متأكدين منها (برتقالي)' : ''}.${state.rotated ? ' الصورة باين إن الأسود فيها تحت، فلفّينا الرقعة.' : ''} راجع الرقعة تحت قبل التحليل.`, low ? 'warn' : 'ok');
+      /* صياغة العدّ: مفيش «٠ قطعة»، والواحد والاتنين بالكلام */
+      const pieceWord = n === 0 ? 'ولا قطعة' : n === 1 ? 'قطعة واحدة' : n === 2 ? 'قطعتين' : n <= 10 ? `${ar(n)} قطع` : `${ar(n)} قطعة`;
+      const head = n === 0 ? 'مفيش قطع اتقرت من الصورة' : `قرينا ${pieceWord}`;
+      setMsg(`${head}${low ? '، و' + (low === 1 ? 'خانة واحدة مش متأكدين منها' : ar(low) + ' خانات مش متأكدين منها') + ' (برتقالي)' : ''}.${state.rotated ? ' الصورة باين إن الأسود فيها تحت، فلفّينا الرقعة.' : ''} ${n === 0 ? 'جرّب صورة أوضح، أو ارسم مربع حوالين الرقعة بإيدك، أو ابدأ برقعة فاضية.' : 'راجع الرقعة تحت قبل التحليل.'}`, n === 0 ? 'bad' : low ? 'warn' : 'ok');
       showEditor();
       edit.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     } catch (err) {
