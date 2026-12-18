@@ -457,7 +457,7 @@ export function render(root, ctx) {
               ${rows.map((r) => `<tr data-row="${r.i}">
                 <td>${r.color === 'w' ? AR(r.number) + '.' : ''}</td>
                 <td>${r.arSan}</td>
-                <td>${fmtEv(r.eval)}</td>
+                <td><span class="an-ev">${fmtEv(r.eval)}</span></td>
                 <td class="cls-${r.cls.color}">${r.cls.icon} ${r.cls.label}</td>
                 <td>${r.key === 'best' || r.key === 'excellent' || r.key === 'brilliant' ? 'مفيش' : (r.bestArSan || 'مفيش')}</td>
               </tr>`).join('')}
