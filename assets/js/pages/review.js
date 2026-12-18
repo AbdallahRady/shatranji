@@ -152,7 +152,7 @@ export function render(root) {
       .filter(([, v]) => v.known > 0)
       .sort((a, b) => b[1].known - a[1].known)
       .slice(0, 8)
-      .map(([title, v]) => `<div class="sh-between" style="margin-bottom:.25rem"><span>${title}</span><b>${arabicNumber(v.known)} / ${arabicNumber(v.total)}</b></div>`)
+      .map(([title, v]) => `<div class="sh-between" style="margin-bottom:.25rem"><span>${title}</span><b>${arabicNumber(v.known)} من ${arabicNumber(v.total)}</b></div>`)
       .join('') || 'لسه ما علمتش أي فكرة. ابدأ بالبطاقة اللي قصادك.';
   }
 
