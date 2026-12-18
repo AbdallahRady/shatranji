@@ -28758,6 +28758,7 @@ function render(root, ctx) {
         <input class="sh-input" id="linkIn" style="flex:1" placeholder="لينك من Lichess أو chess.com" value="${presetLink ? 'https://lichess.org/' + presetLink : ''}">
         <button class="sh-btn sh-btn-primary" id="linkBtn">${icon('search')} حلّل اللينك</button>
       </div>
+      <p class="sh-small sh-muted" style="margin:-.35rem 0 .7rem">اللينك بيعدّي على خدمة وسيطة عشان المتصفح يسمح بجلبه. لو مش عايز كده، الصق الـPGN على طول، والتحليل بيفضل على جهازك.</p>
       <details id="pgnBox" ${preset ? 'open' : ''}>
         <summary class="sh-small sh-muted" style="cursor:pointer">أو الصق PGN / حمّل ملف</summary>
         <textarea class="sh-textarea" id="pgn" placeholder='[Event "Game"]&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 ...'>${preset}</textarea>
