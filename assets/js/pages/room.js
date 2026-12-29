@@ -326,6 +326,7 @@ function room(root, ctx, id) {
     paintTurn();
     const s = st.game.status();
     if (s.over && !st.over) finish(s.reason);
+    st.board.setInteractive(!st.over && !st.closed);
   }
 
   function finish(reason, winner = null) {
