@@ -1,0 +1,26 @@
+name: room-lock-fix
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the one-line room fix to index.html
+        run: node -e 'const fs=require("fs");const p="index.html";let s=fs.readFileSync(p,"utf8");const n="if (s.over && !st.over) finish(s.reason);";const a="st.board.setInteractive(!st.over && !st.closed);";if(s.includes(a)){console.log("already applied");process.exit(0);}const c=s.split(n).length-1;if(c!==1){console.error("needle count "+c);process.exit(1);}const i=s.indexOf(n);const ls=s.lastIndexOf("\n",i)+1;const ind=s.slice(ls,i);s=s.slice(0,i+n.length)+"\n"+ind+a+s.slice(i+n.length);fs.writeFileSync(p,s);console.log("patched");'
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git add index.html
+          git commit -m "Bundle: lock the room board when a game ends (resign/draw)"
+          git push origin HEAD:main
